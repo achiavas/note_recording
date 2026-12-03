@@ -133,7 +133,7 @@ it:{
  scBody:'<ul><li><b>Trova campioni dati sanitari</b>: Glicemia, data di inizio negli ultimi 3 giorni, meno recenti prima, nessun limite.</li><li><b>Testo</b>: <code>#GD</code>, data di inizio (ISO 8601 con ora), <code>#GV</code>, valore.</li><li><b>Codifica URL</b> del Testo, poi un <b>Testo</b> con l’indirizzo della pagina seguito da <code>#d=</code> e dal testo codificato, poi <b>Apri URL</b>.</li></ul>',
  csvTitle:'Come ottenere il CSV da LibreView',
  csvBody:'<ul><li>Apri libreview.com in Safari e accedi con lo stesso account dell’app Libre.</li><li>Usa “Scarica dati glucosio” e salva il file in File.</li><li>Torna qui, tocca “Carica i tuoi file” e scegli il file. Funzionano export in mg/dL o mmol/L, con date giorno-mese o mese-giorno.</li></ul>',
- ver:'<b>Versione: 4 dicembre 2026 (e)</b>: quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
+ ver:'<b>Versione: 4 dicembre 2026 (f)</b>: previsione con l’andamento attuale e verifica dell’errore sui tuoi dati, quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
  disclaimer:'Strumento di analisi retrospettiva, non è un dispositivo medico: le stime delle dosi sono indicazioni statistiche, non prescrizioni. Porta i risultati al tuo diabetologo. Soglie e obiettivi: consenso internazionale sul tempo nel range (Battelino et al., Diabetes Care 2019); GRI da Klonoff et al. 2023; LBGI/HBGI da Kovatchev.',
  emptyTitle:'Carica i tuoi dati',emptyBody:'Tocca <b>Carica i tuoi file</b> e scegli il CSV di LibreView e/o glicemia.txt. Per vedere come funziona senza i tuoi dati, tocca <b>Dati demo</b>.',
  U:'U',
@@ -220,7 +220,7 @@ it:{
  truthBasal:'Tresiba alle 22, 18–22 U a seconda della settimana',
  tryH:'Prova un pasto',fCarb:'Carboidrati (g)',fBg:'Glicemia ora (mg/dL)',fMeal:'Pasto',fIob:'Humalog nelle ultime 5 h (U)',fIobMin:'…fatta quanti minuti fa',fTgt:'Target (mg/dL)',fWait:'Mangio tra (minuti dopo la rapida)',fDose:'Dose da simulare (U)',
  predAria:'Curva prevista nelle prossime 5 ore',now:'ora',
- esFoot:'Humalog inizia ad agire dopo 15–30 minuti: con “Mangio tra” vedi l’effetto di fare la rapida qualche minuto prima del pasto. Le dosi sono arrotondate a 0,5 U come la Junior KwikPen. Se hai simulato un cambio di lenta, la curva lo considera già a regime. La stima prudente ha un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C. Linea = curva prevista con i parametri stimati; fascia = 80% degli scenari compatibili con i tuoi dati. Non tiene conto di attività fisica, grassi, malattia o di quanto la freccia del sensore sta salendo o scendendo ora. È un’indicazione statistica, non una prescrizione.',
+ esFoot:'Humalog inizia ad agire dopo 15–30 minuti: con “Mangio tra” vedi l’effetto di fare la rapida qualche minuto prima del pasto. Le dosi sono arrotondate a 0,5 U come la Junior KwikPen. Se hai simulato un cambio di lenta, la curva lo considera già a regime. La stima prudente ha un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C. Linea = curva prevista con i parametri stimati; fascia = 80% degli scenari compatibili con i tuoi dati. Non tiene conto di attività fisica, grassi o malattia. L’andamento, se lo indichi, si prolunga e si smorza come nei tuoi dati. È un’indicazione statistica, non una prescrizione.',
  cNoIcr:'Per questo pasto il rapporto I/C non è stimabile con i dati attuali.',
  cLow:(d,m,t)=>`Con ${d} U, in una parte degli scenari stimati scenderesti sotto 70 (${m} mg/dL dopo ${t} minuti).`,cLowBelow:'fino sotto 40',cLowTo:v=>'fino a circa '+v,
  cHigh:(d,v)=>`Con ${d} U, dopo 4 ore la curva prevista resta sopra 180 (${v} mg/dL).`,
@@ -242,6 +242,10 @@ it:{
  mrNone:'Non ci sono pasti con carboidrati. Se li registri, qui comparirà la risposta glicemica per colazione, pranzo e cena.',
  meH:'Metodo e limiti',
  meList:o=>`<li>Si usano le letture storiche del sensore (quelle automatiche); le scansioni solo se mancano le storiche. Date lette come ${o}.</li><li>AGP: percentili in intervalli di 15 minuti, lisciati con media mobile su 75 minuti.</li><li>Tendenza: Mann-Kendall e pendenza di Sen sulle medie giornaliere. Cambi di livello: segmentazione binaria con segmenti di almeno 7 giorni e penalità di tipo BIC.</li><li>Tipi di giornata: k-means (da 2 a 4 gruppi) sui 24 valori orari di ogni giorno completo.</li><li>Il sensore misura il liquido interstiziale, con qualche minuto di ritardo rispetto al sangue: picchi e valli rapidi risultano attenuati.</li>`,
+fTrend:'Andamento ora (freccia del sensore)',trOpts:['non considerarlo','↑ sale veloce (+35 in 15 min)','↗ sale (+20)','→ stabile','↘ scende (−20)','↓ scende veloce (−35)'],trData:v=>`dai dati: ${v} in 15 min`,
+ prefill:h=>`Glicemia e andamento presi dalla lettura delle ${h}.`,prefillDose:(u,m)=>` Ultima rapida registrata: ${u} U, ${m} minuti fa.`,cMom:(v,u)=>`Andamento: ${v} mg/dL attesi in più = ${u} U`,
+ btH:'Quanto sbaglia la previsione sui tuoi dati',thHor:'Tra',thNaive:'Glicemia ferma',thModel:'Modello',thMom:'Modello + andamento',thWin:'Tratti',
+ btNote:p=>`Errore medio, in mg/dL, tra la variazione della glicemia prevista e quella vera, rifatto su tutti i tratti dei tuoi dati. “Glicemia ferma” = nessuna previsione, per confronto. Con l’andamento, la variazione degli ultimi 15 minuti si prolunga e si smorza: ogni quarto d’ora ne resta il ${p}. Calcolato sugli stessi dati da cui il modello ha imparato e senza i tratti con carboidrati non registrati, quindi un po’ ottimista.`,
  gloss:{
   TIR:'Time in Range: percentuale di tempo con la glicemia tra 70 e 180 mg/dL. Obiettivo: più del 70%.',
   GMI:'Glucose Management Indicator: stima dell’emoglobina glicata (HbA1c) calcolata dalla media del sensore. Può differire dall’HbA1c del laboratorio.',
@@ -269,7 +273,7 @@ en:{
  scBody:'<ul><li><b>Find Health Samples</b>: Blood Glucose, start date in the last 3 days, oldest first, no limit.</li><li><b>Text</b>: <code>#GD</code>, start date (ISO 8601 with time), <code>#GV</code>, value.</li><li><b>URL Encode</b> the Text, then a <b>Text</b> with the page address followed by <code>#d=</code> and the encoded text, then <b>Open URL</b>.</li></ul>',
  csvTitle:'How to get the CSV from LibreView',
  csvBody:'<ul><li>Open libreview.com in Safari and sign in with the same account as the Libre app.</li><li>Use “Download glucose data” and save the file in Files.</li><li>Come back here, tap “Load your files” and pick the file. Exports in mg/dL or mmol/L, with day-month or month-day dates, all work.</li></ul>',
- ver:'<b>Version: 4 December 2026 (e)</b>: four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
+ ver:'<b>Version: 4 December 2026 (f)</b>: prediction uses the current trend, error checked on your data, four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
  disclaimer:'Retrospective analysis tool, not a medical device: dose estimates are statistical indications, not prescriptions. Take the results to your diabetes team. Thresholds and targets: international consensus on time in range (Battelino et al., Diabetes Care 2019); GRI from Klonoff et al. 2023; LBGI/HBGI from Kovatchev.',
  emptyTitle:'Load your data',emptyBody:'Tap <b>Load your files</b> and choose the LibreView CSV and/or glicemia.txt. To see how it works without your data, tap <b>Demo data</b>.',
  U:'U',
@@ -345,7 +349,7 @@ en:{
  truthBasal:'Tresiba at 22:00, 18–22 U depending on the week',
  tryH:'Try a meal',fCarb:'Carbohydrates (g)',fBg:'Glucose now (mg/dL)',fMeal:'Meal',fIob:'Humalog in the last 5 h (U)',fIobMin:'…taken how many minutes ago',fTgt:'Target (mg/dL)',fWait:'I eat in (minutes after the rapid)',fDose:'Dose to simulate (U)',
  predAria:'Predicted curve over the next 5 hours',now:'now',
- esFoot:'Humalog starts working after 15–30 minutes: with “I eat in” you see the effect of injecting a few minutes before the meal. Doses are rounded to 0.5 U like the Junior KwikPen. If you simulated a basal change, the curve assumes it is already at steady state. The cautious estimate uses a 25% margin on the correction factor and 10% on the I/C ratio. Line = predicted curve with the estimated parameters; band = 80% of scenarios compatible with your data. It does not account for exercise, fat, illness, or how fast the sensor arrow is moving now. It is a statistical indication, not a prescription.',
+ esFoot:'Humalog starts working after 15–30 minutes: with “I eat in” you see the effect of injecting a few minutes before the meal. Doses are rounded to 0.5 U like the Junior KwikPen. If you simulated a basal change, the curve assumes it is already at steady state. The cautious estimate uses a 25% margin on the correction factor and 10% on the I/C ratio. Line = predicted curve with the estimated parameters; band = 80% of scenarios compatible with your data. It does not account for exercise, fat or illness. The trend, if you set it, is carried forward and fades as it does in your data. It is a statistical indication, not a prescription.',
  cNoIcr:'For this meal the I/C ratio cannot be estimated with the current data.',
  cLow:(d,m,t)=>`With ${d} U, in some of the estimated scenarios you would go below 70 (${m} mg/dL after ${t} minutes).`,cLowBelow:'down below 40',cLowTo:v=>'down to about '+v,
  cHigh:(d,v)=>`With ${d} U, after 4 hours the predicted curve stays above 180 (${v} mg/dL).`,
@@ -365,6 +369,10 @@ en:{
  mrNone:'There are no meals with carbohydrates. If you log them, the glucose response for breakfast, lunch and dinner will appear here.',
  meH:'Method and limits',
  meList:o=>`<li>Historic (automatic) sensor readings are used; scans only if historic readings are missing. Dates read as ${o}.</li><li>AGP: percentiles in 15-minute bins, smoothed with a 75-minute moving average.</li><li>Trend: Mann-Kendall and Sen slope on daily means. Changes in level: binary segmentation with segments of at least 7 days and a BIC-type penalty.</li><li>Day types: k-means (2 to 4 groups) on the 24 hourly values of each complete day.</li><li>The sensor measures interstitial fluid, a few minutes behind the blood: fast peaks and troughs look smoothed.</li>`,
+fTrend:'Trend now (sensor arrow)',trOpts:['ignore','↑ rising fast (+35 in 15 min)','↗ rising (+20)','→ steady','↘ falling (−20)','↓ falling fast (−35)'],trData:v=>`from data: ${v} in 15 min`,
+ prefill:h=>`Glucose and trend taken from the ${h} reading.`,prefillDose:(u,m)=>` Last logged rapid: ${u} U, ${m} minutes ago.`,cMom:(v,u)=>`Trend: ${v} mg/dL expected on top = ${u} U`,
+ btH:'How far off the prediction is on your data',thHor:'Ahead',thNaive:'Glucose unchanged',thModel:'Model',thMom:'Model + trend',thWin:'Stretches',
+ btNote:p=>`Mean error, in mg/dL, between predicted and actual glucose change, replayed over all stretches of your data. “Glucose unchanged” = no prediction, for comparison. With the trend, the change of the last 15 minutes is carried forward and fades: each quarter hour ${p} of it remains. Computed on the same data the model learned from, and without stretches with unlogged carbs, so somewhat optimistic.`,
  gloss:{
   TIR:'Time in Range: percentage of time with glucose between 70 and 180 mg/dL. Target: more than 70%.',
   GMI:'Glucose Management Indicator: estimate of glycated haemoglobin (HbA1c) from the sensor mean. It can differ from the lab HbA1c.',
@@ -392,7 +400,7 @@ fr:{
  scBody:'<ul><li><b>Rechercher des échantillons de santé</b> : Glycémie, date de début dans les 3 derniers jours, les plus anciens d’abord, sans limite.</li><li><b>Texte</b> : <code>#GD</code>, date de début (ISO 8601 avec l’heure), <code>#GV</code>, valeur.</li><li><b>Encoder l’URL</b> du Texte, puis un <b>Texte</b> avec l’adresse de la page suivie de <code>#d=</code> et du texte encodé, puis <b>Ouvrir l’URL</b>.</li></ul>',
  csvTitle:'Comment obtenir le CSV de LibreView',
  csvBody:'<ul><li>Ouvrez libreview.com dans Safari et connectez-vous avec le même compte que l’app Libre.</li><li>Utilisez « Télécharger les données de glucose » et enregistrez le fichier dans Fichiers.</li><li>Revenez ici, touchez « Charger vos fichiers » et choisissez le fichier. Les exports en mg/dL ou mmol/L, avec des dates jour-mois ou mois-jour, fonctionnent.</li></ul>',
- ver:'<b>Version : 4 décembre 2026 (e)</b> : quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
+ ver:'<b>Version : 4 décembre 2026 (f)</b> : prévision avec la tendance actuelle et erreur vérifiée sur vos données, quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
  disclaimer:'Outil d’analyse rétrospective, pas un dispositif médical : les estimations de dose sont des indications statistiques, pas des prescriptions. Apportez les résultats à votre diabétologue. Seuils et objectifs : consensus international sur le temps dans la cible (Battelino et al., Diabetes Care 2019) ; GRI d’après Klonoff et al. 2023 ; LBGI/HBGI d’après Kovatchev.',
  emptyTitle:'Chargez vos données',emptyBody:'Touchez <b>Charger vos fichiers</b> et choisissez le CSV de LibreView et/ou glicemia.txt. Pour voir le fonctionnement sans vos données, touchez <b>Données démo</b>.',
  U:'U',
@@ -468,7 +476,7 @@ fr:{
  truthBasal:'Tresiba à 22 h, 18–22 U selon la semaine',
  tryH:'Essayez un repas',fCarb:'Glucides (g)',fBg:'Glycémie actuelle (mg/dL)',fMeal:'Repas',fIob:'Humalog des 5 dernières h (U)',fIobMin:'…fait il y a combien de minutes',fTgt:'Cible (mg/dL)',fWait:'Je mange dans (minutes après la rapide)',fDose:'Dose à simuler (U)',
  predAria:'Courbe prévue pour les 5 prochaines heures',now:'maint.',
- esFoot:'Humalog commence à agir après 15–30 minutes : avec « Je mange dans », vous voyez l’effet de faire la rapide quelques minutes avant le repas. Les doses sont arrondies à 0,5 U comme la Junior KwikPen. Si vous avez simulé un changement de lente, la courbe le considère déjà à l’équilibre. L’estimation prudente a une marge de 25 % sur le facteur de correction et de 10 % sur le ratio I/G. Ligne = courbe prévue avec les paramètres estimés ; bande = 80 % des scénarios compatibles avec vos données. Ne tient pas compte de l’activité physique, des graisses, d’une maladie, ni de la vitesse actuelle de la flèche du capteur. C’est une indication statistique, pas une prescription.',
+ esFoot:'Humalog commence à agir après 15–30 minutes : avec « Je mange dans », vous voyez l’effet de faire la rapide quelques minutes avant le repas. Les doses sont arrondies à 0,5 U comme la Junior KwikPen. Si vous avez simulé un changement de lente, la courbe le considère déjà à l’équilibre. L’estimation prudente a une marge de 25 % sur le facteur de correction et de 10 % sur le ratio I/G. Ligne = courbe prévue avec les paramètres estimés ; bande = 80 % des scénarios compatibles avec vos données. Ne tient pas compte de l’activité physique, des graisses ni d’une maladie. La tendance, si vous l’indiquez, est prolongée puis s’atténue comme dans vos données. C’est une indication statistique, pas une prescription.',
  cNoIcr:'Pour ce repas, le ratio I/G n’est pas estimable avec les données actuelles.',
  cLow:(d,m,t)=>`Avec ${d} U, dans une partie des scénarios estimés vous descendriez sous 70 (${m} mg/dL après ${t} minutes).`,cLowBelow:'jusque sous 40',cLowTo:v=>'jusqu’à environ '+v,
  cHigh:(d,v)=>`Avec ${d} U, après 4 heures la courbe prévue reste au-dessus de 180 (${v} mg/dL).`,
@@ -488,6 +496,10 @@ fr:{
  mrNone:'Il n’y a pas de repas avec glucides. Si vous les saisissez, la réponse glycémique au petit-déjeuner, déjeuner et dîner apparaîtra ici.',
  meH:'Méthode et limites',
  meList:o=>`<li>On utilise les mesures historiques du capteur (automatiques) ; les scans seulement si elles manquent. Dates lues comme ${o}.</li><li>AGP : percentiles par intervalles de 15 minutes, lissés par moyenne mobile sur 75 minutes.</li><li>Tendance : Mann-Kendall et pente de Sen sur les moyennes quotidiennes. Changements de niveau : segmentation binaire avec des segments d’au moins 7 jours et une pénalité de type BIC.</li><li>Types de journée : k-means (2 à 4 groupes) sur les 24 valeurs horaires de chaque jour complet.</li><li>Le capteur mesure le liquide interstitiel, avec quelques minutes de retard sur le sang : les pics et creux rapides sont atténués.</li>`,
+fTrend:'Tendance actuelle (flèche du capteur)',trOpts:['ne pas en tenir compte','↑ monte vite (+35 en 15 min)','↗ monte (+20)','→ stable','↘ baisse (−20)','↓ baisse vite (−35)'],trData:v=>`d’après les données : ${v} en 15 min`,
+ prefill:h=>`Glycémie et tendance tirées de la mesure de ${h}.`,prefillDose:(u,m)=>` Dernière rapide saisie : ${u} U, il y a ${m} minutes.`,cMom:(v,u)=>`Tendance : ${v} mg/dL attendus en plus = ${u} U`,
+ btH:'De combien la prévision se trompe sur vos données',thHor:'Dans',thNaive:'Glycémie inchangée',thModel:'Modèle',thMom:'Modèle + tendance',thWin:'Périodes',
+ btNote:p=>`Erreur moyenne, en mg/dL, entre la variation de glycémie prévue et la variation réelle, rejouée sur toutes les périodes de vos données. « Glycémie inchangée » = aucune prévision, pour comparaison. Avec la tendance, la variation des 15 dernières minutes est prolongée puis s’atténue : à chaque quart d’heure il en reste ${p}. Calculé sur les mêmes données que l’apprentissage, et sans les périodes avec des glucides non saisis : donc un peu optimiste.`,
  gloss:{
   TIR:'Time in Range (temps dans la cible) : pourcentage du temps avec une glycémie entre 70 et 180 mg/dL. Objectif : plus de 70 %.',
   GMI:'Glucose Management Indicator : estimation de l’hémoglobine glyquée (HbA1c) d’après la moyenne du capteur. Peut différer de l’HbA1c du laboratoire.',
@@ -515,7 +527,7 @@ de:{
  scBody:'<ul><li><b>Health-Proben suchen</b>: Blutzucker, Startdatum in den letzten 3 Tagen, älteste zuerst, kein Limit.</li><li><b>Text</b>: <code>#GD</code>, Startdatum (ISO 8601 mit Uhrzeit), <code>#GV</code>, Wert.</li><li><b>URL codieren</b> für den Text, dann ein <b>Text</b> mit der Seitenadresse gefolgt von <code>#d=</code> und dem codierten Text, dann <b>URL öffnen</b>.</li></ul>',
  csvTitle:'So erhalten Sie die CSV aus LibreView',
  csvBody:'<ul><li>Öffnen Sie libreview.com in Safari und melden Sie sich mit demselben Konto wie in der Libre-App an.</li><li>Nutzen Sie „Glukosedaten herunterladen“ und speichern Sie die Datei in Dateien.</li><li>Kehren Sie hierher zurück, tippen Sie auf „Dateien laden“ und wählen Sie die Datei. Exporte in mg/dL oder mmol/L, mit Tag-Monat- oder Monat-Tag-Datum, funktionieren.</li></ul>',
- ver:'<b>Version: 4. Dezember 2026 (e)</b>: vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
+ ver:'<b>Version: 4. Dezember 2026 (f)</b>: Vorhersage mit aktuellem Trend, Fehler an Ihren Daten geprüft, vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
  disclaimer:'Werkzeug zur rückblickenden Auswertung, kein Medizinprodukt: Die Dosisschätzungen sind statistische Hinweise, keine Verordnungen. Besprechen Sie die Ergebnisse mit Ihrem Diabetesteam. Schwellen und Ziele: internationaler Konsens zur Zeit im Zielbereich (Battelino et al., Diabetes Care 2019); GRI nach Klonoff et al. 2023; LBGI/HBGI nach Kovatchev.',
  emptyTitle:'Laden Sie Ihre Daten',emptyBody:'Tippen Sie auf <b>Dateien laden</b> und wählen Sie die LibreView-CSV und/oder glicemia.txt. Um zu sehen, wie es ohne Ihre Daten funktioniert, tippen Sie auf <b>Demodaten</b>.',
  U:'E',
@@ -591,7 +603,7 @@ de:{
  truthBasal:'Tresiba um 22 Uhr, 18–22 E je nach Woche',
  tryH:'Mahlzeit ausprobieren',fCarb:'Kohlenhydrate (g)',fBg:'Zucker jetzt (mg/dL)',fMeal:'Mahlzeit',fIob:'Humalog der letzten 5 h (E)',fIobMin:'…vor wie vielen Minuten',fTgt:'Zielwert (mg/dL)',fWait:'Ich esse in (Minuten nach dem Bolus)',fDose:'Zu simulierende Dosis (E)',
  predAria:'Vorhergesagte Kurve für die nächsten 5 Stunden',now:'jetzt',
- esFoot:'Humalog wirkt nach 15–30 Minuten: Mit „Ich esse in“ sehen Sie den Effekt, den Bolus einige Minuten vor dem Essen zu spritzen. Die Dosen sind wie beim Junior KwikPen auf 0,5 E gerundet. Wenn Sie eine Basaländerung simuliert haben, nimmt die Kurve sie bereits als eingependelt an. Die vorsichtige Schätzung hat 25 % Spielraum beim Korrekturfaktor und 10 % beim I/KH-Verhältnis. Linie = vorhergesagte Kurve mit den geschätzten Parametern; Band = 80 % der mit Ihren Daten vereinbaren Szenarien. Bewegung, Fett, Krankheit und die aktuelle Pfeilrichtung des Sensors werden nicht berücksichtigt. Es ist ein statistischer Hinweis, keine Verordnung.',
+ esFoot:'Humalog wirkt nach 15–30 Minuten: Mit „Ich esse in“ sehen Sie den Effekt, den Bolus einige Minuten vor dem Essen zu spritzen. Die Dosen sind wie beim Junior KwikPen auf 0,5 E gerundet. Wenn Sie eine Basaländerung simuliert haben, nimmt die Kurve sie bereits als eingependelt an. Die vorsichtige Schätzung hat 25 % Spielraum beim Korrekturfaktor und 10 % beim I/KH-Verhältnis. Linie = vorhergesagte Kurve mit den geschätzten Parametern; Band = 80 % der mit Ihren Daten vereinbaren Szenarien. Bewegung, Fett und Krankheit werden nicht berücksichtigt. Der Trend wird, falls angegeben, fortgeschrieben und klingt ab wie in Ihren Daten. Es ist ein statistischer Hinweis, keine Verordnung.',
  cNoIcr:'Für diese Mahlzeit ist das I/KH-Verhältnis mit den aktuellen Daten nicht schätzbar.',
  cLow:(d,m,t)=>`Mit ${d} E würden Sie in einem Teil der geschätzten Szenarien unter 70 fallen (${m} mg/dL nach ${t} Minuten).`,cLowBelow:'bis unter 40',cLowTo:v=>'bis etwa '+v,
  cHigh:(d,v)=>`Mit ${d} E bleibt die vorhergesagte Kurve nach 4 Stunden über 180 (${v} mg/dL).`,
@@ -611,6 +623,10 @@ de:{
  mrNone:'Es gibt keine Mahlzeiten mit Kohlenhydraten. Wenn Sie sie eintragen, erscheint hier die Zuckerreaktion auf Frühstück, Mittag- und Abendessen.',
  meH:'Methode und Grenzen',
  meList:o=>`<li>Verwendet werden die historischen (automatischen) Sensorwerte; Scans nur, wenn diese fehlen. Datum gelesen als ${o}.</li><li>AGP: Perzentile in 15-Minuten-Intervallen, mit gleitendem 75-Minuten-Mittel geglättet.</li><li>Trend: Mann-Kendall und Sen-Steigung auf den Tagesmitteln. Niveauwechsel: binäre Segmentierung mit Segmenten von mindestens 7 Tagen und einer BIC-artigen Strafe.</li><li>Tagestypen: k-means (2 bis 4 Gruppen) auf den 24 Stundenwerten jedes vollständigen Tages.</li><li>Der Sensor misst die Gewebeflüssigkeit, einige Minuten nach dem Blut: schnelle Spitzen und Täler wirken abgeflacht.</li>`,
+fTrend:'Trend jetzt (Sensorpfeil)',trOpts:['nicht berücksichtigen','↑ steigt schnell (+35 in 15 min)','↗ steigt (+20)','→ stabil','↘ sinkt (−20)','↓ sinkt schnell (−35)'],trData:v=>`aus den Daten: ${v} in 15 min`,
+ prefill:h=>`Zucker und Trend aus dem Messwert von ${h} Uhr.`,prefillDose:(u,m)=>` Letzter eingetragener Bolus: ${u} E, vor ${m} Minuten.`,cMom:(v,u)=>`Trend: ${v} mg/dL zusätzlich erwartet = ${u} E`,
+ btH:'Wie stark die Vorhersage bei Ihren Daten abweicht',thHor:'In',thNaive:'Zucker unverändert',thModel:'Modell',thMom:'Modell + Trend',thWin:'Abschnitte',
+ btNote:p=>`Mittlerer Fehler, in mg/dL, zwischen vorhergesagter und tatsächlicher Zuckeränderung, nachgerechnet über alle Abschnitte Ihrer Daten. „Zucker unverändert“ = keine Vorhersage, zum Vergleich. Mit Trend wird die Änderung der letzten 15 Minuten fortgeschrieben und klingt ab: pro Viertelstunde bleiben ${p} davon. Berechnet auf denselben Daten, aus denen das Modell gelernt hat, und ohne Abschnitte mit nicht eingetragenen Kohlenhydraten, daher etwas optimistisch.`,
  gloss:{
   TIR:'Time in Range (Zeit im Zielbereich): Anteil der Zeit mit Zucker zwischen 70 und 180 mg/dL. Ziel: über 70 %.',
   GMI:'Glucose Management Indicator: Schätzung des HbA1c aus dem Sensormittelwert. Kann vom Labor-HbA1c abweichen.',
@@ -885,6 +901,15 @@ function learn(A){
   {let bi=best;for(const td of [240,300,360])for(const tp of [55,65,75,90]){const keep=ins;ins=[td,tp];const f=fit(best.tt,1,W0);if(f&&f.loss<bi.loss){bi=f;bi.ins=ins}ins=keep}if(bi.ins)ins=bi.ins;best=bi}
   for(let s=0;s<3;s++)for(const st of [5,2.5]){const b0=best.tt[s];tryT(s,b0-st);tryT(s,b0+st)}
   best=fit(best.tt,6);
+  /* andamento: quanto persiste da un quarto d'ora al successivo la parte di variazione che il modello non spiega */
+  const fitv=rows.map((r,j)=>dot(best.Xs[j],best.beta)),res=rows.map((r,j)=>r.y-fitv[j]),nx=j=>j+1<n&&rows[j+1].t0===rows[j].t1;
+  let pxy=0,pxx=0;for(let j=0;j+1<n;j++)if(nx(j)){pxy+=res[j]*res[j+1];pxx+=res[j]*res[j]}
+  const phi=Math.max(0,Math.min(.9,pxx?pxy/pxx:0)),Sphi=H=>phi*(1-phi**H)/(1-phi);
+  /* verifica: errore della variazione prevista a 30, 60 e 120 minuti su tutti i tratti consecutivi */
+  const bt=[2,4,8].map(H=>{const e0=[],e1=[],e2=[];
+    for(let j=1;j+H<=n;j++){let ok=nx(j-1);for(let k=j;k<j+H-1&&ok;k++)ok=nx(k);if(!ok)continue;let a=0,m=0;for(let k=j;k<j+H;k++){a+=rows[k].y;m+=fitv[k]}
+      e0.push(Math.abs(a));e1.push(Math.abs(a-m));e2.push(Math.abs(a-m-res[j-1]*Sphi(H)))}
+    return{h:H*15,n:e0.length,naive:mean(e0),model:mean(e1),mom:mean(e2)}});
   /* bootstrap per giorni */
   const byDay=new Map();rows.forEach((r,j)=>{let o=byDay.get(r.d);if(!o){o={A:Array.from({length:P},()=>new Float64Array(P)),b:new Float64Array(P)};byDay.set(r.d,o)}
     const x=best.Xs[j],wj=best.w[j];for(let a=0;a<P;a++){if(!x[a])continue;o.b[a]+=wj*x[a]*r.y;for(let b=0;b<P;b++)o.A[a][b]+=wj*x[a]*x[b]}});
@@ -895,7 +920,7 @@ function learn(A){
   const yv=rows.map(r=>r.y),my=mean(yv);let ssr=0,sst=0;rows.forEach((r,j)=>{ssr+=(r.y-dot(best.Xs[j],best.beta))**2;sst+=(r.y-my)**2});
   const pct=(arr,p)=>q(sorted(arr.filter(Number.isFinite)),p);
   const isfS=samples.map(b=>b[IS]),icr=s=>samples.map(b=>b[IC+s]>0&&b[IS]>0?b[IS]/b[IC+s]:NaN);
-  return{beta:best.beta,samples,taus:best.tt,ins,r2:1-ssr/sst,nRows:n,excl:R0-n,need,
+  return{beta:best.beta,samples,taus:best.tt,ins,phi,bt,r2:1-ssr/sst,nRows:n,excl:R0-n,need,
     isf:[best.beta[IS],pct(isfS,.1),pct(isfS,.9)],
     icr:[0,1,2].map(s=>{const v=icr(s),c=best.beta[IC+s]>0?best.beta[IS]/best.beta[IC+s]:NaN;return[c,pct(v,.1),pct(v,.9),M.filter(m=>m.s===s).length,v.filter(Number.isFinite).length/Math.max(1,v.length)]}),
     basal:[0,1,2,3,4,5].map(k=>[(best.beta[2*k]+best.beta[2*k+1])/2,pct(samples.map(b=>(b[2*k]+b[2*k+1])/2),.1),pct(samples.map(b=>(b[2*k]+b[2*k+1])/2),.9)]),
@@ -905,11 +930,14 @@ function learn(A){
 const blockRate=(k,D,tb,c)=>{let s=0;for(let m=0;m<240;m+=10)s+=basalRate(k*4+m/60+1/12,D,tb,c);return s/24};
 const egpK=(beta,k)=>(beta[2*k]+beta[2*k+1])/2;
 const netDrift=(beta,L,k,D)=>L.bas.has?egpK(beta,k)-beta[IS]*(blockRate(k,D,L.bas.tb,BT[L.bas.type])-blockRate(k,L.bas.D,L.bas.tb,BT[L.bas.type])):egpK(beta,k);
-function suggest(beta,x,ins){const isf=beta[IS],csf=beta[IC+x.slot];if(!(isf>0&&csf>0))return NaN;return x.g*csf/isf+(x.bg-x.tgt)/isf-x.u0*iobF(x.m0,ins[0],ins[1])}
+function suggest(beta,x,ins){const isf=beta[IS],csf=beta[IC+x.slot];if(!(isf>0&&csf>0))return NaN;return x.g*csf/isf+(x.bg+(x.mom||0)-x.tgt)/isf-x.u0*iobF(x.m0,ins[0],ins[1])}
 /* prudente: margine del 25% sul fattore di correzione e del 10% sul rapporto I/C, perché nei test sul paziente simulato il modello li sottostima */
-function prudent(beta,x,ins){const isf=beta[IS],csf=beta[IC+x.slot];if(!(isf>0&&csf>0))return NaN;const d=x.bg-x.tgt;return x.g*csf/isf/1.1+(d>0?d/(isf*1.25):d/(isf/1.25))-x.u0*iobF(x.m0,ins[0],ins[1])}
-function predict(beta,x,tau,dose,ins,L){const I=t=>iobF(t,ins[0],ins[1]),B=L&&L.bas,c=B&&BT[B.type];const out=[];let bas=0;for(let t=0;t<=300;t+=5){if(t){const hh=(x.h0+(t-2.5)/60)%24;bas+=(B&&B.has?beta[Math.floor(hh/2)]-beta[IS]*(basalRate(hh,B.D+(x.dB||0),B.tb,c)-basalRate(hh,B.D,B.tb,c)):beta[Math.floor(hh/2)])*5/60}
+function prudent(beta,x,ins){const isf=beta[IS],csf=beta[IC+x.slot];if(!(isf>0&&csf>0))return NaN;const d=x.bg+(x.mom||0)-x.tgt;return x.g*csf/isf/1.1+(d>0?d/(isf*1.25):d/(isf/1.25))-x.u0*iobF(x.m0,ins[0],ins[1])}
+function predict0(beta,x,tau,dose,ins,L){const I=t=>iobF(t,ins[0],ins[1]),B=L&&L.bas,c=B&&BT[B.type];const out=[];let bas=0;for(let t=0;t<=300;t+=5){if(t){const hh=(x.h0+(t-2.5)/60)%24;bas+=(B&&B.has?beta[Math.floor(hh/2)]-beta[IS]*(basalRate(hh,B.D+(x.dB||0),B.tb,c)-basalRate(hh,B.D,B.tb,c)):beta[Math.floor(hh/2)])*5/60}
   out.push(x.bg+bas-beta[IS]*(dose*(1-I(t))+x.u0*(I(x.m0)-I(x.m0+t)))+beta[IC+x.slot]*x.g*carbF(t-(x.wait||0),tau))}return out}
+/* andamento: r0 = variazione degli ultimi 15 minuti non spiegata da insulina e fegato; si prolunga smorzandosi con phi ogni 15 minuti */
+function momR(beta,x,tau,ins,L){if(!Number.isFinite(x.r)||!L||!(L.phi>0))return 0;const b=predict0(beta,{...x,g:0},tau,0,ins,L);return x.r-(b[3]-b[0])}
+function predict(beta,x,tau,dose,ins,L){const o=predict0(beta,x,tau,dose,ins,L),r0=momR(beta,x,tau,ins,L);if(!r0)return o;const ph=L.phi;return o.map((v,i)=>v+r0*ph*(1-Math.pow(ph,i/3))/(1-ph))}
 
 /* ---------- grafici ---------- */
 const charts=new Map(),ro=new ResizeObserver(es=>{for(const e of es){const f=charts.get(e.target);if(f)f()}});
@@ -956,18 +984,24 @@ ${L.icr.map((v,s)=>`<tr><td>${tx('pIcr',lc(SN[s]))}</td><td class="n">${Number.i
 <tr><td>${tx('pTau')}</td><td class="n">${L.taus.map((ta,s)=>lc(SN[s].slice(0,3))+'. '+fmt(ta)).join(', ')} min</td><td class="n">–</td><td class="n"></td></tr>
 <tr><td>${tx('pIns')}</td><td class="n">${tx('insVal',L.ins[1],fmt(L.ins[0]/60,0))}</td><td class="n">–</td><td class="n"></td></tr>
 </tbody></table></div>
+${L.bt&&L.bt[0].n?`<h3>${tx('btH')}</h3>
+<div class="scroll"><table><thead><tr><th>${tx('thHor')}</th><th class="n">${tx('thNaive')}</th><th class="n">${tx('thModel')}</th><th class="n">${tx('thMom')}</th><th class="n">${tx('thWin')}</th></tr></thead><tbody>
+${L.bt.map(b=>`<tr><td>${b.h} min</td><td class="n">${fmt(b.naive)}</td><td class="n">${fmt(b.model)}</td><td class="n"><b>${fmt(b.mom)}</b></td><td class="n">${fmt(b.n)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">${tx('btNote',pc(100*L.phi))}</p>`:''}
 ${basalHTML(L)}
 ${demo?`<p class="note">${tx('demoCheck',TRUTH.isf,fmt(isfTrue),TRUTH.icr.join(' / '),tx('truthBasal'),(bias>=0?'+':'')+fmt(bias)+'%')}</p>`:''}
 <h3>${tx('tryH')}</h3>
 <div class="form">
 <label>${tx('fCarb')}<input id="cg" type="number" inputmode="decimal" min="0" value="60"></label>
 <label>${tx('fBg')}<input id="cb" type="number" inputmode="decimal" min="40" value="140"></label>
+<label>${tx('fTrend')}<select id="cr"><option value="">${tx('trOpts')[0]}</option>${[35,20,0,-20,-35].map((v,i)=>`<option value="${v}">${tx('trOpts')[i+1]}</option>`).join('')}</select></label>
 <label>${tx('fMeal')}<select id="cs">${SN.slice(0,3).map((n,s)=>`<option value="${s}">${n}</option>`).join('')}</select></label>
 <label>${tx('fIob')}<input id="cu" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
 <label>${tx('fIobMin')}<input id="cm" type="number" inputmode="decimal" min="0" value="120"></label>
 <label>${tx('fTgt')}<input id="ct" type="number" inputmode="decimal" min="80" value="110"></label>
 <label>${tx('fWait')}<input id="cw" type="number" inputmode="decimal" min="0" max="60" step="5" value="0"></label>
 </div>
+<p class="note" id="cpre"></p>
 <div id="cres" aria-live="polite"></div>
 <label class="dsim">${tx('fDose')}<input id="cd" type="number" inputmode="decimal" min="0" step="0.5"></label>
 <div class="fig s"><svg id="cpred" role="img" aria-label="${tx('predAria')}"></svg></div>
@@ -1000,6 +1034,13 @@ function wireBasal(A,rerender){const L=A.L,el=id=>document.getElementById(id);if
 
 const nowH=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
 function wireCalc(A){const L=A.L;if(!L||!L.beta)return;const el=id=>document.getElementById(id);el('cs').value=String(slotOf(nowH()));
+  /* se l'ultima lettura è di meno di 20 minuti fa: glicemia, andamento e ultima rapida dai dati (orari locali salvati come UTC) */
+  {const now=Date.now()-new Date().getTimezoneOffset()*6e4,P=A.P.pts,last=P[P.length-1];
+   if(last&&now-last[0]>=-5*6e4&&now-last[0]<=20*6e4){let pr=null;for(let i=P.length-2;i>=0;i--){const dt=(last[0]-P[i][0])/6e4;if(dt>=10){if(dt<=25)pr=P[i];break}}
+     el('cb').value=Math.round(last[1]);const hh=new Date(last[0]).toISOString().slice(11,16);let note=tx('prefill',hh);
+     if(pr){const r=Math.round((last[1]-pr[1])*15/((last[0]-pr[0])/6e4)),o=document.createElement('option');o.value=r;o.textContent=tx('trData',(r>=0?'+':'')+r);el('cr').insertBefore(o,el('cr').children[1]);el('cr').value=String(r)}
+     const D=A.P.doses.filter(d=>now-d[0]>=0&&now-d[0]<300*6e4).pop();if(D){el('cu').value=D[1];el('cm').value=Math.round((now-D[0])/6e4);note+=tx('prefillDose',fmt(D[1],1),Math.round((now-D[0])/6e4))}
+     el('cpre').textContent=note}}
   const st={};const r05=v=>Math.max(0,Math.round(v*2)/2);
   const draw=(W,H)=>{if(!st.med)return'';const m={l:34,r:14,t:10,b:24},all=st.lo.concat(st.hi),lo=Math.min(60,Math.min(...all)-10),hi=Math.max(200,Math.max(...all)+10);
     const X=t=>m.l+(W-m.l-m.r)*t/300,Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo)),pl=a=>a.map((v,i)=>X(i*5).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
@@ -1008,7 +1049,8 @@ function wireCalc(A){const L=A.L;if(!L||!L.beta)return;const el=id=>document.get
     s+=`<polygon class="b1" points="${pl(st.hi)} ${st.lo.map((v,i)=>X(i*5).toFixed(1)+','+Y(v).toFixed(1)).reverse().join(' ')}"/>`;
     for(const v of [70,180])s+=`<line class="lim" x1="${X(0)}" x2="${X(300)}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
     return s+`<polyline class="med" points="${pl(st.med)}"/>`};
-  const upd=setDose=>{const x={g:+el('cg').value||0,bg:+el('cb').value||0,slot:+el('cs').value,u0:+el('cu').value||0,m0:+el('cm').value||0,tgt:+el('ct').value||110,h0:nowH(),wait:Math.max(0,+el('cw').value||0),dB:el('bd')?+el('bd').value||0:0};
+  const upd=setDose=>{const x={g:+el('cg').value||0,bg:+el('cb').value||0,slot:+el('cs').value,u0:+el('cu').value||0,m0:+el('cm').value||0,tgt:+el('ct').value||110,h0:nowH(),wait:Math.max(0,+el('cw').value||0),dB:el('bd')?+el('bd').value||0:0,r:el('cr').value===''?NaN:+el('cr').value};
+    {const r0=momR(L.beta,x,L.taus[x.slot],L.ins,L);x.mom=r0*L.phi/(1-L.phi)}
     const ds=sorted(L.samples.map(b=>suggest(b,x,L.ins)).filter(Number.isFinite)),c=suggest(L.beta,x,L.ins),hi=q(ds,.9),lo=Math.min(q(ds,.1),q(sorted(L.samples.map(b=>prudent(b,x,L.ins)).filter(Number.isFinite)),.1));
     if(!Number.isFinite(c)){el('cres').innerHTML='<p>'+tx('cNoIcr')+'</p>';st.med=null;return}
     if(setDose)el('cd').value=r05(lo);
@@ -1018,9 +1060,9 @@ function wireCalc(A){const L=A.L;if(!L||!L.beta)return;const el=id=>document.get
     const mn=Math.min(...st.lo),mi=st.lo.indexOf(mn),end=st.med[48];
     const warn=mn<70?`<p class="warn">${tx('cLow',fmt(dose,1),mn<=40?tx('cLowBelow'):tx('cLowTo',fmt(mn)),fmt(mi*5))}</p>`:end>180?`<p class="warn">${tx('cHigh',fmt(dose,1),fmt(end))}</p>`:`<p>${tx('cOk',fmt(dose,1),Math.max(...st.med)>180?tx('cAbove',fmt(st.med.filter(v=>v>180).length*5)):tx('cInRange'),fmt(Math.max(...st.med)),fmt(st.med.indexOf(Math.max(...st.med))*5),fmt(end))}</p>`;
     el('cres').innerHTML=`<div class="dose"><b>${fmt(r05(lo),1)} ${tx('U')}</b><span>${tx('cDose',fmt(r05(c),1),fmt(r05(hi),1))}</span></div>
-<ul class="calc"><li>${tx('cCarb',fmt(x.g),fmt(icr,1),fmt(x.g/icr,1))}</li><li>${tx('cCorr',fmt(x.bg),fmt(x.tgt),fmt(isf,1),fmt((x.bg-x.tgt)/isf,1))}</li><li>${tx('cIob',fmt(iob,1))}</li></ul>${warn}${r05(lo)>30?'<p class="warn">'+tx('c30')+'</p>':''}`;
+<ul class="calc"><li>${tx('cCarb',fmt(x.g),fmt(icr,1),fmt(x.g/icr,1))}</li><li>${tx('cCorr',fmt(x.bg),fmt(x.tgt),fmt(isf,1),fmt((x.bg-x.tgt)/isf,1))}</li>${x.mom&&Math.abs(x.mom)>=1?`<li>${tx('cMom',(x.mom>0?'+':'')+fmt(x.mom),(x.mom>0?'+':'−')+' '+fmt(Math.abs(x.mom)/isf,1))}</li>`:''}<li>${tx('cIob',fmt(iob,1))}</li></ul>${warn}${r05(lo)>30?'<p class="warn">'+tx('c30')+'</p>':''}`;
     const f=charts.get(el('cpred'));if(f)f()};
-  chart('#cpred',draw);['cg','cb','cs','cu','cm','ct'].forEach(i=>el(i).addEventListener('input',()=>upd(true)));el('cw').addEventListener('input',()=>upd(false));el('cd').addEventListener('input',()=>upd(false));upd(true)}
+  chart('#cpred',draw);['cg','cb','cr','cs','cu','cm','ct'].forEach(i=>el(i).addEventListener('input',()=>upd(true)));el('cw').addEventListener('input',()=>upd(false));el('cd').addEventListener('input',()=>upd(false));upd(true)}
 
 
 /* ---------- glossario: sigle toccabili ---------- */
