@@ -19,7 +19,7 @@
 --vlo:#8e1414;--lo:#d83a34;--hi:#f0b323;--vhi:#e5721a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",-apple-system,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
 header{background:var(--strip);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) max(5vw,16px) 26px}
@@ -32,6 +32,9 @@ h3{font-size:16px;margin:18px 0 6px;font-weight:600}
 .btn.ghost{background:transparent;color:#fff}
 .btn:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
+.langbar{display:flex;justify-content:flex-end;margin:-10px 0 10px}
+#lang{width:auto;min-height:36px;padding:0 8px;font-size:15px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px}
+#lang option{color:#131715;background:#fff}
 #status{margin:14px 0 0;font-size:15px;min-height:1.5em}
 #status.err{background:#fff;color:var(--lo);padding:10px 12px;border-radius:8px}
 .priv{font-size:13px;opacity:.85;margin:6px 0 0}
@@ -65,7 +68,7 @@ svg text{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute)}
 .tleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 2px}.tleg span{display:inline-flex;align-items:center;gap:6px}.tleg i{display:inline-block;width:22px;height:0;border-top:5px solid var(--tgt);border-radius:3px}.tleg i.lt{border-top:3.5px dashed var(--vhi)}.tleg i.lc{width:0;height:14px;border-top:0;border-left:2px dashed var(--lo)}.tleg i.lp{width:7px;height:7px;border:0;border-radius:50%;background:var(--ink);opacity:.5}
 .bars{display:grid;gap:2px;font-size:14px}
 .bars .r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em 4.5em;gap:10px;align-items:center;padding:3px 0}
-.bars .r.h{color:var(--mute);font-size:13px}
+.bars .r.h{color:var(--mute);font-size:13px}.bars .wd{white-space:nowrap}.bars .wd small{color:var(--mute);font-size:12px}
 .bars .t{height:14px;background:var(--panel);border-radius:4px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--tgt)}
 .bars.red .t i{background:var(--lo)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 44px}
@@ -89,45 +92,551 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--tgt);outline-of
 </head>
 <body>
 <header><div class="wrap">
-<h1>Profilo glicemico</h1>
-<p class="lead">Analisi statistica dei dati FreeStyle Libre esportati da LibreView: profilo AGP, variabilità, tendenze, tipi di giornata, ipoglicemie e pasti.</p>
+<div class="langbar"><select id="lang" aria-label="Lingua"><option value="it">Italiano</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div>
+<h1 data-i18n="title"></h1>
+<p class="lead" data-i18n="lead"></p>
 <div class="ctl">
-<label class="btn" for="file">Carica i tuoi file</label><input type="file" id="file" multiple accept=".csv,.txt,text/csv,text/plain">
-<button class="btn ghost" id="demo" type="button">Dati demo</button>
+<label class="btn" for="file" data-i18n="btnLoad"></label><input type="file" id="file" multiple accept=".csv,.txt,text/csv,text/plain">
+<button class="btn ghost" id="demo" type="button" data-i18n="btnDemo"></button>
 </div>
 <p id="status" role="status"></p>
-<p id="saved" class="priv" hidden><span id="savedtxt"></span> <button class="btn ghost" id="clr" type="button" style="min-height:36px;padding:0 12px;font-size:14px">Cancella dati salvati</button></p>
-<p class="priv">Puoi scegliere insieme il CSV di LibreView (storico) e il file del Comando (giorni recenti): vengono uniti senza doppioni. I file vengono letti ed elaborati solo su questo dispositivo, e i dati restano salvati qui (nella memoria di Safari) per la prossima volta: la pagina non invia dati da nessuna parte.</p>
+<p id="saved" class="priv" hidden><span id="savedtxt"></span> <button class="btn ghost" id="clr" type="button" style="min-height:36px;padding:0 12px;font-size:14px" data-i18n="btnClear"></button></p>
+<p class="priv" data-i18n="priv"></p>
 </div></header>
 <main id="out"></main>
 <section class="band"><div class="wrap">
-<form id="tres" class="form" style="align-items:end"><label>Tresiba di solito alle<input id="th" type="time" value="22:00"></label><label>Dose abituale di Tresiba (U)<input id="tu" type="number" inputmode="decimal" min="0" step="1" placeholder="es. 20"></label><button class="btn" style="background:var(--strip);color:#fff;border-color:var(--strip)" type="submit">Salva</button></form>
-<p class="note">Servono solo se il file del Comando non dice quali dosi sono basali: le dosi entro 3 ore da quell’orario e simili alla dose abituale vengono contate come Tresiba. Senza dose abituale, la pagina la stima dalla dose più alta di ogni sera.</p>
-<details><summary>Il Comando “Esporta glicemia” (da Apple Salute)</summary>
-<ul><li>Tre azioni <b>Trova campioni di Salute</b>: Glicemia, Insulina, Carboidrati. Per ciascuna: Data di inizio negli ultimi 30 giorni, ordina per Data di inizio dal meno recente, nessun limite.</li>
-<li>Un’azione <b>Testo</b> con, una per riga: <code>#GD</code>, data di inizio della glicemia (formato data ISO 8601), <code>#GV</code>, valore della glicemia, <code>#ID</code>, data dell’insulina, <code>#IV</code>, valore dell’insulina, <code>#CD</code>, data dei carboidrati, <code>#CV</code>, valore dei carboidrati. Se esiste la proprietà “Motivo” dell’insulina, aggiungi <code>#IM</code> con quella.</li>
-<li><b>Salva file</b> in Glicemia/salute.txt, con “Sovrascrivi” attivo. Poi un’automazione ogni sera, o lancialo a mano prima di un pasto.</li></ul>
-</details>
-<details><summary>Come ottenere il CSV dall'iPhone</summary>
-<ul><li>Apri libreview.com in Safari e accedi con lo stesso account dell'app Libre.</li>
-<li>Usa la funzione di download dei dati glicemici (“Scarica dati glucosio”) e salva il file in File.</li>
-<li>Torna qui, tocca “Carica i tuoi file” e scegli il file. Funzionano export in mg/dL o mmol/L, con date giorno-mese o mese-giorno.</li></ul>
-</details>
+<form id="tres" class="form" style="align-items:end"><label><span data-i18n="tresTime"></span><input id="th" type="time" value="22:00"></label><label><span data-i18n="tresDose"></span><input id="tu" type="number" inputmode="decimal" min="0" step="1" data-i18n-ph="tresPh"></label><button class="btn" style="background:var(--strip);color:#fff;border-color:var(--strip)" type="submit" data-i18n="btnSave"></button></form>
+<p class="note" data-i18n="tresNote"></p>
+<details><summary data-i18n="scTitle"></summary><div data-i18n-html="scBody"></div></details>
+<details style="margin-top:10px"><summary data-i18n="csvTitle"></summary><div data-i18n-html="csvBody"></div></details>
 </div></section>
 <footer class="band"><div class="wrap">
-<p id="ver"><b>Versione: 4 dicembre 2026</b> (tipi di giornata spiegati, tendenze più leggibili, sigle toccabili).</p>
-<p>Strumento di analisi retrospettiva, non è un dispositivo medico: non usarlo per decidere dosi di insulina. Porta i risultati al tuo diabetologo. Soglie e obiettivi: consenso internazionale sul tempo nel range (Battelino et al., Diabetes Care 2019); GRI da Klonoff et al. 2023; LBGI/HBGI da Kovatchev.</p>
+<p id="ver" data-i18n-html="ver"></p>
+<p data-i18n="disclaimer"></p>
 </div></footer>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(x,d=0)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
-const pc=x=>Number.isFinite(x)?fmt(x,x<10?1:0)+'%':'–';
-const pf=p=>p<.001?'< 0,001':'= '+fmt(p,3);
-const DAY=864e5,WD=['dom','lun','mar','mer','gio','ven','sab'],MO=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+/* ---------- lingue: it (predefinita), en, fr, de ---------- */
+const LOC={it:'it-IT',en:'en-GB',fr:'fr-FR',de:'de-DE'};
+let LANG='it';try{const l=localStorage.getItem('lang');if(LOC[l])LANG=l}catch(e){}
+const I18N={
+it:{
+ title:'Profilo glicemico',
+ lead:'Analisi statistica dei dati FreeStyle Libre: profilo AGP, variabilità, tendenze, tipi di giornata, ipoglicemie, pasti e stima delle dosi.',
+ lang:'Lingua',btnLoad:'Carica i tuoi file',btnDemo:'Dati demo',btnClear:'Cancella dati salvati',clearSure:'Tocca di nuovo per cancellare',
+ priv:'Puoi scegliere insieme il CSV di LibreView (storico) e il file del comando (giorni recenti): vengono uniti senza doppioni. I file vengono letti ed elaborati solo su questo dispositivo, e i dati restano salvati qui (nella memoria di Safari) per la prossima volta: la pagina non invia dati da nessuna parte.',
+ tresTime:'Tresiba di solito alle',tresDose:'Dose abituale di Tresiba (U)',tresPh:'es. 20',btnSave:'Salva',
+ tresNote:'Servono solo se i dati non dicono quali dosi sono basali: le dosi entro 3 ore da quell’orario e simili alla dose abituale vengono contate come Tresiba. Senza dose abituale, la pagina la stima dalla dose più alta di ogni sera.',
+ scTitle:'Il comando “Glicemia” (da Apple Salute)',
+ scBody:'<ul><li><b>Trova campioni dati sanitari</b>: Glicemia, data di inizio negli ultimi 3 giorni, meno recenti prima, nessun limite.</li><li><b>Testo</b>: <code>#GD</code>, data di inizio (ISO 8601 con ora), <code>#GV</code>, valore.</li><li><b>Codifica URL</b> del Testo, poi un <b>Testo</b> con l’indirizzo della pagina seguito da <code>#d=</code> e dal testo codificato, poi <b>Apri URL</b>.</li></ul>',
+ csvTitle:'Come ottenere il CSV da LibreView',
+ csvBody:'<ul><li>Apri libreview.com in Safari e accedi con lo stesso account dell’app Libre.</li><li>Usa “Scarica dati glucosio” e salva il file in File.</li><li>Torna qui, tocca “Carica i tuoi file” e scegli il file. Funzionano export in mg/dL o mmol/L, con date giorno-mese o mese-giorno.</li></ul>',
+ ver:'<b>Versione: 4 dicembre 2026 (e)</b>: quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
+ disclaimer:'Strumento di analisi retrospettiva, non è un dispositivo medico: le stime delle dosi sono indicazioni statistiche, non prescrizioni. Porta i risultati al tuo diabetologo. Soglie e obiettivi: consenso internazionale sul tempo nel range (Battelino et al., Diabetes Care 2019); GRI da Klonoff et al. 2023; LBGI/HBGI da Kovatchev.',
+ emptyTitle:'Carica i tuoi dati',emptyBody:'Tocca <b>Carica i tuoi file</b> e scegli il CSV di LibreView e/o glicemia.txt. Per vedere come funziona senza i tuoi dati, tocca <b>Dati demo</b>.',
+ U:'U',
+ // stato
+ stReading:'Lettura del file…',stAnalyzing:s=>`Analisi in corso… (file letto in ${s} s)`,
+ stReadErr:m=>`iOS non mi lascia leggere il file (${m}). Prova ad aprire questa pagina in Safari, oppure sposta il file in File → Sul mio iPhone e sceglilo da lì.`,
+ stDemoPrep:'Preparo i dati demo…',stDemo:'Dati simulati di un paziente virtuale: carica i tuoi file per vedere i tuoi.',
+ stDone:(name,n,g,r,a)=>`Analizzato: ${name} (${n} letture${g?`, ${g} dosi assegnate a rapida o Tresiba in base all’orario`:''}). Tempi: ${r!=null?`lettura file ${r} s, `:''}analisi ${a} s.`,
+ stFail:m=>'Non riesco a leggere il file. '+m,stHealthErr:m=>'Non riesco a leggere da Salute: '+m,stTresSaved:'Impostazioni Tresiba salvate.',
+ stFromCmd:'Aggiungo i dati arrivati dal comando…',stSavedAna:'Analisi dei dati salvati…',stCleared:'Dati salvati cancellati da questo telefono.',
+ nmSaved:'dati salvati sul telefono',nmCmd:'dati dal comando',nmHealth:h=>`Apple Salute, aggiornato alle ${h}`,
+ savedInfo:(n,a,b)=>`Salvati su questo telefono: ${n} letture, dal ${a} al ${b}.`,
+ // errori
+ errEmpty:'Il file sembra vuoto.',errHeader:l=>'Non trovo l’intestazione LibreView (colonne data/ora e glucosio). Prime righe: '+l,
+ errSection:(s,d,v)=>`Nella sezione ${s} ci sono ${d} date ma ${v} valori: controlla il comando.`,secG:'glicemia',secI:'insulina',secC:'carboidrati',
+ errDates:'Non riesco a leggere le date della glicemia. Nel comando imposta il formato data su ISO 8601 con l’ora.',
+ errFew:n=>`Troppi pochi valori di glucosio (${n}) per un’analisi. Se usi il comando, controlla in Salute che possa leggere la Glicemia, e che FLwatch la stia scrivendo.`,
+ ord:{ymd:'anno-mese-giorno',md:'mese-giorno',dm:'giorno-mese',health:'Apple Salute',saved:'dati salvati'},mealcorr:'pasto/correzione',
+ // nomi
+ slot:['Colazione','Pranzo','Cena','Fuori pasto'],blk:['Notte','Mattina','Pomeriggio','Sera'],
+ // sintesi
+ segNames:['Molto bassa','Bassa','Nel range','Alta','Molto alta'],
+ segGoals:['obiettivo < 1%','obiettivo < 4% con la fascia < 54','obiettivo > 70%','obiettivo < 25% con la fascia > 250','obiettivo < 5%'],
+ okAll:'Tutti gli obiettivi di tempo nel range sono rispettati.',vLowTir:'tempo nel range sotto il 70%',vHypo:'troppo tempo in ipoglicemia',vHyper:'troppo tempo sopra 180',
+ hOk:'Controllo nel target',hFix:'Dove intervenire',
+ meta:(a,b,d,st,cov,mm,dm)=>`${a} – ${b} · ${d} giorni · letture ogni ${st} minuti · sensore attivo ${cov} del tempo${mm?' · valori convertiti da mmol/L':''}${dm?' · dati simulati':''}`,
+ kMean:'media, mg/dL',kGmi:'GMI (stima di HbA1c)',kCv:'CV, obiettivo ≤ 36%',kGri:z=>`GRI, zona ${z} (A migliore)`,
+ // AGP
+ agpH:'Profilo glicemico ambulatoriale',agpNote:'Tutti i giorni sovrapposti: linea scura = mediana, fascia scura = 25°–75° percentile, fascia chiara = 5°–95°. Linee verdi: range 70–180 mg/dL.',agpAria:'Profilo AGP per ora del giorno',
+ byBlk:'Per fascia oraria',thBlk:'Fascia',thMean:'Media',thCv:'CV',thTir:'Nel range',
+ dawn:(m,p,n)=>`Effetto alba: tra il minimo notturno (00–05, medie orarie) e le 06–07 la glicemia sale in mediana di <b>${m} mg/dL</b>; salita oltre 20 mg/dL in ${p} delle notti analizzate (${n}).`,
+ // variabilità
+ varH:'Variabilità',thIdx:'Indice',thVal:'Valore',thRead:'Come leggerlo',
+ vSd:'Deviazione standard',vSdEx:'Dispersione complessiva attorno alla media.',vCv:'Coefficiente di variazione',vCvEx:'≤ 36% = glicemia stabile (consenso internazionale).',
+ vMageEx:'Ampiezza media delle oscillazioni maggiori di 1 DS (picchi e valli).',vModdEx:'Quanto cambia la glicemia alla stessa ora tra un giorno e il successivo.',
+ vCongaEx:'Variabilità a breve termine: DS delle variazioni in un’ora.',vLbgiEx:l=>`Rischio di ipoglicemia: ${l}.`,vHbgiEx:l=>`Rischio di iperglicemia: ${l}.`,
+ vGriEx:'Indice composito 0–100 che pesa di più le ipoglicemie; zone A–E di 20 punti.',lvl:{min:'minimo',low:'basso',mod:'moderato',high:'alto'},
+ // tendenze
+ trH:'Tendenze nel tempo',trNote:'La glicemia media di ogni giorno, dal primo all’ultimo: serve a vedere se nel tempo stai migliorando o peggiorando, e quando è cambiato qualcosa.',
+ trLeg:['media di un giorno','livello medio del periodo','tendenza','cambio di livello'],trAria:'Media giornaliera nel tempo',
+ trLine:(d,p,pv)=>`<b>Tendenza:</b> la media ${d}${p} <span class="note">(Mann-Kendall p ${pv})</span>.`,
+ trStable:'è <b>stabile</b>',trUp:v=>`<b>sale</b> di ${v} mg/dL al mese`,trDown:v=>`<b>scende</b> di ${v} mg/dL al mese`,
+ trReal:', ed è una tendenza probabilmente reale',trRandom:', ma potrebbe essere solo variazione casuale',
+ trChH:'<b>Cambi di livello</b> (linee rosse):',trCh:(d,up,a,b,dd)=>`Dal <b>${d}</b> la media ${up?'sale':'scende'} da ${a} a ${b} mg/dL (${dd}). È cambiato qualcosa in quei giorni?`,
+ trNone:'<b>Cambi di livello:</b> nessuno netto nel periodo.',trNeed:'Servono almeno 10 giorni completi per l’analisi delle tendenze.',
+ // tipi di giornata
+ clH:'Tipi di giornata',clNote:'I giorni con un andamento simile sono raggruppati in tipi. Ogni linea è la giornata media di un tipo: dove le linee si separano, lì sta la differenza tra giornate buone e cattive.',clAria:'Profili medi dei tipi di giornata',
+ thType:'Tipo',thDays:'Giorni',thWe:'Weekend',thLate:'2ª metà periodo',clInsH:'Cosa dicono i tuoi dati',
+ clRead:(s,sl)=>`Come leggere la tabella: “Weekend” oltre il 29% (la quota normale di sabati e domeniche) vuol dire che quel tipo dipende dalla routine del fine settimana; “2ª metà periodo” lontano dal 50% vuol dire che è diventato più frequente, o più raro, di recente. Metodo: k-means sui 24 valori orari, numero di tipi scelto con la silhouette (${s}, struttura ${sl}).`,
+ clNeed:'Servono almeno 12 giorni completi per raggruppare i profili.',struct:['debole','moderata','netta'],
+ insWorst:(w,wt,bt,b,h1,h2,d)=>`Il tipo <b>${w}</b> è quello che va peggio (${wt} nel range, contro ${bt} del tipo <b>${b}</b>). La differenza è soprattutto <b>tra le ${h1} e le ${h2}</b>: in media ${d} mg/dL.`,
+ insWe:(t,p)=>`Il tipo <b>${t}</b> capita spesso nel <b>weekend</b> (${p} dei suoi giorni): conta la routine del fine settimana.`,
+ insWd:(t,p)=>`Il tipo <b>${t}</b> è quasi solo nei <b>giorni feriali</b> (weekend ${p}).`,
+ insRecent:(t,p)=>`Il tipo <b>${t}</b> è diventato <b>più frequente di recente</b> (${p} dei suoi giorni sono nella seconda metà del periodo): è cambiato qualcosa?`,
+ insOld:(t,p)=>`Il tipo <b>${t}</b> era frequente <b>all’inizio</b> del periodo e ora capita meno (${p} nella seconda metà).`,
+ insWeak:'I tipi sono <b>poco distinti</b> (struttura debole): le tue giornate si somigliano, quindi prendi queste differenze con cautela.',
+ insNone:'Nessun tipo è legato in modo evidente al weekend o a un periodo particolare.',
+ // settimana e ipo
+ wdH:'Giorni della settimana',thWd:'Giorno <small>(n.)</small>',thTirBar:'Tempo nel range',
+ wdTest:(a,b,p)=>`Feriali ${a} mg/dL, weekend ${b} mg/dL (Mann-Whitney sulle medie giornaliere: p ${p}).`,
+ hyH:'Ipoglicemie',hyNote:'Episodio = almeno 15 minuti consecutivi sotto 70 mg/dL.',hyEp:w=>`episodi (${w} a settimana)`,hySev:'con minimo &lt; 54',hyDur:'durata mediana',hyNight:'notturni (00–06)',
+ hyWhen:'A che ora iniziano',thHours:'Ore',thEpStart:'Episodi iniziati',thN:'N.',
+ // pasti e notti
+ mnH:'Pasti e notti, solo dalla curva',mnNote:n=>`Funziona senza registrare niente. Un pasto è riconosciuto quando la glicemia sale di almeno 20 mg/dL in 30 minuti e di almeno 35 mg/dL in tutto; l’inizio è il punto in cui la curva si stacca dal minimo. Valori mediani; ${n} salite trovate.`,
+ thMoment:'Momento',thPerDay:'Al giorno',thRise:'Salita',thToPeak:'Al picco',thPk180:'Picco &gt; 180',thH3:'&gt; 180 dopo 3 h',thLateHypo:'Ipo entro 5 h',
+ mnOff:'“Fuori pasto” comprende spuntini e anche le risalite dopo un’ipoglicemia (correzione con zuccheri o rimbalzo).',mnRecall:(n,p)=>` Controllo: dei ${n} pasti registrati nel file, ${p} sono stati riconosciuti dalla sola curva.`,
+ ntH:'Andamento notturno, 01:00–05:00',ntH0:'Andamento notturno',ntNeed:'Servono almeno 5 notti complete senza pasti dopo le 21 per valutarlo.',
+ ntUp:'Nelle notti senza cibo la glicemia tende a salire.',ntDown:'Nelle notti senza cibo la glicemia tende a scendere.',ntFlat:'Nelle notti senza cibo la glicemia resta per lo più stabile.',ntLow:p=>` In ${p} di queste notti scende sotto 70.`,
+ ntK:'notti valutabili',ntMed:'variazione mediana in 4 h, mg/dL',ntStable:'stabili (entro ±30)',ntLowK:'con valori &lt; 70',
+ ntBarsNote:'Quanto è cambiata la glicemia tra l’1 e le 5 di notte (mg/dL), e in quante notti.',thChange:'Variazione',thNights:'Notti',
+ ntFoot:'Una notte senza cibo che resta entro ±30 mg/dL è il criterio classico per dire che la lenta “tiene”. Una salita o discesa costante è il tipo di schema da portare al diabetologo per valutare la dose di lenta: questa pagina non lo decide. Restano escluse le notti con un pasto rilevato dopo le 21.',
+ regs:(r,l,m)=>`Registrazioni trovate: ${r} dosi di rapida, ${l} di lenta, ${m} pasti con carboidrati.`,
+ regCols:(r,l,c)=>` Colonne del CSV usate: rapida «${r}», lenta «${l}», carboidrati «${c}».`,none:'nessuna',
+ regsNote:' Con 2–4 settimane di registrazioni si potranno stimare rapporto insulina/carboidrati, fattore di correzione e basale.',
+ // stima dosi
+ esH:'Stima delle dosi dalle tue curve',esPending:'Sto imparando i parametri dai dati… qualche secondo.',
+ esNeed:(g,d,m)=>`Per imparare i tuoi parametri servono almeno 10 giorni completi, 20 dosi di rapida e 20 pasti con i grammi di carboidrati, registrati in FLwatch, nel comando “Pasto” o nell’app Libre. Ora: ${g} giorni completi, ${d} dosi, ${m} pasti.`,
+ esNeedDemo:'Tocca “Dati demo” per vedere come funziona su un paziente simulato.',
+ esNote:x=>`Il modello impara dalle variazioni della glicemia ogni 15 minuti: quanto abbassa 1 unità, quanto alzano i carboidrati a ogni pasto e con che velocità, com’è la deriva di fondo con la lenta attuale. Intervalli all’80% ottenuti ricampionando i giorni. Esclusi ${x} intervalli con carboidrati non registrati (risalite dopo un’ipo, salite senza pasto).`,
+ thParam:'Parametro imparato',thEst:'Stima',thCI:'Intervallo 80%',thData:'Dati',
+ pIsf:'Fattore di correzione',uIsf:'mg/dL per U',nDoses:n=>`${n} dosi`,pIcr:s=>`Rapporto I/C ${s}`,uIcr:'g per U',notEst:'non stimabile',nMeals:n=>`${n} pasti`,
+ pTau:'Picco di assorbimento dei carboidrati',pIns:'Azione della rapida (Humalog)',insVal:(p,d)=>`picco ${p} min, durata ${d} h`,
+ demoCheck:(isf,mean,icr,bas,b)=>`<b>Verifica sul paziente simulato.</b> Valori veri: fattore di correzione ${isf} mg/dL per U (media ${mean}), anche per la lenta; I/C ${icr} g per U; lenta ${bas}. Stima del fattore di correzione: ${b} rispetto al vero. Gli intervalli misurano il rumore dei dati, non gli errori del modello. Per questo la dose principale qui sotto è prudente: usa un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C.`,
+ truthBasal:'Tresiba alle 22, 18–22 U a seconda della settimana',
+ tryH:'Prova un pasto',fCarb:'Carboidrati (g)',fBg:'Glicemia ora (mg/dL)',fMeal:'Pasto',fIob:'Humalog nelle ultime 5 h (U)',fIobMin:'…fatta quanti minuti fa',fTgt:'Target (mg/dL)',fWait:'Mangio tra (minuti dopo la rapida)',fDose:'Dose da simulare (U)',
+ predAria:'Curva prevista nelle prossime 5 ore',now:'ora',
+ esFoot:'Humalog inizia ad agire dopo 15–30 minuti: con “Mangio tra” vedi l’effetto di fare la rapida qualche minuto prima del pasto. Le dosi sono arrotondate a 0,5 U come la Junior KwikPen. Se hai simulato un cambio di lenta, la curva lo considera già a regime. La stima prudente ha un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C. Linea = curva prevista con i parametri stimati; fascia = 80% degli scenari compatibili con i tuoi dati. Non tiene conto di attività fisica, grassi, malattia o di quanto la freccia del sensore sta salendo o scendendo ora. È un’indicazione statistica, non una prescrizione.',
+ cNoIcr:'Per questo pasto il rapporto I/C non è stimabile con i dati attuali.',
+ cLow:(d,m,t)=>`Con ${d} U, in una parte degli scenari stimati scenderesti sotto 70 (${m} mg/dL dopo ${t} minuti).`,cLowBelow:'fino sotto 40',cLowTo:v=>'fino a circa '+v,
+ cHigh:(d,v)=>`Con ${d} U, dopo 4 ore la curva prevista resta sopra 180 (${v} mg/dL).`,
+ cOk:(d,above,pk,tp,end)=>`Con ${d} U la curva prevista ${above}: picco circa ${pk} mg/dL dopo ${tp} minuti, dopo 4 ore circa ${end} mg/dL.`,cAbove:m=>`supera 180 per circa ${m} minuti`,cInRange:'resta tra 70 e 180',
+ cDose:(c,h)=>`stima prudente · centrale ${c} U · fino a ${h} U negli scenari più alti`,
+ cCarb:(g,icr,u)=>`Carboidrati: ${g} g ÷ ${icr} g/U = ${u} U`,cCorr:(bg,t,isf,u)=>`Correzione: (${bg} − ${t}) ÷ ${isf} = ${u} U`,cIob:u=>`Insulina ancora attiva: − ${u} U`,c30:'Oltre 30 U: con la Junior KwikPen servono due iniezioni.',
+ // basale
+ bdH0:'Deriva di fondo senza cibo né rapida',thMgH:'mg/dL all’ora',
+ bdNoLong:'Non ci sono dosi di lenta: questi valori sono l’effetto netto di fegato e lenta insieme. Registra anche la lenta (dose e ora) per separarne l’effetto e simulare un cambio di dose.',
+ bdH:'Insulina basale (Tresiba)',bdInfo:(d,t,n,g,isf,isfh)=>`Dose media ${d} U al giorno, di solito verso le ${t} (${n} dosi in ${g} giorni). Per separare lenta e fegato, e per simulare un cambio di dose, si assume che 1 U di lenta abbassi quanto 1 U di rapida (${isf} mg/dL), distribuita sulle 24 ore: ogni unità in più vale circa ${isfh} mg/dL all’ora in meno.`,
+ thLiver:'Fegato',thLong:'Lenta',thNet:'Netto (80%)',thNew:'Nuova dose',
+ bdNote:'mg/dL all’ora senza cibo né rapida. Netto vicino a zero: la lenta bilancia il fegato in quella fascia. La lenta è trattata come Tresiba: effetto piatto sulle 24 ore, che si accumula con un’emivita di circa 25 ore.',
+ bdChange:'E se cambio la lenta di… (U al giorno)',
+ bdRes:(n0,d1,d2,d3,D,nn)=>`Notte senza cibo (00–08), variazione prevista: oggi <b>${n0}</b> mg/dL → dopo 1 giorno ${d1}, dopo 2 giorni ${d2}, dopo 3 giorni ${d3}, a regime con ${D} U <b>${nn}</b>. Con Tresiba l’effetto di un cambio si vede per intero solo dopo 3–4 giorni: valuta e cambia di nuovo solo dopo.`,
+ // pasti registrati e metodo
+ mrH:'Risposta ai pasti registrati',mrNote:(n,r)=>`Per ogni pasto registrato con i carboidrati: picco entro 3 ore meno il valore al momento del pasto (valori mediani; ${n} pasti analizzabili su ${r}).`,
+ thMeal:'Pasto',thCarb:'Carboidrati',thExc:'Escursione',thTp:'Tempo al picco',thPer10:'mg/dL per 10 g',
+ mrFoot:'L’escursione dipende anche dall’insulina fatta e da cosa c’era nel piatto: è una descrizione, non un rapporto insulina/carboidrati.',
+ mrNone:'Non ci sono pasti con carboidrati. Se li registri, qui comparirà la risposta glicemica per colazione, pranzo e cena.',
+ meH:'Metodo e limiti',
+ meList:o=>`<li>Si usano le letture storiche del sensore (quelle automatiche); le scansioni solo se mancano le storiche. Date lette come ${o}.</li><li>AGP: percentili in intervalli di 15 minuti, lisciati con media mobile su 75 minuti.</li><li>Tendenza: Mann-Kendall e pendenza di Sen sulle medie giornaliere. Cambi di livello: segmentazione binaria con segmenti di almeno 7 giorni e penalità di tipo BIC.</li><li>Tipi di giornata: k-means (da 2 a 4 gruppi) sui 24 valori orari di ogni giorno completo.</li><li>Il sensore misura il liquido interstiziale, con qualche minuto di ritardo rispetto al sangue: picchi e valli rapidi risultano attenuati.</li>`,
+ gloss:{
+  TIR:'Time in Range: percentuale di tempo con la glicemia tra 70 e 180 mg/dL. Obiettivo: più del 70%.',
+  GMI:'Glucose Management Indicator: stima dell’emoglobina glicata (HbA1c) calcolata dalla media del sensore. Può differire dall’HbA1c del laboratorio.',
+  CV:'Coefficiente di variazione: deviazione standard divisa per la media, in %. Dice quanto oscilla la glicemia. Obiettivo: 36% o meno.',
+  DS:'Deviazione standard: di quanto, in media, i valori si allontanano dalla media (mg/dL).',
+  GRI:'Glycemia Risk Index: punteggio da 0 a 100 che riassume il rischio di ipo e iperglicemia, pesando di più le ipo. Zone da A (migliore) a E.',
+  MAGE:'Mean Amplitude of Glycemic Excursions: ampiezza media delle oscillazioni grandi, cioè picchi e valli che superano una deviazione standard.',
+  MODD:'Mean Of Daily Differences: differenza media tra la glicemia alla stessa ora in due giorni consecutivi. Più è bassa, più i giorni si somigliano.',
+  CONGA:'Continuous Overall Net Glycemic Action: qui misura la variabilità a breve termine, cioè quanto cambia la glicemia nell’arco di un’ora.',
+  LBGI:'Low Blood Glucose Index: indice del rischio di ipoglicemia. Sotto 1,1 minimo, 1,1–2,5 basso, 2,5–5 moderato, oltre 5 alto.',
+  HBGI:'High Blood Glucose Index: indice del rischio di iperglicemia. Sotto 4,5 basso, 4,5–9 moderato, oltre 9 alto.',
+  AGP:'Ambulatory Glucose Profile: il grafico standard che sovrappone tutti i giorni ora per ora, con la mediana e le fasce dei percentili.',
+  'I/C':'Rapporto insulina/carboidrati: quanti grammi di carboidrati copre 1 unità di Humalog.',
+  BIC:'Bayesian Information Criterion: criterio statistico che penalizza i modelli troppo complicati. Qui evita di segnalare cambi di livello dovuti al caso.',
+  CSV:'Comma-Separated Values: il file di testo con i tuoi dati che scarichi da LibreView.'}
+},
+en:{
+ title:'Glucose profile',
+ lead:'Statistical analysis of FreeStyle Libre data: AGP profile, variability, trends, day types, hypoglycaemia, meals and dose estimates.',
+ lang:'Language',btnLoad:'Load your files',btnDemo:'Demo data',btnClear:'Delete saved data',clearSure:'Tap again to delete',
+ priv:'You can select the LibreView CSV (history) and the shortcut file (recent days) together: they are merged without duplicates. Files are read and processed only on this device, and the data stay saved here (in Safari’s storage) for next time: the page sends data nowhere.',
+ tresTime:'Tresiba usually at',tresDose:'Usual Tresiba dose (U)',tresPh:'e.g. 20',btnSave:'Save',
+ tresNote:'Only needed if the data do not say which doses are basal: doses within 3 hours of that time and similar to the usual dose are counted as Tresiba. Without a usual dose, the page estimates it from the largest dose of each evening.',
+ scTitle:'The “Glicemia” shortcut (from Apple Health)',
+ scBody:'<ul><li><b>Find Health Samples</b>: Blood Glucose, start date in the last 3 days, oldest first, no limit.</li><li><b>Text</b>: <code>#GD</code>, start date (ISO 8601 with time), <code>#GV</code>, value.</li><li><b>URL Encode</b> the Text, then a <b>Text</b> with the page address followed by <code>#d=</code> and the encoded text, then <b>Open URL</b>.</li></ul>',
+ csvTitle:'How to get the CSV from LibreView',
+ csvBody:'<ul><li>Open libreview.com in Safari and sign in with the same account as the Libre app.</li><li>Use “Download glucose data” and save the file in Files.</li><li>Come back here, tap “Load your files” and pick the file. Exports in mg/dL or mmol/L, with day-month or month-day dates, all work.</li></ul>',
+ ver:'<b>Version: 4 December 2026 (e)</b>: four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
+ disclaimer:'Retrospective analysis tool, not a medical device: dose estimates are statistical indications, not prescriptions. Take the results to your diabetes team. Thresholds and targets: international consensus on time in range (Battelino et al., Diabetes Care 2019); GRI from Klonoff et al. 2023; LBGI/HBGI from Kovatchev.',
+ emptyTitle:'Load your data',emptyBody:'Tap <b>Load your files</b> and choose the LibreView CSV and/or glicemia.txt. To see how it works without your data, tap <b>Demo data</b>.',
+ U:'U',
+ stReading:'Reading the file…',stAnalyzing:s=>`Analysing… (file read in ${s} s)`,
+ stReadErr:m=>`iOS won’t let me read the file (${m}). Try opening this page in Safari, or move the file to Files → On My iPhone and pick it from there.`,
+ stDemoPrep:'Preparing demo data…',stDemo:'Simulated data from a virtual patient: load your files to see yours.',
+ stDone:(name,n,g,r,a)=>`Analysed: ${name} (${n} readings${g?`, ${g} doses assigned to rapid or Tresiba by time of day`:''}). Times: ${r!=null?`file read ${r} s, `:''}analysis ${a} s.`,
+ stFail:m=>'I can’t read the file. '+m,stHealthErr:m=>'I can’t read from Health: '+m,stTresSaved:'Tresiba settings saved.',
+ stFromCmd:'Adding the data sent by the shortcut…',stSavedAna:'Analysing saved data…',stCleared:'Saved data deleted from this phone.',
+ nmSaved:'data saved on the phone',nmCmd:'data from the shortcut',nmHealth:h=>`Apple Health, updated at ${h}`,
+ savedInfo:(n,a,b)=>`Saved on this phone: ${n} readings, from ${a} to ${b}.`,
+ errEmpty:'The file looks empty.',errHeader:l=>'I can’t find the LibreView header (date/time and glucose columns). First lines: '+l,
+ errSection:(s,d,v)=>`The ${s} section has ${d} dates but ${v} values: check the shortcut.`,secG:'glucose',secI:'insulin',secC:'carbohydrate',
+ errDates:'I can’t read the glucose dates. In the shortcut, set the date format to ISO 8601 with time.',
+ errFew:n=>`Too few glucose values (${n}) for an analysis. If you use the shortcut, check in Health that it can read Blood Glucose, and that FLwatch is writing it.`,
+ ord:{ymd:'year-month-day',md:'month-day',dm:'day-month',health:'Apple Health',saved:'saved data'},mealcorr:'meal/correction',
+ slot:['Breakfast','Lunch','Dinner','Between meals'],blk:['Night','Morning','Afternoon','Evening'],
+ segNames:['Very low','Low','In range','High','Very high'],
+ segGoals:['target < 1%','target < 4% including < 54','target > 70%','target < 25% including > 250','target < 5%'],
+ okAll:'All time-in-range targets are met.',vLowTir:'time in range below 70%',vHypo:'too much time in hypoglycaemia',vHyper:'too much time above 180',
+ hOk:'Control on target',hFix:'Where to act',
+ meta:(a,b,d,st,cov,mm,dm)=>`${a} – ${b} · ${d} days · readings every ${st} minutes · sensor active ${cov} of the time${mm?' · values converted from mmol/L':''}${dm?' · simulated data':''}`,
+ kMean:'mean, mg/dL',kGmi:'GMI (estimated HbA1c)',kCv:'CV, target ≤ 36%',kGri:z=>`GRI, zone ${z} (A best)`,
+ agpH:'Ambulatory glucose profile',agpNote:'All days overlaid: dark line = median, dark band = 25th–75th percentile, light band = 5th–95th. Green lines: 70–180 mg/dL range.',agpAria:'AGP profile by time of day',
+ byBlk:'By time of day',thBlk:'Period',thMean:'Mean',thCv:'CV',thTir:'In range',
+ dawn:(m,p,n)=>`Dawn effect: from the night-time low (00–05, hourly means) to 06–07, glucose rises by a median of <b>${m} mg/dL</b>; rise above 20 mg/dL in ${p} of the nights analysed (${n}).`,
+ varH:'Variability',thIdx:'Index',thVal:'Value',thRead:'How to read it',
+ vSd:'Standard deviation',vSdEx:'Overall spread around the mean.',vCv:'Coefficient of variation',vCvEx:'≤ 36% = stable glucose (international consensus).',
+ vMageEx:'Mean amplitude of swings larger than 1 SD (peaks and troughs).',vModdEx:'How much glucose at the same time changes from one day to the next.',
+ vCongaEx:'Short-term variability: SD of the changes over one hour.',vLbgiEx:l=>`Hypoglycaemia risk: ${l}.`,vHbgiEx:l=>`Hyperglycaemia risk: ${l}.`,
+ vGriEx:'Composite 0–100 index that weighs hypoglycaemia more; zones A–E of 20 points.',lvl:{min:'minimal',low:'low',mod:'moderate',high:'high'},
+ trH:'Trends over time',trNote:'Mean glucose for each day, from first to last: shows whether you are improving or getting worse over time, and when something changed.',
+ trLeg:['mean of one day','mean level of the period','trend','change in level'],trAria:'Daily mean over time',
+ trLine:(d,p,pv)=>`<b>Trend:</b> the mean ${d}${p} <span class="note">(Mann-Kendall p ${pv})</span>.`,
+ trStable:'is <b>stable</b>',trUp:v=>`<b>rises</b> by ${v} mg/dL per month`,trDown:v=>`<b>falls</b> by ${v} mg/dL per month`,
+ trReal:', and the trend is probably real',trRandom:', but this may be just random variation',
+ trChH:'<b>Changes in level</b> (red lines):',trCh:(d,up,a,b,dd)=>`From <b>${d}</b> the mean ${up?'rises':'falls'} from ${a} to ${b} mg/dL (${dd}). Did something change around then?`,
+ trNone:'<b>Changes in level:</b> none clear in this period.',trNeed:'At least 10 complete days are needed for the trend analysis.',
+ clH:'Day types',clNote:'Days with a similar pattern are grouped into types. Each line is the average day of a type: where the lines split, that is the difference between good and bad days.',clAria:'Average profiles of the day types',
+ thType:'Type',thDays:'Days',thWe:'Weekend',thLate:'2nd half of period',clInsH:'What your data say',
+ clRead:(s,sl)=>`How to read the table: “Weekend” above 29% (the normal share of Saturdays and Sundays) means that type depends on your weekend routine; “2nd half of period” far from 50% means it has recently become more, or less, frequent. Method: k-means on the 24 hourly values, number of types chosen by silhouette (${s}, ${sl} structure).`,
+ clNeed:'At least 12 complete days are needed to group the profiles.',struct:['weak','moderate','clear'],
+ insWorst:(w,wt,bt,b,h1,h2,d)=>`Type <b>${w}</b> is the worst (${wt} in range, versus ${bt} for type <b>${b}</b>). The difference is mostly <b>between ${h1}:00 and ${h2}:00</b>: on average ${d} mg/dL.`,
+ insWe:(t,p)=>`Type <b>${t}</b> often happens at the <b>weekend</b> (${p} of its days): your weekend routine matters.`,
+ insWd:(t,p)=>`Type <b>${t}</b> is almost only on <b>weekdays</b> (weekend ${p}).`,
+ insRecent:(t,p)=>`Type <b>${t}</b> has become <b>more frequent recently</b> (${p} of its days are in the second half of the period): did something change?`,
+ insOld:(t,p)=>`Type <b>${t}</b> was frequent <b>at the start</b> of the period and is rarer now (${p} in the second half).`,
+ insWeak:'The types are <b>not very distinct</b> (weak structure): your days are similar, so take these differences with caution.',
+ insNone:'No type is clearly linked to the weekend or to a particular period.',
+ wdH:'Days of the week',thWd:'Day <small>(n.)</small>',thTirBar:'Time in range',
+ wdTest:(a,b,p)=>`Weekdays ${a} mg/dL, weekend ${b} mg/dL (Mann-Whitney on daily means: p ${p}).`,
+ hyH:'Hypoglycaemia',hyNote:'Episode = at least 15 consecutive minutes below 70 mg/dL.',hyEp:w=>`episodes (${w} per week)`,hySev:'with low &lt; 54',hyDur:'median duration',hyNight:'at night (00–06)',
+ hyWhen:'When they start',thHours:'Hours',thEpStart:'Episodes started',thN:'N.',
+ mnH:'Meals and nights, from the curve only',mnNote:n=>`Works without logging anything. A meal is detected when glucose rises by at least 20 mg/dL in 30 minutes and at least 35 mg/dL in total; the start is where the curve leaves its low. Median values; ${n} rises found.`,
+ thMoment:'When',thPerDay:'Per day',thRise:'Rise',thToPeak:'To peak',thPk180:'Peak &gt; 180',thH3:'&gt; 180 after 3 h',thLateHypo:'Hypo within 5 h',
+ mnOff:'“Between meals” includes snacks and also rebounds after hypoglycaemia (treated with sugar, or natural rebound).',mnRecall:(n,p)=>` Check: of the ${n} meals logged in the file, ${p} were detected from the curve alone.`,
+ ntH:'Nights, 01:00–05:00',ntH0:'Nights',ntNeed:'At least 5 complete nights without meals after 21:00 are needed.',
+ ntUp:'On nights without food, glucose tends to rise.',ntDown:'On nights without food, glucose tends to fall.',ntFlat:'On nights without food, glucose stays mostly stable.',ntLow:p=>` On ${p} of these nights it goes below 70.`,
+ ntK:'nights assessed',ntMed:'median change over 4 h, mg/dL',ntStable:'stable (within ±30)',ntLowK:'with values &lt; 70',
+ ntBarsNote:'How much glucose changed between 01:00 and 05:00 (mg/dL), and on how many nights.',thChange:'Change',thNights:'Nights',
+ ntFoot:'A night without food that stays within ±30 mg/dL is the classic sign that the basal insulin “holds”. A steady rise or fall is the kind of pattern to take to your diabetes team to review the basal dose: this page does not decide it. Nights with a meal detected after 21:00 are excluded.',
+ regs:(r,l,m)=>`Logged entries found: ${r} rapid doses, ${l} basal doses, ${m} meals with carbohydrates.`,
+ regCols:(r,l,c)=>` CSV columns used: rapid «${r}», basal «${l}», carbs «${c}».`,none:'none',
+ regsNote:' With 2–4 weeks of logging, the insulin-to-carb ratio, correction factor and basal can be estimated.',
+ esH:'Dose estimates from your curves',esPending:'Learning the parameters from your data… a few seconds.',
+ esNeed:(g,d,m)=>`To learn your parameters it needs at least 10 complete days, 20 rapid doses and 20 meals with grams of carbohydrate, logged in FLwatch, the “Pasto” shortcut or the Libre app. Now: ${g} complete days, ${d} doses, ${m} meals.`,
+ esNeedDemo:'Tap “Demo data” to see how it works on a simulated patient.',
+ esNote:x=>`The model learns from glucose changes every 15 minutes: how much 1 unit lowers it, how much carbs raise it at each meal and how fast, and the background drift with your current basal. 80% intervals from resampling the days. ${x} intervals with unlogged carbs were excluded (rebounds after a hypo, rises without a logged meal).`,
+ thParam:'Learned parameter',thEst:'Estimate',thCI:'80% interval',thData:'Data',
+ pIsf:'Correction factor',uIsf:'mg/dL per U',nDoses:n=>`${n} doses`,pIcr:s=>`I/C ratio, ${s}`,uIcr:'g per U',notEst:'not estimable',nMeals:n=>`${n} meals`,
+ pTau:'Carbohydrate absorption peak',pIns:'Rapid insulin action (Humalog)',insVal:(p,d)=>`peak ${p} min, duration ${d} h`,
+ demoCheck:(isf,mean,icr,bas,b)=>`<b>Check on the simulated patient.</b> True values: correction factor ${isf} mg/dL per U (mean ${mean}), also for basal; I/C ${icr} g per U; basal ${bas}. Correction factor estimate: ${b} versus the truth. The intervals measure noise in the data, not model errors. That is why the main dose below is cautious: it uses a 25% margin on the correction factor and 10% on the I/C ratio.`,
+ truthBasal:'Tresiba at 22:00, 18–22 U depending on the week',
+ tryH:'Try a meal',fCarb:'Carbohydrates (g)',fBg:'Glucose now (mg/dL)',fMeal:'Meal',fIob:'Humalog in the last 5 h (U)',fIobMin:'…taken how many minutes ago',fTgt:'Target (mg/dL)',fWait:'I eat in (minutes after the rapid)',fDose:'Dose to simulate (U)',
+ predAria:'Predicted curve over the next 5 hours',now:'now',
+ esFoot:'Humalog starts working after 15–30 minutes: with “I eat in” you see the effect of injecting a few minutes before the meal. Doses are rounded to 0.5 U like the Junior KwikPen. If you simulated a basal change, the curve assumes it is already at steady state. The cautious estimate uses a 25% margin on the correction factor and 10% on the I/C ratio. Line = predicted curve with the estimated parameters; band = 80% of scenarios compatible with your data. It does not account for exercise, fat, illness, or how fast the sensor arrow is moving now. It is a statistical indication, not a prescription.',
+ cNoIcr:'For this meal the I/C ratio cannot be estimated with the current data.',
+ cLow:(d,m,t)=>`With ${d} U, in some of the estimated scenarios you would go below 70 (${m} mg/dL after ${t} minutes).`,cLowBelow:'down below 40',cLowTo:v=>'down to about '+v,
+ cHigh:(d,v)=>`With ${d} U, after 4 hours the predicted curve stays above 180 (${v} mg/dL).`,
+ cOk:(d,above,pk,tp,end)=>`With ${d} U the predicted curve ${above}: peak about ${pk} mg/dL after ${tp} minutes, about ${end} mg/dL after 4 hours.`,cAbove:m=>`goes above 180 for about ${m} minutes`,cInRange:'stays between 70 and 180',
+ cDose:(c,h)=>`cautious estimate · central ${c} U · up to ${h} U in the highest scenarios`,
+ cCarb:(g,icr,u)=>`Carbs: ${g} g ÷ ${icr} g/U = ${u} U`,cCorr:(bg,t,isf,u)=>`Correction: (${bg} − ${t}) ÷ ${isf} = ${u} U`,cIob:u=>`Insulin still active: − ${u} U`,c30:'Over 30 U: the Junior KwikPen needs two injections.',
+ bdH0:'Background drift without food or rapid insulin',thMgH:'mg/dL per hour',
+ bdNoLong:'There are no basal doses: these values are the net effect of liver and basal together. Also log the basal (dose and time) to separate its effect and simulate a dose change.',
+ bdH:'Basal insulin (Tresiba)',bdInfo:(d,t,n,g,isf,isfh)=>`Mean dose ${d} U per day, usually around ${t} (${n} doses over ${g} days). To separate basal and liver, and to simulate a dose change, 1 U of basal is assumed to lower glucose as much as 1 U of rapid (${isf} mg/dL), spread over 24 hours: each extra unit is worth about ${isfh} mg/dL per hour less.`,
+ thLiver:'Liver',thLong:'Basal',thNet:'Net (80%)',thNew:'New dose',
+ bdNote:'mg/dL per hour without food or rapid insulin. Net close to zero: the basal balances the liver in that period. The basal is modelled as Tresiba: flat effect over 24 hours, building up with a half-life of about 25 hours.',
+ bdChange:'What if I change the basal by… (U per day)',
+ bdRes:(n0,d1,d2,d3,D,nn)=>`Night without food (00–08), predicted change: today <b>${n0}</b> mg/dL → after 1 day ${d1}, after 2 days ${d2}, after 3 days ${d3}, at steady state with ${D} U <b>${nn}</b>. With Tresiba the full effect of a change only shows after 3–4 days: assess and change again only after that.`,
+ mrH:'Response to logged meals',mrNote:(n,r)=>`For each meal logged with carbohydrates: peak within 3 hours minus the value at mealtime (median values; ${n} of ${r} meals could be analysed).`,
+ thMeal:'Meal',thCarb:'Carbs',thExc:'Excursion',thTp:'Time to peak',thPer10:'mg/dL per 10 g',
+ mrFoot:'The excursion also depends on the insulin taken and what was on the plate: it is a description, not an insulin-to-carb ratio.',
+ mrNone:'There are no meals with carbohydrates. If you log them, the glucose response for breakfast, lunch and dinner will appear here.',
+ meH:'Method and limits',
+ meList:o=>`<li>Historic (automatic) sensor readings are used; scans only if historic readings are missing. Dates read as ${o}.</li><li>AGP: percentiles in 15-minute bins, smoothed with a 75-minute moving average.</li><li>Trend: Mann-Kendall and Sen slope on daily means. Changes in level: binary segmentation with segments of at least 7 days and a BIC-type penalty.</li><li>Day types: k-means (2 to 4 groups) on the 24 hourly values of each complete day.</li><li>The sensor measures interstitial fluid, a few minutes behind the blood: fast peaks and troughs look smoothed.</li>`,
+ gloss:{
+  TIR:'Time in Range: percentage of time with glucose between 70 and 180 mg/dL. Target: more than 70%.',
+  GMI:'Glucose Management Indicator: estimate of glycated haemoglobin (HbA1c) from the sensor mean. It can differ from the lab HbA1c.',
+  CV:'Coefficient of variation: standard deviation divided by the mean, in %. Shows how much glucose swings. Target: 36% or less.',
+  SD:'Standard deviation: how far, on average, values are from the mean (mg/dL).',
+  GRI:'Glycemia Risk Index: 0–100 score summarising the risk of hypo- and hyperglycaemia, weighing hypos more. Zones A (best) to E.',
+  MAGE:'Mean Amplitude of Glycemic Excursions: average size of large swings, i.e. peaks and troughs bigger than one standard deviation.',
+  MODD:'Mean Of Daily Differences: average difference between glucose at the same time on two consecutive days. The lower, the more alike your days are.',
+  CONGA:'Continuous Overall Net Glycemic Action: here it measures short-term variability, i.e. how much glucose changes within an hour.',
+  LBGI:'Low Blood Glucose Index: hypoglycaemia risk index. Below 1.1 minimal, 1.1–2.5 low, 2.5–5 moderate, above 5 high.',
+  HBGI:'High Blood Glucose Index: hyperglycaemia risk index. Below 4.5 low, 4.5–9 moderate, above 9 high.',
+  AGP:'Ambulatory Glucose Profile: the standard chart that overlays all days hour by hour, with the median and percentile bands.',
+  'I/C':'Insulin-to-carb ratio: how many grams of carbohydrate 1 unit of Humalog covers.',
+  BIC:'Bayesian Information Criterion: a statistical criterion that penalises over-complicated models. Here it avoids flagging changes in level that are due to chance.',
+  CSV:'Comma-Separated Values: the text file with your data that you download from LibreView.'}
+},
+fr:{
+ title:'Profil glycémique',
+ lead:'Analyse statistique des données FreeStyle Libre : profil AGP, variabilité, tendances, types de journée, hypoglycémies, repas et estimation des doses.',
+ lang:'Langue',btnLoad:'Charger vos fichiers',btnDemo:'Données démo',btnClear:'Effacer les données enregistrées',clearSure:'Touchez encore pour effacer',
+ priv:'Vous pouvez choisir ensemble le CSV de LibreView (historique) et le fichier du raccourci (derniers jours) : ils sont fusionnés sans doublons. Les fichiers sont lus et traités uniquement sur cet appareil, et les données restent enregistrées ici (dans la mémoire de Safari) pour la prochaine fois : la page n’envoie de données nulle part.',
+ tresTime:'Tresiba en général à',tresDose:'Dose habituelle de Tresiba (U)',tresPh:'ex. 20',btnSave:'Enregistrer',
+ tresNote:'Utile seulement si les données n’indiquent pas quelles doses sont basales : les doses à moins de 3 heures de cet horaire et proches de la dose habituelle sont comptées comme Tresiba. Sans dose habituelle, la page l’estime à partir de la dose la plus élevée de chaque soir.',
+ scTitle:'Le raccourci « Glicemia » (depuis Apple Santé)',
+ scBody:'<ul><li><b>Rechercher des échantillons de santé</b> : Glycémie, date de début dans les 3 derniers jours, les plus anciens d’abord, sans limite.</li><li><b>Texte</b> : <code>#GD</code>, date de début (ISO 8601 avec l’heure), <code>#GV</code>, valeur.</li><li><b>Encoder l’URL</b> du Texte, puis un <b>Texte</b> avec l’adresse de la page suivie de <code>#d=</code> et du texte encodé, puis <b>Ouvrir l’URL</b>.</li></ul>',
+ csvTitle:'Comment obtenir le CSV de LibreView',
+ csvBody:'<ul><li>Ouvrez libreview.com dans Safari et connectez-vous avec le même compte que l’app Libre.</li><li>Utilisez « Télécharger les données de glucose » et enregistrez le fichier dans Fichiers.</li><li>Revenez ici, touchez « Charger vos fichiers » et choisissez le fichier. Les exports en mg/dL ou mmol/L, avec des dates jour-mois ou mois-jour, fonctionnent.</li></ul>',
+ ver:'<b>Version : 4 décembre 2026 (e)</b> : quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
+ disclaimer:'Outil d’analyse rétrospective, pas un dispositif médical : les estimations de dose sont des indications statistiques, pas des prescriptions. Apportez les résultats à votre diabétologue. Seuils et objectifs : consensus international sur le temps dans la cible (Battelino et al., Diabetes Care 2019) ; GRI d’après Klonoff et al. 2023 ; LBGI/HBGI d’après Kovatchev.',
+ emptyTitle:'Chargez vos données',emptyBody:'Touchez <b>Charger vos fichiers</b> et choisissez le CSV de LibreView et/ou glicemia.txt. Pour voir le fonctionnement sans vos données, touchez <b>Données démo</b>.',
+ U:'U',
+ stReading:'Lecture du fichier…',stAnalyzing:s=>`Analyse en cours… (fichier lu en ${s} s)`,
+ stReadErr:m=>`iOS ne me laisse pas lire le fichier (${m}). Essayez d’ouvrir cette page dans Safari, ou déplacez le fichier dans Fichiers → Sur mon iPhone et choisissez-le là.`,
+ stDemoPrep:'Préparation des données démo…',stDemo:'Données simulées d’un patient virtuel : chargez vos fichiers pour voir les vôtres.',
+ stDone:(name,n,g,r,a)=>`Analysé : ${name} (${n} mesures${g?`, ${g} doses attribuées à la rapide ou à Tresiba selon l’heure`:''}). Temps : ${r!=null?`lecture ${r} s, `:''}analyse ${a} s.`,
+ stFail:m=>'Je n’arrive pas à lire le fichier. '+m,stHealthErr:m=>'Je n’arrive pas à lire Santé : '+m,stTresSaved:'Réglages Tresiba enregistrés.',
+ stFromCmd:'J’ajoute les données envoyées par le raccourci…',stSavedAna:'Analyse des données enregistrées…',stCleared:'Données enregistrées effacées de ce téléphone.',
+ nmSaved:'données enregistrées sur le téléphone',nmCmd:'données du raccourci',nmHealth:h=>`Apple Santé, mis à jour à ${h}`,
+ savedInfo:(n,a,b)=>`Enregistrées sur ce téléphone : ${n} mesures, du ${a} au ${b}.`,
+ errEmpty:'Le fichier semble vide.',errHeader:l=>'Je ne trouve pas l’en-tête LibreView (colonnes date/heure et glucose). Premières lignes : '+l,
+ errSection:(s,d,v)=>`La section ${s} contient ${d} dates mais ${v} valeurs : vérifiez le raccourci.`,secG:'glycémie',secI:'insuline',secC:'glucides',
+ errDates:'Je n’arrive pas à lire les dates de glycémie. Dans le raccourci, choisissez le format de date ISO 8601 avec l’heure.',
+ errFew:n=>`Trop peu de valeurs de glucose (${n}) pour une analyse. Si vous utilisez le raccourci, vérifiez dans Santé qu’il peut lire la Glycémie et que FLwatch l’écrit.`,
+ ord:{ymd:'année-mois-jour',md:'mois-jour',dm:'jour-mois',health:'Apple Santé',saved:'données enregistrées'},mealcorr:'repas/correction',
+ slot:['Petit-déjeuner','Déjeuner','Dîner','Hors repas'],blk:['Nuit','Matin','Après-midi','Soir'],
+ segNames:['Très basse','Basse','Dans la cible','Haute','Très haute'],
+ segGoals:['objectif < 1 %','objectif < 4 % avec < 54','objectif > 70 %','objectif < 25 % avec > 250','objectif < 5 %'],
+ okAll:'Tous les objectifs de temps dans la cible sont atteints.',vLowTir:'temps dans la cible sous 70 %',vHypo:'trop de temps en hypoglycémie',vHyper:'trop de temps au-dessus de 180',
+ hOk:'Équilibre dans l’objectif',hFix:'Où agir',
+ meta:(a,b,d,st,cov,mm,dm)=>`${a} – ${b} · ${d} jours · mesures toutes les ${st} minutes · capteur actif ${cov} du temps${mm?' · valeurs converties depuis mmol/L':''}${dm?' · données simulées':''}`,
+ kMean:'moyenne, mg/dL',kGmi:'GMI (HbA1c estimée)',kCv:'CV, objectif ≤ 36 %',kGri:z=>`GRI, zone ${z} (A meilleure)`,
+ agpH:'Profil glycémique ambulatoire',agpNote:'Tous les jours superposés : ligne foncée = médiane, bande foncée = 25e–75e percentile, bande claire = 5e–95e. Lignes vertes : cible 70–180 mg/dL.',agpAria:'Profil AGP selon l’heure',
+ byBlk:'Par période de la journée',thBlk:'Période',thMean:'Moyenne',thCv:'CV',thTir:'Dans la cible',
+ dawn:(m,p,n)=>`Phénomène de l’aube : du minimum nocturne (00–05, moyennes horaires) à 06–07, la glycémie monte en médiane de <b>${m} mg/dL</b> ; hausse de plus de 20 mg/dL dans ${p} des nuits analysées (${n}).`,
+ varH:'Variabilité',thIdx:'Indice',thVal:'Valeur',thRead:'Comment le lire',
+ vSd:'Écart type',vSdEx:'Dispersion globale autour de la moyenne.',vCv:'Coefficient de variation',vCvEx:'≤ 36 % = glycémie stable (consensus international).',
+ vMageEx:'Amplitude moyenne des oscillations supérieures à 1 ET (pics et creux).',vModdEx:'Combien la glycémie à la même heure change d’un jour au suivant.',
+ vCongaEx:'Variabilité à court terme : ET des variations sur une heure.',vLbgiEx:l=>`Risque d’hypoglycémie : ${l}.`,vHbgiEx:l=>`Risque d’hyperglycémie : ${l}.`,
+ vGriEx:'Indice composite 0–100 qui pèse davantage les hypoglycémies ; zones A–E de 20 points.',lvl:{min:'minimal',low:'faible',mod:'modéré',high:'élevé'},
+ trH:'Tendances dans le temps',trNote:'La glycémie moyenne de chaque jour, du premier au dernier : pour voir si vous vous améliorez ou non avec le temps, et quand quelque chose a changé.',
+ trLeg:['moyenne d’un jour','niveau moyen de la période','tendance','changement de niveau'],trAria:'Moyenne quotidienne dans le temps',
+ trLine:(d,p,pv)=>`<b>Tendance :</b> la moyenne ${d}${p} <span class="note">(Mann-Kendall p ${pv})</span>.`,
+ trStable:'est <b>stable</b>',trUp:v=>`<b>monte</b> de ${v} mg/dL par mois`,trDown:v=>`<b>baisse</b> de ${v} mg/dL par mois`,
+ trReal:', et la tendance est probablement réelle',trRandom:', mais cela peut n’être qu’une variation aléatoire',
+ trChH:'<b>Changements de niveau</b> (lignes rouges) :',trCh:(d,up,a,b,dd)=>`À partir du <b>${d}</b> la moyenne ${up?'monte':'baisse'} de ${a} à ${b} mg/dL (${dd}). Quelque chose a-t-il changé à ce moment-là ?`,
+ trNone:'<b>Changements de niveau :</b> aucun net sur la période.',trNeed:'Il faut au moins 10 jours complets pour l’analyse des tendances.',
+ clH:'Types de journée',clNote:'Les jours au profil semblable sont regroupés en types. Chaque ligne est la journée moyenne d’un type : là où les lignes se séparent se trouve la différence entre bonnes et mauvaises journées.',clAria:'Profils moyens des types de journée',
+ thType:'Type',thDays:'Jours',thWe:'Week-end',thLate:'2e moitié de période',clInsH:'Ce que disent vos données',
+ clRead:(s,sl)=>`Comment lire le tableau : « Week-end » au-delà de 29 % (la part normale des samedis et dimanches) signifie que ce type dépend de la routine du week-end ; « 2e moitié de période » loin de 50 % signifie qu’il est devenu récemment plus, ou moins, fréquent. Méthode : k-means sur les 24 valeurs horaires, nombre de types choisi par la silhouette (${s}, structure ${sl}).`,
+ clNeed:'Il faut au moins 12 jours complets pour regrouper les profils.',struct:['faible','modérée','nette'],
+ insWorst:(w,wt,bt,b,h1,h2,d)=>`Le type <b>${w}</b> est le moins bon (${wt} dans la cible, contre ${bt} pour le type <b>${b}</b>). La différence se situe surtout <b>entre ${h1} h et ${h2} h</b> : en moyenne ${d} mg/dL.`,
+ insWe:(t,p)=>`Le type <b>${t}</b> survient souvent le <b>week-end</b> (${p} de ses jours) : la routine du week-end compte.`,
+ insWd:(t,p)=>`Le type <b>${t}</b> survient presque uniquement en <b>semaine</b> (week-end ${p}).`,
+ insRecent:(t,p)=>`Le type <b>${t}</b> est devenu <b>plus fréquent récemment</b> (${p} de ses jours sont dans la seconde moitié de la période) : quelque chose a-t-il changé ?`,
+ insOld:(t,p)=>`Le type <b>${t}</b> était fréquent <b>au début</b> de la période et l’est moins maintenant (${p} dans la seconde moitié).`,
+ insWeak:'Les types sont <b>peu distincts</b> (structure faible) : vos journées se ressemblent, prenez donc ces différences avec prudence.',
+ insNone:'Aucun type n’est clairement lié au week-end ou à une période particulière.',
+ wdH:'Jours de la semaine',thWd:'Jour <small>(n.)</small>',thTirBar:'Temps dans la cible',
+ wdTest:(a,b,p)=>`Semaine ${a} mg/dL, week-end ${b} mg/dL (Mann-Whitney sur les moyennes quotidiennes : p ${p}).`,
+ hyH:'Hypoglycémies',hyNote:'Épisode = au moins 15 minutes consécutives sous 70 mg/dL.',hyEp:w=>`épisodes (${w} par semaine)`,hySev:'avec minimum &lt; 54',hyDur:'durée médiane',hyNight:'nocturnes (00–06)',
+ hyWhen:'À quelle heure elles commencent',thHours:'Heures',thEpStart:'Épisodes commencés',thN:'N.',
+ mnH:'Repas et nuits, d’après la courbe seule',mnNote:n=>`Fonctionne sans rien saisir. Un repas est reconnu quand la glycémie monte d’au moins 20 mg/dL en 30 minutes et d’au moins 35 mg/dL au total ; le début est le point où la courbe quitte son minimum. Valeurs médianes ; ${n} montées trouvées.`,
+ thMoment:'Moment',thPerDay:'Par jour',thRise:'Montée',thToPeak:'Au pic',thPk180:'Pic &gt; 180',thH3:'&gt; 180 après 3 h',thLateHypo:'Hypo dans les 5 h',
+ mnOff:'« Hors repas » comprend les collations et aussi les remontées après une hypoglycémie (resucrage ou rebond).',mnRecall:(n,p)=>` Contrôle : sur les ${n} repas saisis dans le fichier, ${p} ont été reconnus à partir de la seule courbe.`,
+ ntH:'Nuits, 01:00–05:00',ntH0:'Nuits',ntNeed:'Il faut au moins 5 nuits complètes sans repas après 21 h.',
+ ntUp:'Les nuits sans repas, la glycémie tend à monter.',ntDown:'Les nuits sans repas, la glycémie tend à baisser.',ntFlat:'Les nuits sans repas, la glycémie reste surtout stable.',ntLow:p=>` Dans ${p} de ces nuits elle descend sous 70.`,
+ ntK:'nuits évaluables',ntMed:'variation médiane sur 4 h, mg/dL',ntStable:'stables (à ±30)',ntLowK:'avec valeurs &lt; 70',
+ ntBarsNote:'De combien la glycémie a changé entre 1 h et 5 h du matin (mg/dL), et sur combien de nuits.',thChange:'Variation',thNights:'Nuits',
+ ntFoot:'Une nuit sans repas qui reste à ±30 mg/dL est le critère classique pour dire que l’insuline lente « tient ». Une montée ou une baisse régulière est le genre de schéma à montrer au diabétologue pour revoir la dose de lente : cette page ne le décide pas. Les nuits avec un repas détecté après 21 h sont exclues.',
+ regs:(r,l,m)=>`Saisies trouvées : ${r} doses de rapide, ${l} de lente, ${m} repas avec glucides.`,
+ regCols:(r,l,c)=>` Colonnes du CSV utilisées : rapide « ${r} », lente « ${l} », glucides « ${c} ».`,none:'aucune',
+ regsNote:' Avec 2 à 4 semaines de saisies, on pourra estimer le ratio insuline/glucides, le facteur de correction et la basale.',
+ esH:'Estimation des doses d’après vos courbes',esPending:'J’apprends les paramètres à partir des données… quelques secondes.',
+ esNeed:(g,d,m)=>`Pour apprendre vos paramètres, il faut au moins 10 jours complets, 20 doses de rapide et 20 repas avec les grammes de glucides, saisis dans FLwatch, le raccourci « Pasto » ou l’app Libre. Actuellement : ${g} jours complets, ${d} doses, ${m} repas.`,
+ esNeedDemo:'Touchez « Données démo » pour voir le fonctionnement sur un patient simulé.',
+ esNote:x=>`Le modèle apprend à partir des variations de glycémie toutes les 15 minutes : de combien 1 unité la fait baisser, de combien les glucides la font monter à chaque repas et à quelle vitesse, et la dérive de fond avec la lente actuelle. Intervalles à 80 % obtenus en rééchantillonnant les jours. ${x} intervalles avec des glucides non saisis ont été exclus (remontées après une hypo, montées sans repas saisi).`,
+ thParam:'Paramètre appris',thEst:'Estimation',thCI:'Intervalle 80 %',thData:'Données',
+ pIsf:'Facteur de correction',uIsf:'mg/dL par U',nDoses:n=>`${n} doses`,pIcr:s=>`Ratio I/G, ${s}`,uIcr:'g par U',notEst:'non estimable',nMeals:n=>`${n} repas`,
+ pTau:'Pic d’absorption des glucides',pIns:'Action de la rapide (Humalog)',insVal:(p,d)=>`pic ${p} min, durée ${d} h`,
+ demoCheck:(isf,mean,icr,bas,b)=>`<b>Vérification sur le patient simulé.</b> Valeurs vraies : facteur de correction ${isf} mg/dL par U (moyenne ${mean}), aussi pour la lente ; I/G ${icr} g par U ; lente ${bas}. Estimation du facteur de correction : ${b} par rapport à la vraie valeur. Les intervalles mesurent le bruit des données, pas les erreurs du modèle. C’est pourquoi la dose principale ci-dessous est prudente : marge de 25 % sur le facteur de correction et de 10 % sur le ratio I/G.`,
+ truthBasal:'Tresiba à 22 h, 18–22 U selon la semaine',
+ tryH:'Essayez un repas',fCarb:'Glucides (g)',fBg:'Glycémie actuelle (mg/dL)',fMeal:'Repas',fIob:'Humalog des 5 dernières h (U)',fIobMin:'…fait il y a combien de minutes',fTgt:'Cible (mg/dL)',fWait:'Je mange dans (minutes après la rapide)',fDose:'Dose à simuler (U)',
+ predAria:'Courbe prévue pour les 5 prochaines heures',now:'maint.',
+ esFoot:'Humalog commence à agir après 15–30 minutes : avec « Je mange dans », vous voyez l’effet de faire la rapide quelques minutes avant le repas. Les doses sont arrondies à 0,5 U comme la Junior KwikPen. Si vous avez simulé un changement de lente, la courbe le considère déjà à l’équilibre. L’estimation prudente a une marge de 25 % sur le facteur de correction et de 10 % sur le ratio I/G. Ligne = courbe prévue avec les paramètres estimés ; bande = 80 % des scénarios compatibles avec vos données. Ne tient pas compte de l’activité physique, des graisses, d’une maladie, ni de la vitesse actuelle de la flèche du capteur. C’est une indication statistique, pas une prescription.',
+ cNoIcr:'Pour ce repas, le ratio I/G n’est pas estimable avec les données actuelles.',
+ cLow:(d,m,t)=>`Avec ${d} U, dans une partie des scénarios estimés vous descendriez sous 70 (${m} mg/dL après ${t} minutes).`,cLowBelow:'jusque sous 40',cLowTo:v=>'jusqu’à environ '+v,
+ cHigh:(d,v)=>`Avec ${d} U, après 4 heures la courbe prévue reste au-dessus de 180 (${v} mg/dL).`,
+ cOk:(d,above,pk,tp,end)=>`Avec ${d} U la courbe prévue ${above} : pic d’environ ${pk} mg/dL après ${tp} minutes, environ ${end} mg/dL après 4 heures.`,cAbove:m=>`dépasse 180 pendant environ ${m} minutes`,cInRange:'reste entre 70 et 180',
+ cDose:(c,h)=>`estimation prudente · centrale ${c} U · jusqu’à ${h} U dans les scénarios les plus hauts`,
+ cCarb:(g,icr,u)=>`Glucides : ${g} g ÷ ${icr} g/U = ${u} U`,cCorr:(bg,t,isf,u)=>`Correction : (${bg} − ${t}) ÷ ${isf} = ${u} U`,cIob:u=>`Insuline encore active : − ${u} U`,c30:'Plus de 30 U : avec la Junior KwikPen il faut deux injections.',
+ bdH0:'Dérive de fond sans repas ni rapide',thMgH:'mg/dL par heure',
+ bdNoLong:'Il n’y a pas de doses de lente : ces valeurs sont l’effet net du foie et de la lente ensemble. Saisissez aussi la lente (dose et heure) pour séparer son effet et simuler un changement de dose.',
+ bdH:'Insuline basale (Tresiba)',bdInfo:(d,t,n,g,isf,isfh)=>`Dose moyenne ${d} U par jour, en général vers ${t} (${n} doses sur ${g} jours). Pour séparer lente et foie, et pour simuler un changement de dose, on suppose que 1 U de lente fait baisser autant que 1 U de rapide (${isf} mg/dL), répartie sur 24 heures : chaque unité en plus vaut environ ${isfh} mg/dL par heure en moins.`,
+ thLiver:'Foie',thLong:'Lente',thNet:'Net (80 %)',thNew:'Nouvelle dose',
+ bdNote:'mg/dL par heure sans repas ni rapide. Net proche de zéro : la lente équilibre le foie sur cette période. La lente est modélisée comme Tresiba : effet plat sur 24 heures, qui s’accumule avec une demi-vie d’environ 25 heures.',
+ bdChange:'Et si je change la lente de… (U par jour)',
+ bdRes:(n0,d1,d2,d3,D,nn)=>`Nuit sans repas (00–08), variation prévue : aujourd’hui <b>${n0}</b> mg/dL → après 1 jour ${d1}, après 2 jours ${d2}, après 3 jours ${d3}, à l’équilibre avec ${D} U <b>${nn}</b>. Avec Tresiba, l’effet complet d’un changement n’apparaît qu’après 3–4 jours : évaluez et ne changez à nouveau qu’ensuite.`,
+ mrH:'Réponse aux repas saisis',mrNote:(n,r)=>`Pour chaque repas saisi avec les glucides : pic dans les 3 heures moins la valeur au moment du repas (valeurs médianes ; ${n} repas analysables sur ${r}).`,
+ thMeal:'Repas',thCarb:'Glucides',thExc:'Excursion',thTp:'Délai du pic',thPer10:'mg/dL pour 10 g',
+ mrFoot:'L’excursion dépend aussi de l’insuline faite et du contenu de l’assiette : c’est une description, pas un ratio insuline/glucides.',
+ mrNone:'Il n’y a pas de repas avec glucides. Si vous les saisissez, la réponse glycémique au petit-déjeuner, déjeuner et dîner apparaîtra ici.',
+ meH:'Méthode et limites',
+ meList:o=>`<li>On utilise les mesures historiques du capteur (automatiques) ; les scans seulement si elles manquent. Dates lues comme ${o}.</li><li>AGP : percentiles par intervalles de 15 minutes, lissés par moyenne mobile sur 75 minutes.</li><li>Tendance : Mann-Kendall et pente de Sen sur les moyennes quotidiennes. Changements de niveau : segmentation binaire avec des segments d’au moins 7 jours et une pénalité de type BIC.</li><li>Types de journée : k-means (2 à 4 groupes) sur les 24 valeurs horaires de chaque jour complet.</li><li>Le capteur mesure le liquide interstitiel, avec quelques minutes de retard sur le sang : les pics et creux rapides sont atténués.</li>`,
+ gloss:{
+  TIR:'Time in Range (temps dans la cible) : pourcentage du temps avec une glycémie entre 70 et 180 mg/dL. Objectif : plus de 70 %.',
+  GMI:'Glucose Management Indicator : estimation de l’hémoglobine glyquée (HbA1c) d’après la moyenne du capteur. Peut différer de l’HbA1c du laboratoire.',
+  CV:'Coefficient de variation : écart type divisé par la moyenne, en %. Indique combien la glycémie oscille. Objectif : 36 % ou moins.',
+  ET:'Écart type : de combien, en moyenne, les valeurs s’éloignent de la moyenne (mg/dL).',
+  GRI:'Glycemia Risk Index : score de 0 à 100 qui résume le risque d’hypo et d’hyperglycémie, en pesant davantage les hypos. Zones de A (meilleure) à E.',
+  MAGE:'Mean Amplitude of Glycemic Excursions : amplitude moyenne des grandes oscillations, c’est-à-dire les pics et creux supérieurs à un écart type.',
+  MODD:'Mean Of Daily Differences : différence moyenne entre la glycémie à la même heure sur deux jours consécutifs. Plus elle est basse, plus vos journées se ressemblent.',
+  CONGA:'Continuous Overall Net Glycemic Action : ici, la variabilité à court terme, c’est-à-dire combien la glycémie change en une heure.',
+  LBGI:'Low Blood Glucose Index : indice du risque d’hypoglycémie. Sous 1,1 minimal, 1,1–2,5 faible, 2,5–5 modéré, au-delà de 5 élevé.',
+  HBGI:'High Blood Glucose Index : indice du risque d’hyperglycémie. Sous 4,5 faible, 4,5–9 modéré, au-delà de 9 élevé.',
+  AGP:'Ambulatory Glucose Profile : le graphique standard qui superpose tous les jours heure par heure, avec la médiane et les bandes de percentiles.',
+  'I/G':'Ratio insuline/glucides : combien de grammes de glucides couvre 1 unité d’Humalog.',
+  BIC:'Bayesian Information Criterion : critère statistique qui pénalise les modèles trop compliqués. Ici, il évite de signaler des changements de niveau dus au hasard.',
+  CSV:'Comma-Separated Values : le fichier texte avec vos données que vous téléchargez de LibreView.'}
+},
+de:{
+ title:'Glukoseprofil',
+ lead:'Statistische Auswertung der FreeStyle-Libre-Daten: AGP-Profil, Variabilität, Trends, Tagestypen, Hypoglykämien, Mahlzeiten und Dosisschätzung.',
+ lang:'Sprache',btnLoad:'Dateien laden',btnDemo:'Demodaten',btnClear:'Gespeicherte Daten löschen',clearSure:'Zum Löschen erneut tippen',
+ priv:'Sie können die LibreView-CSV (Verlauf) und die Kurzbefehl-Datei (letzte Tage) gemeinsam auswählen: Sie werden ohne Duplikate zusammengeführt. Die Dateien werden nur auf diesem Gerät gelesen und verarbeitet, und die Daten bleiben hier gespeichert (im Speicher von Safari) für das nächste Mal: Die Seite sendet keine Daten.',
+ tresTime:'Tresiba meist um',tresDose:'Übliche Tresiba-Dosis (E)',tresPh:'z. B. 20',btnSave:'Speichern',
+ tresNote:'Nur nötig, wenn die Daten nicht angeben, welche Dosen basal sind: Dosen innerhalb von 3 Stunden um diese Uhrzeit und ähnlich der üblichen Dosis zählen als Tresiba. Ohne übliche Dosis schätzt die Seite sie aus der höchsten Dosis jedes Abends.',
+ scTitle:'Der Kurzbefehl „Glicemia“ (aus Apple Health)',
+ scBody:'<ul><li><b>Health-Proben suchen</b>: Blutzucker, Startdatum in den letzten 3 Tagen, älteste zuerst, kein Limit.</li><li><b>Text</b>: <code>#GD</code>, Startdatum (ISO 8601 mit Uhrzeit), <code>#GV</code>, Wert.</li><li><b>URL codieren</b> für den Text, dann ein <b>Text</b> mit der Seitenadresse gefolgt von <code>#d=</code> und dem codierten Text, dann <b>URL öffnen</b>.</li></ul>',
+ csvTitle:'So erhalten Sie die CSV aus LibreView',
+ csvBody:'<ul><li>Öffnen Sie libreview.com in Safari und melden Sie sich mit demselben Konto wie in der Libre-App an.</li><li>Nutzen Sie „Glukosedaten herunterladen“ und speichern Sie die Datei in Dateien.</li><li>Kehren Sie hierher zurück, tippen Sie auf „Dateien laden“ und wählen Sie die Datei. Exporte in mg/dL oder mmol/L, mit Tag-Monat- oder Monat-Tag-Datum, funktionieren.</li></ul>',
+ ver:'<b>Version: 4. Dezember 2026 (e)</b>: vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
+ disclaimer:'Werkzeug zur rückblickenden Auswertung, kein Medizinprodukt: Die Dosisschätzungen sind statistische Hinweise, keine Verordnungen. Besprechen Sie die Ergebnisse mit Ihrem Diabetesteam. Schwellen und Ziele: internationaler Konsens zur Zeit im Zielbereich (Battelino et al., Diabetes Care 2019); GRI nach Klonoff et al. 2023; LBGI/HBGI nach Kovatchev.',
+ emptyTitle:'Laden Sie Ihre Daten',emptyBody:'Tippen Sie auf <b>Dateien laden</b> und wählen Sie die LibreView-CSV und/oder glicemia.txt. Um zu sehen, wie es ohne Ihre Daten funktioniert, tippen Sie auf <b>Demodaten</b>.',
+ U:'E',
+ stReading:'Datei wird gelesen…',stAnalyzing:s=>`Auswertung läuft… (Datei in ${s} s gelesen)`,
+ stReadErr:m=>`iOS lässt mich die Datei nicht lesen (${m}). Öffnen Sie diese Seite in Safari, oder verschieben Sie die Datei in Dateien → Auf meinem iPhone und wählen Sie sie dort aus.`,
+ stDemoPrep:'Demodaten werden vorbereitet…',stDemo:'Simulierte Daten eines virtuellen Patienten: Laden Sie Ihre Dateien, um Ihre zu sehen.',
+ stDone:(name,n,g,r,a)=>`Ausgewertet: ${name} (${n} Messwerte${g?`, ${g} Dosen nach Uhrzeit als Bolus oder Tresiba zugeordnet`:''}). Zeiten: ${r!=null?`Datei gelesen ${r} s, `:''}Auswertung ${a} s.`,
+ stFail:m=>'Ich kann die Datei nicht lesen. '+m,stHealthErr:m=>'Ich kann nicht aus Health lesen: '+m,stTresSaved:'Tresiba-Einstellungen gespeichert.',
+ stFromCmd:'Füge die Daten aus dem Kurzbefehl hinzu…',stSavedAna:'Gespeicherte Daten werden ausgewertet…',stCleared:'Gespeicherte Daten von diesem Telefon gelöscht.',
+ nmSaved:'auf dem Telefon gespeicherte Daten',nmCmd:'Daten aus dem Kurzbefehl',nmHealth:h=>`Apple Health, aktualisiert um ${h}`,
+ savedInfo:(n,a,b)=>`Auf diesem Telefon gespeichert: ${n} Messwerte, vom ${a} bis ${b}.`,
+ errEmpty:'Die Datei scheint leer zu sein.',errHeader:l=>'Ich finde die LibreView-Kopfzeile nicht (Spalten Datum/Uhrzeit und Glukose). Erste Zeilen: '+l,
+ errSection:(s,d,v)=>`Im Abschnitt ${s} gibt es ${d} Daten, aber ${v} Werte: Prüfen Sie den Kurzbefehl.`,secG:'Glukose',secI:'Insulin',secC:'Kohlenhydrate',
+ errDates:'Ich kann die Glukose-Daten nicht lesen. Stellen Sie im Kurzbefehl das Datumsformat auf ISO 8601 mit Uhrzeit.',
+ errFew:n=>`Zu wenige Glukosewerte (${n}) für eine Auswertung. Wenn Sie den Kurzbefehl nutzen, prüfen Sie in Health, dass er den Blutzucker lesen darf und dass FLwatch ihn schreibt.`,
+ ord:{ymd:'Jahr-Monat-Tag',md:'Monat-Tag',dm:'Tag-Monat',health:'Apple Health',saved:'gespeicherte Daten'},mealcorr:'Mahlzeit/Korrektur',
+ slot:['Frühstück','Mittagessen','Abendessen','Zwischen den Mahlzeiten'],blk:['Nacht','Morgen','Nachmittag','Abend'],
+ segNames:['Sehr niedrig','Niedrig','Im Zielbereich','Hoch','Sehr hoch'],
+ segGoals:['Ziel < 1 %','Ziel < 4 % inkl. < 54','Ziel > 70 %','Ziel < 25 % inkl. > 250','Ziel < 5 %'],
+ okAll:'Alle Ziele für die Zeit im Zielbereich sind erreicht.',vLowTir:'Zeit im Zielbereich unter 70 %',vHypo:'zu viel Zeit in Hypoglykämie',vHyper:'zu viel Zeit über 180',
+ hOk:'Einstellung im Ziel',hFix:'Wo ansetzen',
+ meta:(a,b,d,st,cov,mm,dm)=>`${a} – ${b} · ${d} Tage · Messwerte alle ${st} Minuten · Sensor aktiv ${cov} der Zeit${mm?' · Werte aus mmol/L umgerechnet':''}${dm?' · simulierte Daten':''}`,
+ kMean:'Mittelwert, mg/dL',kGmi:'GMI (geschätzter HbA1c)',kCv:'CV, Ziel ≤ 36 %',kGri:z=>`GRI, Zone ${z} (A am besten)`,
+ agpH:'Ambulantes Glukoseprofil',agpNote:'Alle Tage übereinander: dunkle Linie = Median, dunkles Band = 25.–75. Perzentil, helles Band = 5.–95. Grüne Linien: Zielbereich 70–180 mg/dL.',agpAria:'AGP-Profil nach Tageszeit',
+ byBlk:'Nach Tageszeit',thBlk:'Zeitraum',thMean:'Mittel',thCv:'CV',thTir:'Im Ziel',
+ dawn:(m,p,n)=>`Dawn-Phänomen: vom nächtlichen Tiefpunkt (00–05, Stundenmittel) bis 06–07 steigt der Zucker im Median um <b>${m} mg/dL</b>; Anstieg über 20 mg/dL in ${p} der ausgewerteten Nächte (${n}).`,
+ varH:'Variabilität',thIdx:'Index',thVal:'Wert',thRead:'Bedeutung',
+ vSd:'Standardabweichung',vSdEx:'Gesamtstreuung um den Mittelwert.',vCv:'Variationskoeffizient',vCvEx:'≤ 36 % = stabiler Zucker (internationaler Konsens).',
+ vMageEx:'Mittlere Amplitude der Schwankungen größer als 1 SD (Spitzen und Täler).',vModdEx:'Wie stark sich der Zucker zur gleichen Uhrzeit von einem Tag zum nächsten ändert.',
+ vCongaEx:'Kurzfristige Variabilität: SD der Änderungen innerhalb einer Stunde.',vLbgiEx:l=>`Hypoglykämierisiko: ${l}.`,vHbgiEx:l=>`Hyperglykämierisiko: ${l}.`,
+ vGriEx:'Zusammengesetzter Index 0–100, der Hypoglykämien stärker gewichtet; Zonen A–E zu je 20 Punkten.',lvl:{min:'minimal',low:'niedrig',mod:'mäßig',high:'hoch'},
+ trH:'Trends im Zeitverlauf',trNote:'Der mittlere Zucker jedes Tages, vom ersten bis zum letzten: zeigt, ob es mit der Zeit besser oder schlechter wird und wann sich etwas geändert hat.',
+ trLeg:['Mittel eines Tages','mittleres Niveau des Zeitraums','Trend','Niveauwechsel'],trAria:'Tagesmittel im Zeitverlauf',
+ trLine:(d,p,pv)=>`<b>Trend:</b> Der Mittelwert ${d}${p} <span class="note">(Mann-Kendall p ${pv})</span>.`,
+ trStable:'ist <b>stabil</b>',trUp:v=>`<b>steigt</b> um ${v} mg/dL pro Monat`,trDown:v=>`<b>sinkt</b> um ${v} mg/dL pro Monat`,
+ trReal:', und der Trend ist wahrscheinlich echt',trRandom:', das kann aber auch Zufall sein',
+ trChH:'<b>Niveauwechsel</b> (rote Linien):',trCh:(d,up,a,b,dd)=>`Ab dem <b>${d}</b> ${up?'steigt':'sinkt'} der Mittelwert von ${a} auf ${b} mg/dL (${dd}). Hat sich damals etwas geändert?`,
+ trNone:'<b>Niveauwechsel:</b> keiner deutlich im Zeitraum.',trNeed:'Für die Trendanalyse sind mindestens 10 vollständige Tage nötig.',
+ clH:'Tagestypen',clNote:'Tage mit ähnlichem Verlauf werden zu Typen gruppiert. Jede Linie ist der Durchschnittstag eines Typs: Wo die Linien auseinandergehen, liegt der Unterschied zwischen guten und schlechten Tagen.',clAria:'Mittlere Profile der Tagestypen',
+ thType:'Typ',thDays:'Tage',thWe:'Wochenende',thLate:'2. Hälfte',clInsH:'Was Ihre Daten sagen',
+ clRead:(s,sl)=>`So lesen Sie die Tabelle: „Wochenende“ über 29 % (der normale Anteil von Samstagen und Sonntagen) heißt, dass dieser Typ von der Wochenendroutine abhängt; „2. Hälfte“ weit weg von 50 % heißt, dass er zuletzt häufiger oder seltener geworden ist. Methode: k-means auf den 24 Stundenwerten, Anzahl der Typen per Silhouette gewählt (${s}, Struktur ${sl}).`,
+ clNeed:'Zum Gruppieren der Profile sind mindestens 12 vollständige Tage nötig.',struct:['schwach','mäßig','deutlich'],
+ insWorst:(w,wt,bt,b,h1,h2,d)=>`Typ <b>${w}</b> läuft am schlechtesten (${wt} im Zielbereich, gegenüber ${bt} bei Typ <b>${b}</b>). Der Unterschied liegt vor allem <b>zwischen ${h1} und ${h2} Uhr</b>: im Mittel ${d} mg/dL.`,
+ insWe:(t,p)=>`Typ <b>${t}</b> kommt oft am <b>Wochenende</b> vor (${p} seiner Tage): Die Wochenendroutine zählt.`,
+ insWd:(t,p)=>`Typ <b>${t}</b> kommt fast nur an <b>Werktagen</b> vor (Wochenende ${p}).`,
+ insRecent:(t,p)=>`Typ <b>${t}</b> ist <b>zuletzt häufiger</b> geworden (${p} seiner Tage liegen in der zweiten Hälfte des Zeitraums): Hat sich etwas geändert?`,
+ insOld:(t,p)=>`Typ <b>${t}</b> war <b>am Anfang</b> des Zeitraums häufig und kommt jetzt seltener vor (${p} in der zweiten Hälfte).`,
+ insWeak:'Die Typen sind <b>wenig verschieden</b> (schwache Struktur): Ihre Tage ähneln sich, nehmen Sie diese Unterschiede also mit Vorsicht.',
+ insNone:'Kein Typ ist deutlich an das Wochenende oder einen bestimmten Zeitraum gebunden.',
+ wdH:'Wochentage',thWd:'Tag <small>(Anz.)</small>',thTirBar:'Zeit im Zielbereich',
+ wdTest:(a,b,p)=>`Werktage ${a} mg/dL, Wochenende ${b} mg/dL (Mann-Whitney auf den Tagesmitteln: p ${p}).`,
+ hyH:'Hypoglykämien',hyNote:'Episode = mindestens 15 Minuten am Stück unter 70 mg/dL.',hyEp:w=>`Episoden (${w} pro Woche)`,hySev:'mit Tiefstwert &lt; 54',hyDur:'mediane Dauer',hyNight:'nachts (00–06)',
+ hyWhen:'Wann sie beginnen',thHours:'Uhrzeit',thEpStart:'Begonnene Episoden',thN:'Anz.',
+ mnH:'Mahlzeiten und Nächte, nur aus der Kurve',mnNote:n=>`Funktioniert ohne Eintragungen. Eine Mahlzeit wird erkannt, wenn der Zucker in 30 Minuten um mindestens 20 mg/dL und insgesamt um mindestens 35 mg/dL steigt; der Beginn ist der Punkt, an dem die Kurve ihren Tiefpunkt verlässt. Medianwerte; ${n} Anstiege gefunden.`,
+ thMoment:'Zeitpunkt',thPerDay:'Pro Tag',thRise:'Anstieg',thToPeak:'Bis Spitze',thPk180:'Spitze &gt; 180',thH3:'&gt; 180 nach 3 h',thLateHypo:'Hypo binnen 5 h',
+ mnOff:'„Zwischen den Mahlzeiten“ umfasst Snacks und auch Anstiege nach einer Hypoglykämie (Traubenzucker oder Gegenregulation).',mnRecall:(n,p)=>` Kontrolle: Von den ${n} in der Datei eingetragenen Mahlzeiten wurden ${p} allein aus der Kurve erkannt.`,
+ ntH:'Nächte, 01:00–05:00',ntH0:'Nächte',ntNeed:'Es sind mindestens 5 vollständige Nächte ohne Mahlzeit nach 21 Uhr nötig.',
+ ntUp:'In Nächten ohne Essen steigt der Zucker tendenziell.',ntDown:'In Nächten ohne Essen sinkt der Zucker tendenziell.',ntFlat:'In Nächten ohne Essen bleibt der Zucker meist stabil.',ntLow:p=>` In ${p} dieser Nächte fällt er unter 70.`,
+ ntK:'auswertbare Nächte',ntMed:'mediane Änderung in 4 h, mg/dL',ntStable:'stabil (innerhalb ±30)',ntLowK:'mit Werten &lt; 70',
+ ntBarsNote:'Wie stark sich der Zucker zwischen 1 und 5 Uhr nachts verändert hat (mg/dL), und in wie vielen Nächten.',thChange:'Änderung',thNights:'Nächte',
+ ntFoot:'Eine Nacht ohne Essen, die innerhalb von ±30 mg/dL bleibt, ist das klassische Zeichen, dass das Basalinsulin „hält“. Ein gleichmäßiger Anstieg oder Abfall ist die Art von Muster, die Sie mit Ihrem Diabetesteam besprechen sollten, um die Basaldosis zu prüfen: Diese Seite entscheidet das nicht. Nächte mit einer nach 21 Uhr erkannten Mahlzeit sind ausgeschlossen.',
+ regs:(r,l,m)=>`Gefundene Einträge: ${r} Bolusdosen, ${l} Basaldosen, ${m} Mahlzeiten mit Kohlenhydraten.`,
+ regCols:(r,l,c)=>` Verwendete CSV-Spalten: Bolus „${r}“, Basal „${l}“, Kohlenhydrate „${c}“.`,none:'keine',
+ regsNote:' Mit 2–4 Wochen Einträgen lassen sich Insulin-Kohlenhydrat-Verhältnis, Korrekturfaktor und Basal schätzen.',
+ esH:'Dosisschätzung aus Ihren Kurven',esPending:'Ich lerne die Parameter aus den Daten… einige Sekunden.',
+ esNeed:(g,d,m)=>`Um Ihre Parameter zu lernen, braucht es mindestens 10 vollständige Tage, 20 Bolusdosen und 20 Mahlzeiten mit Gramm Kohlenhydraten, eingetragen in FLwatch, im Kurzbefehl „Pasto“ oder in der Libre-App. Jetzt: ${g} vollständige Tage, ${d} Dosen, ${m} Mahlzeiten.`,
+ esNeedDemo:'Tippen Sie auf „Demodaten“, um es an einem simulierten Patienten zu sehen.',
+ esNote:x=>`Das Modell lernt aus den Zuckeränderungen alle 15 Minuten: wie stark 1 Einheit senkt, wie stark Kohlenhydrate bei jeder Mahlzeit erhöhen und wie schnell, und die Grunddrift mit dem aktuellen Basalinsulin. 80-%-Intervalle durch Neustichproben der Tage. ${x} Intervalle mit nicht eingetragenen Kohlenhydraten wurden ausgeschlossen (Anstiege nach einer Hypo, Anstiege ohne eingetragene Mahlzeit).`,
+ thParam:'Gelernter Parameter',thEst:'Schätzung',thCI:'80-%-Intervall',thData:'Daten',
+ pIsf:'Korrekturfaktor',uIsf:'mg/dL pro E',nDoses:n=>`${n} Dosen`,pIcr:s=>`I/KH-Verhältnis, ${s}`,uIcr:'g pro E',notEst:'nicht schätzbar',nMeals:n=>`${n} Mahlzeiten`,
+ pTau:'Spitze der Kohlenhydrataufnahme',pIns:'Wirkung des Bolusinsulins (Humalog)',insVal:(p,d)=>`Spitze ${p} min, Dauer ${d} h`,
+ demoCheck:(isf,mean,icr,bas,b)=>`<b>Prüfung am simulierten Patienten.</b> Wahre Werte: Korrekturfaktor ${isf} mg/dL pro E (Mittel ${mean}), auch für Basal; I/KH ${icr} g pro E; Basal ${bas}. Schätzung des Korrekturfaktors: ${b} gegenüber dem wahren Wert. Die Intervalle messen das Rauschen der Daten, nicht Modellfehler. Deshalb ist die Hauptdosis unten vorsichtig: 25 % Spielraum beim Korrekturfaktor und 10 % beim I/KH-Verhältnis.`,
+ truthBasal:'Tresiba um 22 Uhr, 18–22 E je nach Woche',
+ tryH:'Mahlzeit ausprobieren',fCarb:'Kohlenhydrate (g)',fBg:'Zucker jetzt (mg/dL)',fMeal:'Mahlzeit',fIob:'Humalog der letzten 5 h (E)',fIobMin:'…vor wie vielen Minuten',fTgt:'Zielwert (mg/dL)',fWait:'Ich esse in (Minuten nach dem Bolus)',fDose:'Zu simulierende Dosis (E)',
+ predAria:'Vorhergesagte Kurve für die nächsten 5 Stunden',now:'jetzt',
+ esFoot:'Humalog wirkt nach 15–30 Minuten: Mit „Ich esse in“ sehen Sie den Effekt, den Bolus einige Minuten vor dem Essen zu spritzen. Die Dosen sind wie beim Junior KwikPen auf 0,5 E gerundet. Wenn Sie eine Basaländerung simuliert haben, nimmt die Kurve sie bereits als eingependelt an. Die vorsichtige Schätzung hat 25 % Spielraum beim Korrekturfaktor und 10 % beim I/KH-Verhältnis. Linie = vorhergesagte Kurve mit den geschätzten Parametern; Band = 80 % der mit Ihren Daten vereinbaren Szenarien. Bewegung, Fett, Krankheit und die aktuelle Pfeilrichtung des Sensors werden nicht berücksichtigt. Es ist ein statistischer Hinweis, keine Verordnung.',
+ cNoIcr:'Für diese Mahlzeit ist das I/KH-Verhältnis mit den aktuellen Daten nicht schätzbar.',
+ cLow:(d,m,t)=>`Mit ${d} E würden Sie in einem Teil der geschätzten Szenarien unter 70 fallen (${m} mg/dL nach ${t} Minuten).`,cLowBelow:'bis unter 40',cLowTo:v=>'bis etwa '+v,
+ cHigh:(d,v)=>`Mit ${d} E bleibt die vorhergesagte Kurve nach 4 Stunden über 180 (${v} mg/dL).`,
+ cOk:(d,above,pk,tp,end)=>`Mit ${d} E ${above}: Spitze etwa ${pk} mg/dL nach ${tp} Minuten, nach 4 Stunden etwa ${end} mg/dL.`,cAbove:m=>`liegt die Kurve etwa ${m} Minuten über 180`,cInRange:'bleibt die Kurve zwischen 70 und 180',
+ cDose:(c,h)=>`vorsichtige Schätzung · zentral ${c} E · bis ${h} E in den höchsten Szenarien`,
+ cCarb:(g,icr,u)=>`Kohlenhydrate: ${g} g ÷ ${icr} g/E = ${u} E`,cCorr:(bg,t,isf,u)=>`Korrektur: (${bg} − ${t}) ÷ ${isf} = ${u} E`,cIob:u=>`Noch wirksames Insulin: − ${u} E`,c30:'Über 30 E: mit dem Junior KwikPen sind zwei Injektionen nötig.',
+ bdH0:'Grunddrift ohne Essen und Bolus',thMgH:'mg/dL pro Stunde',
+ bdNoLong:'Es gibt keine Basaldosen: Diese Werte sind die Nettowirkung von Leber und Basal zusammen. Tragen Sie auch das Basalinsulin ein (Dosis und Uhrzeit), um seine Wirkung zu trennen und eine Dosisänderung zu simulieren.',
+ bdH:'Basalinsulin (Tresiba)',bdInfo:(d,t,n,g,isf,isfh)=>`Mittlere Dosis ${d} E pro Tag, meist gegen ${t} (${n} Dosen an ${g} Tagen). Um Basal und Leber zu trennen und eine Dosisänderung zu simulieren, wird angenommen, dass 1 E Basal so stark senkt wie 1 E Bolus (${isf} mg/dL), verteilt auf 24 Stunden: Jede zusätzliche Einheit entspricht etwa ${isfh} mg/dL pro Stunde weniger.`,
+ thLiver:'Leber',thLong:'Basal',thNet:'Netto (80 %)',thNew:'Neue Dosis',
+ bdNote:'mg/dL pro Stunde ohne Essen und Bolus. Netto nahe null: Das Basal gleicht die Leber in diesem Zeitraum aus. Das Basal wird als Tresiba modelliert: flache Wirkung über 24 Stunden, die sich mit einer Halbwertszeit von etwa 25 Stunden aufbaut.',
+ bdChange:'Und wenn ich das Basal ändere um… (E pro Tag)',
+ bdRes:(n0,d1,d2,d3,D,nn)=>`Nacht ohne Essen (00–08), erwartete Änderung: heute <b>${n0}</b> mg/dL → nach 1 Tag ${d1}, nach 2 Tagen ${d2}, nach 3 Tagen ${d3}, eingependelt mit ${D} E <b>${nn}</b>. Bei Tresiba zeigt sich die volle Wirkung einer Änderung erst nach 3–4 Tagen: erst dann bewerten und erneut ändern.`,
+ mrH:'Reaktion auf eingetragene Mahlzeiten',mrNote:(n,r)=>`Für jede mit Kohlenhydraten eingetragene Mahlzeit: Spitze innerhalb von 3 Stunden minus Wert zum Essenszeitpunkt (Medianwerte; ${n} von ${r} Mahlzeiten auswertbar).`,
+ thMeal:'Mahlzeit',thCarb:'Kohlenhydrate',thExc:'Anstieg',thTp:'Zeit bis Spitze',thPer10:'mg/dL pro 10 g',
+ mrFoot:'Der Anstieg hängt auch vom gespritzten Insulin und vom Inhalt des Tellers ab: Es ist eine Beschreibung, kein Insulin-Kohlenhydrat-Verhältnis.',
+ mrNone:'Es gibt keine Mahlzeiten mit Kohlenhydraten. Wenn Sie sie eintragen, erscheint hier die Zuckerreaktion auf Frühstück, Mittag- und Abendessen.',
+ meH:'Methode und Grenzen',
+ meList:o=>`<li>Verwendet werden die historischen (automatischen) Sensorwerte; Scans nur, wenn diese fehlen. Datum gelesen als ${o}.</li><li>AGP: Perzentile in 15-Minuten-Intervallen, mit gleitendem 75-Minuten-Mittel geglättet.</li><li>Trend: Mann-Kendall und Sen-Steigung auf den Tagesmitteln. Niveauwechsel: binäre Segmentierung mit Segmenten von mindestens 7 Tagen und einer BIC-artigen Strafe.</li><li>Tagestypen: k-means (2 bis 4 Gruppen) auf den 24 Stundenwerten jedes vollständigen Tages.</li><li>Der Sensor misst die Gewebeflüssigkeit, einige Minuten nach dem Blut: schnelle Spitzen und Täler wirken abgeflacht.</li>`,
+ gloss:{
+  TIR:'Time in Range (Zeit im Zielbereich): Anteil der Zeit mit Zucker zwischen 70 und 180 mg/dL. Ziel: über 70 %.',
+  GMI:'Glucose Management Indicator: Schätzung des HbA1c aus dem Sensormittelwert. Kann vom Labor-HbA1c abweichen.',
+  CV:'Variationskoeffizient: Standardabweichung geteilt durch den Mittelwert, in %. Zeigt, wie stark der Zucker schwankt. Ziel: 36 % oder weniger.',
+  SD:'Standardabweichung: wie weit die Werte im Mittel vom Mittelwert abweichen (mg/dL).',
+  GRI:'Glycemia Risk Index: Wert von 0 bis 100, der das Risiko für Hypo- und Hyperglykämie zusammenfasst und Hypos stärker gewichtet. Zonen A (am besten) bis E.',
+  MAGE:'Mean Amplitude of Glycemic Excursions: mittlere Größe großer Schwankungen, also Spitzen und Täler über einer Standardabweichung.',
+  MODD:'Mean Of Daily Differences: mittlerer Unterschied des Zuckers zur gleichen Uhrzeit an zwei aufeinanderfolgenden Tagen. Je niedriger, desto ähnlicher sind sich die Tage.',
+  CONGA:'Continuous Overall Net Glycemic Action: hier die kurzfristige Variabilität, also wie stark sich der Zucker innerhalb einer Stunde ändert.',
+  LBGI:'Low Blood Glucose Index: Index des Hypoglykämierisikos. Unter 1,1 minimal, 1,1–2,5 niedrig, 2,5–5 mäßig, über 5 hoch.',
+  HBGI:'High Blood Glucose Index: Index des Hyperglykämierisikos. Unter 4,5 niedrig, 4,5–9 mäßig, über 9 hoch.',
+  AGP:'Ambulatory Glucose Profile: die Standardgrafik, die alle Tage Stunde für Stunde übereinanderlegt, mit Median und Perzentilbändern.',
+  'I/KH':'Insulin-Kohlenhydrat-Verhältnis: wie viele Gramm Kohlenhydrate 1 Einheit Humalog abdeckt.',
+  BIC:'Bayesian Information Criterion: statistisches Kriterium, das zu komplizierte Modelle bestraft. Hier verhindert es, zufällige Niveauwechsel zu melden.',
+  CSV:'Comma-Separated Values: die Textdatei mit Ihren Daten, die Sie aus LibreView herunterladen.'}
+}};
+// sigle per lingua: DS (it) = SD (en, de) = ET (fr); I/C (it, en) = I/G (fr) = I/KH (de)
+I18N.it.sd='DS';I18N.en.sd='SD';I18N.fr.sd='ET';I18N.de.sd='SD';
+I18N.it.ic='I/C';I18N.en.ic='I/C';I18N.fr.ic='I/G';I18N.de.ic='I/KH';
+const tx=(k,...a)=>{let v=I18N[LANG][k];if(v===undefined)v=I18N.it[k];return typeof v==='function'?v(...a):v};
+const fmt=(x,d=0)=>Number.isFinite(x)?x.toLocaleString(LOC[LANG],{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const pc=x=>Number.isFinite(x)?fmt(x,x<10?1:0)+(LANG==='fr'?' %':LANG==='de'?' %':'%'):'–';
+const pf=p=>p<.001?'< '+fmt(.001,3):'= '+fmt(p,3);
+const DAY=864e5,WD=w=>new Date(Date.UTC(2023,0,1+w)).toLocaleDateString(LOC[LANG],{weekday:'short',timeZone:'UTC'});
 const dlab=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
-const dlong=t=>{const d=new Date(t);return d.getUTCDate()+' '+MO[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const dlong=t=>new Date(t).toLocaleDateString(LOC[LANG],{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>a.length?sum(a)/a.length:NaN;
 const sdv=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
 const sorted=a=>Float64Array.from(a).sort();
@@ -144,11 +653,11 @@ carb:/(carbo|kohlenhydr|glucides|hidratos).*(gram|\(g\))/i,ins:/(rapid|rápid|sc
 function splitCSV(line,d){if(line.indexOf('"')<0)return line.split(d);const out=[];let cur='',qt=false;for(let i=0;i<line.length;i++){const c=line[i];if(qt){if(c=='"'){if(line[i+1]=='"'){cur+='"';i++}else qt=false}else cur+=c}else if(c=='"')qt=true;else if(c==d){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
 function parseCSV(text){
   const lines=text.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
-  if(lines.length<3)throw Error('Il file sembra vuoto.');
+  if(lines.length<3)throw Error(tx('errEmpty'));
   let hi=-1,del=',';
   for(let i=0;i<Math.min(6,lines.length);i++){const l=lines[i],d=[';','\t',','].sort((a,b)=>l.split(b).length-l.split(a).length)[0],cells=splitCSV(l,d);
     if(cells.some(c=>RX.ts.test(c))&&cells.some(c=>RX.hist.test(c)||RX.scan.test(c))){hi=i;del=d;break}}
-  if(hi<0)throw Error('Non trovo l’intestazione LibreView (colonne data/ora e glucosio). Prime righe: '+lines.slice(0,2).join(' | ').slice(0,200));
+  if(hi<0)throw Error(tx('errHeader',lines.slice(0,2).join(' | ').slice(0,200)));
   const H=splitCSV(lines[hi],del).map(s=>s.trim()),find=rx=>H.findIndex(h=>rx.test(h)&&!RX.nonnum.test(h));
   const c={ts:find(RX.ts),hist:find(RX.hist),scan:find(RX.scan),carb:find(RX.carb),ins:find(RX.ins),lng:find(RX.lng),meal:find(RX.meal),corr:find(RX.corr)};
   if(c.ins===c.lng)c.ins=-1;
@@ -170,8 +679,8 @@ function parseCSV(text){
   pts.sort((a,b)=>a[0]-b[0]);M.sort((a,b)=>a[0]-b[0]);
   DS.sort((a,b)=>a[0]-b[0]);
   LG.sort((a,b)=>a[0]-b[0]);
-  const cols={rapida:c.ins>=0?H[c.ins]:(c.meal>=0||c.corr>=0?'pasto/correzione':''),lenta:c.lng>=0?H[c.lng]:'',carbo:c.carb>=0?H[c.carb]:''};
-  return{cols,pts,meals:M,doses:DS,longs:LG,nIns,nLng,mmol:f>1,order:ymd?'anno-mese-giorno':mf?'mese-giorno':'giorno-mese'};
+  const cols={rapida:c.ins>=0?H[c.ins]:(c.meal>=0||c.corr>=0?'#mc':''),lenta:c.lng>=0?H[c.lng]:'',carbo:c.carb>=0?H[c.carb]:''};
+  return{cols,pts,meals:M,doses:DS,longs:LG,nIns,nLng,mmol:f>1,order:ymd?'ymd':mf?'md':'dm'};
 }
 
 /* ---------- file del Comando (Apple Salute) ----------
@@ -188,9 +697,9 @@ let TRES={h:22,u:0};try{const v=JSON.parse(localStorage.getItem('tresiba')||'nul
 function parseShortcut(text){
   const sec={};let cur=null;
   for(const raw of text.replace(/^\uFEFF/,'').replace(/[ \t]*(#[A-Z]{2})\b[ \t]*/g,'\n$1\n').split(/\r?\n/)){const l=raw.trim();if(!l)continue;const h=/^#\s*([A-Z]{2})\b/.exec(l);if(h){cur=h[1];sec[cur]=sec[cur]||[];continue}if(cur)sec[cur].push(l)}
-  const zip=(d,v,name)=>{d=sec[d]||[];v=sec[v]||[];if(d.length!==v.length)throw Error(`Nella sezione ${name} ci sono ${d.length} date ma ${v.length} valori: controlla il Comando.`);return d.map((x,i)=>[parseWhen(x),numOf(v[i]),v[i]]).filter(r=>Number.isFinite(r[0])&&r[1]>0)};
-  const G=zip('GD','GV','glicemia'),I=zip('ID','IV','insulina'),C=zip('CD','CV','carboidrati');
-  if(!G.length&&(sec.GD||[]).length)throw Error('Non riesco a leggere le date della glicemia. Nel Comando imposta il formato data su ISO 8601.');
+  const zip=(d,v,name)=>{d=sec[d]||[];v=sec[v]||[];if(d.length!==v.length)throw Error(tx('errSection',name,d.length,v.length));return d.map((x,i)=>[parseWhen(x),numOf(v[i]),v[i]]).filter(r=>Number.isFinite(r[0])&&r[1]>0)};
+  const G=zip('GD','GV',tx('secG')),I=zip('ID','IV',tx('secI')),C=zip('CD','CV',tx('secC'));
+  if(!G.length&&(sec.GD||[]).length)throw Error(tx('errDates'));
   const mmol=G.length&&median(G.map(r=>r[1]))<30,f=mmol?18.016:1,mot=sec.IM||[];
   const doses=[],longs=[];let guessed=0;
   const near=r=>{const h=((r[0]%DAY)/36e5),dh=Math.min(Math.abs(h-TRES.h),24-Math.abs(h-TRES.h));return dh<=3};
@@ -199,7 +708,7 @@ function parseShortcut(text){
     if(/bas/.test(why))basal=true;else if(/bol/.test(why))basal=false;
     else{guessed++;basal=near(r)&&est>0&&Math.abs(r[1]-est)<=.3*est}
     (basal?longs:doses).push([r[0],r[1]])});
-  return{pts:G.map(r=>[r[0],r[1]*f]),meals:C.map(r=>[r[0],r[1]]),doses,longs,nIns:doses.length,nLng:longs.length,mmol,order:'Apple Salute',guessed}
+  return{pts:G.map(r=>[r[0],r[1]*f]),meals:C.map(r=>[r[0],r[1]]),doses,longs,nIns:doses.length,nLng:longs.length,mmol,order:'health',guessed}
 }
 function parseAny(text){return /(^|\s)#[A-Z]{2}\b/.test(text)&&!/Device Timestamp|Timestamp|Data e ora/i.test(text.slice(0,500))?parseShortcut(text):parseCSV(text)}
 function mergeP(list){
@@ -209,7 +718,7 @@ function mergeP(list){
   for(const p of list){add(P.pts,p.pts);add(P.meals,p.meals);add(P.doses,p.doses);add(P.longs,p.longs);P.mmol=P.mmol||p.mmol;P.order.push(p.order);P.guessed+=p.guessed||0}
   P.pts=uniq(P.pts,0);P.meals=uniq(P.meals,5*6e4);P.doses=uniq(P.doses,5*6e4);P.longs=uniq(P.longs,5*6e4);
   P.cols=(list.find(p=>p.cols)||{}).cols||null;P.nIns=P.doses.length;P.nLng=P.longs.length;P.order=[...new Set(P.order)].join(' + ');
-  if(P.pts.length<100)throw Error('Troppi pochi valori di glucosio ('+P.pts.length+') per un’analisi. Se usi l’app, controlla in Salute che possa leggere la Glicemia, e che FLwatch la stia scrivendo.');
+  if(P.pts.length<100)throw Error(tx('errFew',P.pts.length));
   return P}
 
 /* ---------- statistica ---------- */
@@ -246,7 +755,7 @@ function analyze(P){
   const B=96,bins=Array.from({length:B},()=>[]);for(let i=0;i<N;i++)if(g[i]>0)bins[Math.floor((i%ppd)*step/15)].push(g[i]);
   const fillc=r=>{const o=r.slice();for(let k=0;k<B;k++)if(isNaN(o[k]))for(let s=1;s<B;s++){const a=r[(k-s+B)%B],b=r[(k+s)%B];if(!isNaN(a)){o[k]=a;break}if(!isNaN(b)){o[k]=b;break}}return o};
   const agp=[.05,.25,.5,.75,.95].map(p=>bins.map(b=>q(sorted(b),p))).map(fillc).map(r=>r.map((_,k)=>{let s=0;for(let o=-2;o<=2;o++)s+=r[(k+o+B)%B];return s/5}));
-  const blocks=[['Notte','00–06',0,6],['Mattina','06–12',6,12],['Pomeriggio','12–18',12,18],['Sera','18–24',18,24]].map(([nm,lab,a,b])=>{const v=[];
+  const blocks=[[0,'00–06',0,6],[1,'06–12',6,12],[2,'12–18',12,18],[3,'18–24',18,24]].map(([nm,lab,a,b])=>{const v=[];
     for(let i=0;i<N;i++){const h=(i%ppd)*step/60;if(g[i]>0&&h>=a&&h<b)v.push(g[i])}const mm=mean(v);
     return{nm,lab,m:mm,cv:100*sdv(v)/mm,tir:100*v.filter(x=>x>=70&&x<=180).length/v.length,lo:100*v.filter(x=>x<70).length/v.length,hi:100*v.filter(x=>x>180).length/v.length}});
   const dawn=[];for(const x of days){const nh=x.h.slice(0,5).filter(Number.isFinite);if(nh.length>=3&&Number.isFinite(x.h[6]))dawn.push(x.h[6]-Math.min(...nh))}
@@ -291,7 +800,7 @@ function analyze(P){
   const meals=[];for(const [t,c] of P.meals){const j=Math.round((t-day0)/sm);if(j<0||j>=N)continue;const bs=[g[j-2],g[j-1],g[j]].filter(v=>v>0);if(!bs.length)continue;
     const base=mean(bs),W=180/step;let pk=-1,tp=0,ok=0;for(let s=1;s<=W&&j+s<N;s++){const v=g[j+s];if(v>0){ok++;if(v>pk){pk=v;tp=s*step}}}
     if(ok<.6*W)continue;meals.push({c,h:((t-day0)%DAY)/36e5,exc:pk-base,tp})}
-  const mg=[['Colazione',5,11],['Pranzo',11,16],['Cena',17,23]].map(([nm,a,b])=>{const x=meals.filter(o=>o.h>=a&&o.h<b);
+  const mg=[[0,5,11],[1,11,16],[2,17,23]].map(([nm,a,b])=>{const x=meals.filter(o=>o.h>=a&&o.h<b);
     return{nm,n:x.length,c:median(x.map(o=>o.c)),exc:median(x.map(o=>o.exc)),tp:median(x.map(o=>o.tp)),per10:median(x.map(o=>10*o.exc/o.c))}});
   /* pasti riconosciuti dalla sola curva: salita >= 20 mg/dL in 30 min e >= 35 in totale; inizio = partenza della salita */
   const S=n=>Math.round(n/step),hw=step<15?1:0,sg=new Float64Array(N).fill(NaN);
@@ -306,7 +815,7 @@ function analyze(P){
     let lm=Infinity;for(let o=S(120);o<=S(300)&&i+o<N;o++){const u=g[i+o];if(u>0&&u<lm)lm=u}
     det.push({i,h:(i%ppd)*step/60,base,pk,rise:pk-base,tp:(pi-i)*step,v3,late:lm<70});i=pi+S(60)}
   const nG=Math.max(1,good.length);
-  const dslot=[['Colazione',5,11],['Pranzo',11,16],['Cena',17,23],['Fuori pasto',-1,-1]].map(([nm,a,b])=>{const x=det.filter(e=>a<0?!((e.h>=5&&e.h<11)||(e.h>=11&&e.h<16)||(e.h>=17&&e.h<23)):e.h>=a&&e.h<b);
+  const dslot=[[0,5,11],[1,11,16],[2,17,23],[3,-1,-1]].map(([nm,a,b])=>{const x=det.filter(e=>a<0?!((e.h>=5&&e.h<11)||(e.h>=11&&e.h<16)||(e.h>=17&&e.h<23)):e.h>=a&&e.h<b);
     return{nm,n:x.length,perDay:x.length/nG,rise:median(x.map(e=>e.rise)),tp:median(x.map(e=>e.tp)),pk180:x.length?100*x.filter(e=>e.pk>180).length/x.length:NaN,
       h3:x.filter(e=>e.v3>0).length?100*x.filter(e=>e.v3>180).length/x.filter(e=>e.v3>0).length:NaN,late:x.length?100*x.filter(e=>e.late).length/x.length:NaN}});
   let recall=null;if(P.meals.length){const ok=P.meals.filter(([t])=>det.some(e=>{const dt=(day0+e.i*sm-t)/6e4;return dt>=-30&&dt<=45})).length;recall={ok,n:P.meals.length}}
@@ -334,7 +843,7 @@ const baseF=(t,c)=>{const h=1/(c.T-c.on/2-c.off/2);if(t<=0)return 0;if(t<c.on)re
 const basalRate=(h,D,tb,c)=>{let r=0;const d0=(((h-tb)%24)+24)%24*60;for(let k=0;k*1440<c.T+60;k++){const dt=d0+k*1440;r+=baseF(dt+30,c)-baseF(dt-30,c)}return D*r};
 const carbF=(t,tau)=>t<=0?0:1-(1+t/tau)*Math.exp(-t/tau);
 const NB=12,IS=NB,IC=NB+1;
-const SLOTS=['Colazione','Pranzo','Cena'],BLK=['00–04','04–08','08–12','12–16','16–20','20–24'];
+const BLK=['00–04','04–08','08–12','12–16','16–20','20–24'];
 const slotOf=h=>h>=4&&h<11?0:h>=11&&h<16?1:2;
 const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);let tr=0;for(let i=0;i<n;i++)tr+=Math.abs(M[i][i]);for(let i=0;i<n;i++)M[i][i]+=1e-8*tr/n+1e-12;
@@ -434,52 +943,50 @@ const clusSVG=A=>(W,H)=>{const Gs=A.clus.groups,m={l:34,r:18,t:10,b:24},all=Gs.f
 
 
 /* ---------- sezione stima dosi ---------- */
-function learnHTML(A,demo){if(A.pending)return`<section class="band" id="stima"><div class="wrap"><h2>Stima delle dosi dalle tue curve</h2><p>Sto imparando i parametri dai dati… qualche secondo.</p></div></section>`;const L=A.L,f1=x=>fmt(x,1),rg=v=>Number.isFinite(v[1])?f1(v[1])+' … '+f1(v[2]):'–';
-  if(!L||!L.beta){const n=L?L.need:{};return`<section class="band" id="stima"><div class="wrap"><h2>Stima delle dosi dalle tue curve</h2>
-<p>Per imparare i tuoi parametri servono almeno 10 giorni completi, 20 dosi di rapida e 20 pasti con i grammi di carboidrati, registrati in FLwatch, nel Comando “Pasto” o nell’app Libre. Nel file ora: ${n.ng||0} giorni completi, ${n.nd||0} dosi, ${n.nm||0} pasti.</p>
-<p class="note">Tocca “Dati demo” per vedere come funziona su un paziente simulato.</p></div></section>`}
+function learnHTML(A,demo){const H0=`<section class="band" id="stima"><div class="wrap"><h2>${tx('esH')}</h2>`;
+  if(A.pending)return H0+`<p>${tx('esPending')}</p></div></section>`;
+  const L=A.L,f1=x=>fmt(x,1),rg=v=>Number.isFinite(v[1])?f1(v[1])+' … '+f1(v[2]):'–',SN=tx('slot'),lc=s=>LANG==='de'?s:s.toLowerCase();
+  if(!L||!L.beta){const n=L?L.need:{};return H0+`<p>${tx('esNeed',n.ng||0,n.nd||0,n.nm||0)}</p><p class="note">${tx('esNeedDemo')}</p></div></section>`}
   const isfTrue=(45*36+41*27)/63,bias=100*(L.isf[0]/isfTrue-1);
-  return`<section class="band" id="stima"><div class="wrap">
-<h2>Stima delle dosi dalle tue curve</h2>
-<p class="note">Il modello impara dalle variazioni della glicemia ogni 15 minuti: quanto abbassa 1 unità, quanto alzano i carboidrati a ogni pasto e con che velocità, com’è la deriva di fondo con la lenta attuale. Intervalli all’80% ottenuti ricampionando i giorni. Esclusi ${L.excl} intervalli con carboidrati non registrati (risalite dopo un’ipo, salite senza pasto).</p>
-<div class="scroll"><table><thead><tr><th>Parametro imparato</th><th class="n">Stima</th><th class="n">Intervallo 80%</th><th class="n">Dati</th></tr></thead><tbody>
-<tr><td>Fattore di correzione</td><td class="n">${f1(L.isf[0])} mg/dL per U</td><td class="n">${rg(L.isf)}</td><td class="n">${A.P.doses.length} dosi</td></tr>
-${L.icr.map((v,s)=>`<tr><td>Rapporto I/C ${SLOTS[s].toLowerCase()}</td><td class="n">${Number.isFinite(v[0])?f1(v[0])+' g per U':'non stimabile'}</td><td class="n">${rg(v)}</td><td class="n">${v[3]} pasti</td></tr>`).join('')}
-<tr><td>Picco di assorbimento dei carboidrati</td><td class="n">${L.taus.map((t,s)=>SLOTS[s].slice(0,3).toLowerCase()+'. '+fmt(t)).join(', ')} min</td><td class="n">–</td><td class="n"></td></tr>
-<tr><td>Azione della rapida (Humalog)</td><td class="n">picco ${L.ins[1]} min, durata ${fmt(L.ins[0]/60,0)} h</td><td class="n">–</td><td class="n"></td></tr>
+  return H0+`
+<p class="note">${tx('esNote',L.excl)}</p>
+<div class="scroll"><table><thead><tr><th>${tx('thParam')}</th><th class="n">${tx('thEst')}</th><th class="n">${tx('thCI')}</th><th class="n">${tx('thData')}</th></tr></thead><tbody>
+<tr><td>${tx('pIsf')}</td><td class="n">${f1(L.isf[0])} ${tx('uIsf')}</td><td class="n">${rg(L.isf)}</td><td class="n">${tx('nDoses',A.P.doses.length)}</td></tr>
+${L.icr.map((v,s)=>`<tr><td>${tx('pIcr',lc(SN[s]))}</td><td class="n">${Number.isFinite(v[0])?f1(v[0])+' '+tx('uIcr'):tx('notEst')}</td><td class="n">${rg(v)}</td><td class="n">${tx('nMeals',v[3])}</td></tr>`).join('')}
+<tr><td>${tx('pTau')}</td><td class="n">${L.taus.map((ta,s)=>lc(SN[s].slice(0,3))+'. '+fmt(ta)).join(', ')} min</td><td class="n">–</td><td class="n"></td></tr>
+<tr><td>${tx('pIns')}</td><td class="n">${tx('insVal',L.ins[1],fmt(L.ins[0]/60,0))}</td><td class="n">–</td><td class="n"></td></tr>
 </tbody></table></div>
 ${basalHTML(L)}
-${demo?`<p class="note"><b>Verifica sul paziente simulato.</b> Valori veri: fattore di correzione ${TRUTH.isf} mg/dL per U (media ${fmt(isfTrue)}), anche per la lenta; I/C ${TRUTH.icr.join(' / ')} g per U; lenta ${TRUTH.basal}. Stima del fattore di correzione: ${bias>=0?'+':''}${fmt(bias)}% rispetto al vero. Gli intervalli misurano il rumore dei dati, non gli errori del modello. Per questo la dose principale qui sotto è prudente: usa un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C.</p>`:''}
-<h3>Prova un pasto</h3>
+${demo?`<p class="note">${tx('demoCheck',TRUTH.isf,fmt(isfTrue),TRUTH.icr.join(' / '),tx('truthBasal'),(bias>=0?'+':'')+fmt(bias)+'%')}</p>`:''}
+<h3>${tx('tryH')}</h3>
 <div class="form">
-<label>Carboidrati (g)<input id="cg" type="number" inputmode="decimal" min="0" value="60"></label>
-<label>Glicemia ora (mg/dL)<input id="cb" type="number" inputmode="decimal" min="40" value="140"></label>
-<label>Pasto<select id="cs">${SLOTS.map((n,s)=>`<option value="${s}">${n}</option>`).join('')}</select></label>
-<label>Humalog nelle ultime 5 h (U)<input id="cu" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
-<label>…fatta quanti minuti fa<input id="cm" type="number" inputmode="decimal" min="0" value="120"></label>
-<label>Target (mg/dL)<input id="ct" type="number" inputmode="decimal" min="80" value="110"></label>
-<label>Mangio tra (minuti dopo la rapida)<input id="cw" type="number" inputmode="decimal" min="0" max="60" step="5" value="0"></label>
+<label>${tx('fCarb')}<input id="cg" type="number" inputmode="decimal" min="0" value="60"></label>
+<label>${tx('fBg')}<input id="cb" type="number" inputmode="decimal" min="40" value="140"></label>
+<label>${tx('fMeal')}<select id="cs">${SN.slice(0,3).map((n,s)=>`<option value="${s}">${n}</option>`).join('')}</select></label>
+<label>${tx('fIob')}<input id="cu" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+<label>${tx('fIobMin')}<input id="cm" type="number" inputmode="decimal" min="0" value="120"></label>
+<label>${tx('fTgt')}<input id="ct" type="number" inputmode="decimal" min="80" value="110"></label>
+<label>${tx('fWait')}<input id="cw" type="number" inputmode="decimal" min="0" max="60" step="5" value="0"></label>
 </div>
 <div id="cres" aria-live="polite"></div>
-<label class="dsim">Dose da simulare (U)<input id="cd" type="number" inputmode="decimal" min="0" step="0.5"></label>
-<div class="fig s"><svg id="cpred" role="img" aria-label="Curva prevista nelle prossime 5 ore"></svg></div>
-<p class="note">Humalog inizia ad agire dopo 15–30 minuti: con “Mangio tra” vedi l’effetto di fare la rapida qualche minuto prima del pasto. Le dosi sono arrotondate a 0,5 U come la Junior KwikPen. Se hai simulato un cambio di lenta, la curva lo considera già a regime. La stima prudente ha un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C. Linea = curva prevista con i parametri stimati; fascia = 80% degli scenari compatibili con i tuoi dati. Non tiene conto di attività fisica, grassi, malattia o di quanto la freccia del sensore sta salendo o scendendo ora. È un’indicazione statistica, non una prescrizione.</p>
+<label class="dsim">${tx('fDose')}<input id="cd" type="number" inputmode="decimal" min="0" step="0.5"></label>
+<div class="fig s"><svg id="cpred" role="img" aria-label="${tx('predAria')}"></svg></div>
+<p class="note">${tx('esFoot')}</p>
 </div></section>`}
 
 function basalHTML(L){const B=L.bas,f1=x=>fmt(x,1),sg=v=>(v>=0?'+':'')+f1(v),pct2=(a,p)=>q(sorted(a.filter(Number.isFinite)),p);
-  const sel=`<label class="dsim" style="max-width:320px">Tipo di lenta<select id="bt">${Object.entries(BT).map(([k,v])=>`<option value="${k}"${k===B.type?' selected':''}>${v.n}</option>`).join('')}</select></label>`;
-  if(!B.has)return`<h3>Deriva di fondo senza cibo né rapida</h3>
-<div class="scroll"><table><thead><tr><th>Fascia</th><th class="n">mg/dL all’ora</th><th class="n">Intervallo 80%</th></tr></thead><tbody>
+  if(!B.has)return`<h3>${tx('bdH0')}</h3>
+<div class="scroll"><table><thead><tr><th>${tx('thBlk')}</th><th class="n">${tx('thMgH')}</th><th class="n">${tx('thCI')}</th></tr></thead><tbody>
 ${L.basal.map((v,k)=>`<tr><td>${BLK[k]}</td><td class="n">${sg(v[0])}</td><td class="n">${Number.isFinite(v[1])?f1(v[1])+' … '+f1(v[2]):'–'}</td></tr>`).join('')}</tbody></table></div>
-<p class="note">Nel file non ci sono dosi di lenta: questi valori sono l’effetto netto di fegato e lenta insieme. Registra anche la lenta (dose e ora) nell’app Libre per separarne l’effetto e simulare un cambio di dose.</p>`;
+<p class="note">${tx('bdNoLong')}</p>`;
   const rows=BLK.map((lab,k)=>{lab=lab.replace('–','‑');const eff=L.beta[IS]*blockRate(k,B.D,B.tb,BT[B.type]),net=egpK(L.beta,k),egp=net+eff,nets=L.samples.map(b=>netDrift(b,L,k,B.D));return{lab,k,egp,eff,net,lo:pct2(nets,.1),hi:pct2(nets,.9)}});
   const hh=Math.floor(B.tb),mm=Math.round((B.tb-hh)*60)%60;
-  return`<h3>Insulina basale (Tresiba)</h3>
-<p>Dose media ${f1(B.D)} U al giorno, di solito verso le ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} (${B.n} dosi in ${B.days} giorni). ${`Per separare lenta e fegato, e per simulare un cambio di dose, si assume che 1 U di lenta abbassi quanto 1 U di rapida (${f1(L.isf[0])} mg/dL), distribuita sulle 24 ore: ogni unità in più vale circa ${f1(L.isf[0]/24)} mg/dL all’ora in meno.`}</p>
-<div class="scroll"><table><thead><tr><th>Fascia</th><th class="n">Fegato</th><th class="n">Lenta</th><th class="n">Netto (80%)</th><th class="n">Nuova dose</th></tr></thead><tbody>
+  return`<h3>${tx('bdH')}</h3>
+<p>${tx('bdInfo',f1(B.D),String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'),B.n,B.days,f1(L.isf[0]),f1(L.isf[0]/24))}</p>
+<div class="scroll"><table><thead><tr><th>${tx('thBlk')}</th><th class="n">${tx('thLiver')}</th><th class="n">${tx('thLong')}</th><th class="n">${tx('thNet')}</th><th class="n">${tx('thNew')}</th></tr></thead><tbody>
 ${rows.map(r=>`<tr><td class="n" style="text-align:left">${r.lab}</td><td class="n">${sg(r.egp)}</td><td class="n">${sg(-r.eff)}</td><td class="n"><b>${sg(r.net)}</b><br><small class="note">${f1(r.lo)} … ${f1(r.hi)}</small></td><td class="n" id="bn${r.k}">${sg(r.net)}</td></tr>`).join('')}</tbody></table></div>
-<p class="note">mg/dL all’ora senza cibo né rapida. Netto vicino a zero: la lenta bilancia il fegato in quella fascia. La lenta è trattata come Tresiba: effetto piatto sulle 24 ore, che si accumula con un’emivita di circa 25 ore.</p>
-<div class="form"><label>E se cambio la lenta di… (U al giorno)<input id="bd" type="number" inputmode="decimal" step="0.5" value="0"></label></div>
+<p class="note">${tx('bdNote')}</p>
+<div class="form"><label>${tx('bdChange')}<input id="bd" type="number" inputmode="decimal" step="0.5" value="0"></label></div>
 <p id="bres" aria-live="polite"></p>`}
 function wireBasal(A,rerender){const L=A.L,el=id=>document.getElementById(id);if(!L||!L.beta)return;
   const bt=el('bt');if(bt)bt.addEventListener('change',()=>{basalType=bt.value;rerender()});
@@ -487,7 +994,7 @@ function wireBasal(A,rerender){const L=A.L,el=id=>document.getElementById(id);if
   const upd=()=>{const dB=+bd.value||0,D2=B.D+dB,night=D=>[0,1].reduce((s,k)=>s+netDrift(L.beta,L,k,D)*4,0);
     BLK.forEach((_,k)=>{el('bn'+k).textContent=sg(netDrift(L.beta,L,k,D2))});
     const n0=night(B.D),days=[1,2,3].map(n=>night(B.D+dB*(1-Math.pow(.5,24*n/BASAL_HALF))));
-    el('bres').innerHTML=dB?`Notte senza cibo (00–08), variazione prevista: oggi <b>${sg(n0)}</b> mg/dL → dopo 1 giorno ${sg(days[0])}, dopo 2 giorni ${sg(days[1])}, dopo 3 giorni ${sg(days[2])}, a regime con ${fmt(D2,1)} U <b>${sg(night(D2))}</b>. Con Tresiba l’effetto di un cambio si vede per intero solo dopo 3–4 giorni: valuta e cambia di nuovo solo dopo.`:'';
+    el('bres').innerHTML=dB?tx('bdRes',sg(n0),sg(days[0]),sg(days[1]),sg(days[2]),fmt(D2,1),sg(night(D2))):'';
     const cb=el('cb');if(cb)cb.dispatchEvent(new Event('input'))};
   bd.addEventListener('input',upd);upd()}
 
@@ -497,50 +1004,36 @@ function wireCalc(A){const L=A.L;if(!L||!L.beta)return;const el=id=>document.get
   const draw=(W,H)=>{if(!st.med)return'';const m={l:34,r:14,t:10,b:24},all=st.lo.concat(st.hi),lo=Math.min(60,Math.min(...all)-10),hi=Math.max(200,Math.max(...all)+10);
     const X=t=>m.l+(W-m.l-m.r)*t/300,Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo)),pl=a=>a.map((v,i)=>X(i*5).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
     let s=`<rect class="zone" x="${X(0)}" y="${Y(180)}" width="${X(300)-X(0)}" height="${Y(70)-Y(180)}"/>`;
-    for(const h of [0,1,2,3,4,5])s+=`<line class="grid" x1="${X(h*60)}" x2="${X(h*60)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(h*60)}" y="${H-6}" text-anchor="middle">${h?'+'+h+' h':'ora'}</text>`;
+    for(const h of [0,1,2,3,4,5])s+=`<line class="grid" x1="${X(h*60)}" x2="${X(h*60)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(h*60)}" y="${H-6}" text-anchor="middle">${h?'+'+h+' h':tx('now')}</text>`;
     s+=`<polygon class="b1" points="${pl(st.hi)} ${st.lo.map((v,i)=>X(i*5).toFixed(1)+','+Y(v).toFixed(1)).reverse().join(' ')}"/>`;
     for(const v of [70,180])s+=`<line class="lim" x1="${X(0)}" x2="${X(300)}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
     return s+`<polyline class="med" points="${pl(st.med)}"/>`};
   const upd=setDose=>{const x={g:+el('cg').value||0,bg:+el('cb').value||0,slot:+el('cs').value,u0:+el('cu').value||0,m0:+el('cm').value||0,tgt:+el('ct').value||110,h0:nowH(),wait:Math.max(0,+el('cw').value||0),dB:el('bd')?+el('bd').value||0:0};
     const ds=sorted(L.samples.map(b=>suggest(b,x,L.ins)).filter(Number.isFinite)),c=suggest(L.beta,x,L.ins),hi=q(ds,.9),lo=Math.min(q(ds,.1),q(sorted(L.samples.map(b=>prudent(b,x,L.ins)).filter(Number.isFinite)),.1));
-    if(!Number.isFinite(c)){el('cres').innerHTML='<p>Per questo pasto il rapporto I/C non è stimabile con i dati attuali.</p>';st.med=null;return}
+    if(!Number.isFinite(c)){el('cres').innerHTML='<p>'+tx('cNoIcr')+'</p>';st.med=null;return}
     if(setDose)el('cd').value=r05(lo);
     const isf=L.beta[IS],icr=L.beta[IS]/L.beta[IC+x.slot],iob=x.u0*iobF(x.m0,L.ins[0],L.ins[1]),dose=Math.max(0,+el('cd').value||0),tau=L.taus[x.slot];
     const cl=a=>a.map(v=>Math.min(400,Math.max(40,v)));st.med=cl(predict(L.beta,x,tau,dose,L.ins,L));const tr=L.samples.map(b=>cl(predict(b,x,tau,dose,L.ins,L)));
     st.lo=st.med.map((_,i)=>q(sorted(tr.map(t=>t[i])),.1));st.hi=st.med.map((_,i)=>q(sorted(tr.map(t=>t[i])),.9));
     const mn=Math.min(...st.lo),mi=st.lo.indexOf(mn),end=st.med[48];
-    const warn=mn<70?`<p class="warn">Con ${fmt(dose,1)} U, in una parte degli scenari stimati scenderesti sotto 70 (${mn<=40?'fino sotto 40':'fino a circa '+fmt(mn)} mg/dL dopo ${fmt(mi*5)} minuti).</p>`:end>180?`<p class="warn">Con ${fmt(dose,1)} U, dopo 4 ore la curva prevista resta sopra 180 (${fmt(end)} mg/dL).</p>`:`<p>Con ${fmt(dose,1)} U la curva prevista ${Math.max(...st.med)>180?`supera 180 per circa ${fmt(st.med.filter(v=>v>180).length*5)} minuti`:'resta tra 70 e 180'}: picco circa ${fmt(Math.max(...st.med))} mg/dL dopo ${fmt(st.med.indexOf(Math.max(...st.med))*5)} minuti, dopo 4 ore circa ${fmt(end)} mg/dL.</p>`;
-    el('cres').innerHTML=`<div class="dose"><b>${fmt(r05(lo),1)} U</b><span>stima prudente · centrale ${fmt(r05(c),1)} U · fino a ${fmt(r05(hi),1)} U negli scenari più alti</span></div>
-<ul class="calc"><li>Carboidrati: ${fmt(x.g)} g ÷ ${fmt(icr,1)} g/U = ${fmt(x.g/icr,1)} U</li><li>Correzione: (${fmt(x.bg)} − ${fmt(x.tgt)}) ÷ ${fmt(isf,1)} = ${fmt((x.bg-x.tgt)/isf,1)} U</li><li>Insulina ancora attiva: − ${fmt(iob,1)} U</li></ul>${warn}${r05(lo)>30?'<p class="warn">Oltre 30 U: con la Junior KwikPen servono due iniezioni.</p>':''}`;
+    const warn=mn<70?`<p class="warn">${tx('cLow',fmt(dose,1),mn<=40?tx('cLowBelow'):tx('cLowTo',fmt(mn)),fmt(mi*5))}</p>`:end>180?`<p class="warn">${tx('cHigh',fmt(dose,1),fmt(end))}</p>`:`<p>${tx('cOk',fmt(dose,1),Math.max(...st.med)>180?tx('cAbove',fmt(st.med.filter(v=>v>180).length*5)):tx('cInRange'),fmt(Math.max(...st.med)),fmt(st.med.indexOf(Math.max(...st.med))*5),fmt(end))}</p>`;
+    el('cres').innerHTML=`<div class="dose"><b>${fmt(r05(lo),1)} ${tx('U')}</b><span>${tx('cDose',fmt(r05(c),1),fmt(r05(hi),1))}</span></div>
+<ul class="calc"><li>${tx('cCarb',fmt(x.g),fmt(icr,1),fmt(x.g/icr,1))}</li><li>${tx('cCorr',fmt(x.bg),fmt(x.tgt),fmt(isf,1),fmt((x.bg-x.tgt)/isf,1))}</li><li>${tx('cIob',fmt(iob,1))}</li></ul>${warn}${r05(lo)>30?'<p class="warn">'+tx('c30')+'</p>':''}`;
     const f=charts.get(el('cpred'));if(f)f()};
   chart('#cpred',draw);['cg','cb','cs','cu','cm','ct'].forEach(i=>el(i).addEventListener('input',()=>upd(true)));el('cw').addEventListener('input',()=>upd(false));el('cd').addEventListener('input',()=>upd(false));upd(true)}
 
 
 /* ---------- glossario: sigle toccabili ---------- */
-const GLOSS={
- 'TIR':'Time in Range: percentuale di tempo con la glicemia tra 70 e 180 mg/dL. Obiettivo: più del 70%.',
- 'GMI':'Glucose Management Indicator: stima dell’emoglobina glicata (HbA1c) calcolata dalla media del sensore. Può differire dall’HbA1c del laboratorio.',
- 'CV':'Coefficiente di variazione: deviazione standard divisa per la media, in %. Dice quanto oscilla la glicemia. Obiettivo: 36% o meno.',
- 'DS':'Deviazione standard: di quanto, in media, i valori si allontanano dalla media (mg/dL).',
- 'GRI':'Glycemia Risk Index: punteggio da 0 a 100 che riassume il rischio di ipo e iperglicemia, pesando di più le ipo. Zone da A (migliore) a E.',
- 'MAGE':'Mean Amplitude of Glycemic Excursions: ampiezza media delle oscillazioni grandi, cioè picchi e valli che superano una deviazione standard.',
- 'MODD':'Mean Of Daily Differences: differenza media tra la glicemia alla stessa ora in due giorni consecutivi. Più è bassa, più i giorni si somigliano.',
- 'CONGA':'Continuous Overall Net Glycemic Action: qui misura la variabilità a breve termine, cioè quanto cambia la glicemia nell’arco di un’ora.',
- 'LBGI':'Low Blood Glucose Index: indice del rischio di ipoglicemia. Sotto 1,1 minimo, 1,1–2,5 basso, 2,5–5 moderato, oltre 5 alto.',
- 'HBGI':'High Blood Glucose Index: indice del rischio di iperglicemia. Sotto 4,5 basso, 4,5–9 moderato, oltre 9 alto.',
- 'AGP':'Ambulatory Glucose Profile: il grafico standard che sovrappone tutti i giorni ora per ora, con la mediana e le fasce dei percentili.',
- 'I/C':'Rapporto insulina/carboidrati: quanti grammi di carboidrati copre 1 unità di Humalog.',
- 'BIC':'Bayesian Information Criterion: criterio statistico che penalizza i modelli troppo complicati. Qui evita di segnalare cambi di livello dovuti al caso.',
- 'CSV':'Comma-Separated Values: il file di testo con i tuoi dati che scarichi da LibreView.'};
-const GLRX=/\b(TIR|GMI|CV|DS|GRI|MAGE|MODD|CONGA|LBGI|HBGI|AGP|I\/C|BIC|CSV)\b/g;
+const GL=()=>I18N[LANG].gloss;
+const GLRX=/\b(TIR|GMI|CV|DS|SD|ET|GRI|MAGE|MODD|CONGA|LBGI|HBGI|AGP|I\/C|I\/G|I\/KH|BIC|CSV)\b/g;
 function glossarize(root){if(!root)return;const skip=/^(SCRIPT|STYLE|SVG|TEXT|INPUT|SELECT|OPTION|TEXTAREA|CODE|BUTTON|LABEL|ABBR)$/i,nodes=[];
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(skip.test(p.nodeName)||p.namespaceURI==='http://www.w3.org/2000/svg'))return NodeFilter.FILTER_REJECT}GLRX.lastIndex=0;return GLRX.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
   while(w.nextNode())nodes.push(w.currentNode);
   for(const n of nodes){const f=document.createDocumentFragment(),t=n.nodeValue;let last=0;GLRX.lastIndex=0;let m;
-    while((m=GLRX.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));const a=document.createElement('abbr');a.className='gl';a.tabIndex=0;a.textContent=m[1];a.dataset.k=m[1];a.setAttribute('role','button');a.setAttribute('aria-label',m[1]+': '+GLOSS[m[1]]);f.appendChild(a);last=m.index+m[0].length}
+    while((m=GLRX.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));last=m.index+m[0].length;const gd=GL()[m[1]];if(!gd){f.appendChild(document.createTextNode(m[0]));continue}const a=document.createElement('abbr');a.className='gl';a.tabIndex=0;a.textContent=m[1];a.dataset.k=m[1];a.setAttribute('role','button');a.setAttribute('aria-label',m[1]+': '+gd);f.appendChild(a)}
     if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(f,n)}}
 const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);let tipFor=null;
-const showTip=el=>{tip.textContent=GLOSS[el.dataset.k]||'';tip.hidden=false;tipFor=el;const r=el.getBoundingClientRect(),W=Math.min(320,document.documentElement.clientWidth-24);tip.style.width=W+'px';
+const showTip=el=>{tip.textContent=GL()[el.dataset.k]||'';tip.hidden=false;tipFor=el;const r=el.getBoundingClientRect(),W=Math.min(320,document.documentElement.clientWidth-24);tip.style.width=W+'px';
   let x=r.left+window.scrollX+r.width/2-W/2;x=Math.max(12+window.scrollX,Math.min(x,window.scrollX+document.documentElement.clientWidth-W-12));tip.style.left=x+'px';tip.style.top=(r.bottom+window.scrollY+8)+'px'};
 const hideTip=()=>{tip.hidden=true;tipFor=null};
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('abbr.gl');if(g){e.preventDefault();if(tipFor===g)hideTip();else showTip(g)}else if(!tip.contains(e.target))hideTip()});
@@ -554,132 +1047,129 @@ window.addEventListener('scroll',()=>{if(tipFor)showTip(tipFor)},{passive:true})
 function dayInsights(C){const G=C.groups,L='ABCD',out=[],h2=h=>String(h).padStart(2,'0');
   if(G.length>=2){const byT=G.map((g,j)=>({g,j})).sort((a,b)=>b.g.tir-a.g.tir),best=byT[0],worst=byT[byT.length-1];
     let bh=0,bd=-1e9;for(let h=0;h<24;h++){let d=0;for(let k=0;k<3;k++)d+=worst.g.c[(h+k)%24]-best.g.c[(h+k)%24];if(d>bd){bd=d;bh=h}}
-    out.push(`Il tipo <b>${L[worst.j]}</b> è quello che va peggio (${pc(worst.g.tir)} nel range, contro ${pc(best.g.tir)} del tipo <b>${L[best.j]}</b>). La differenza è soprattutto <b>tra le ${h2(bh)} e le ${h2((bh+3)%24)}</b>: in media ${bd>0?'+':''}${fmt(bd/3)} mg/dL.`)}
-  G.forEach((g,j)=>{if(g.n<5)return;if(g.we>=45)out.push(`Il tipo <b>${L[j]}</b> capita spesso nel <b>weekend</b> (${pc(g.we)} dei suoi giorni): conta la routine del fine settimana.`);else if(g.we<=12)out.push(`Il tipo <b>${L[j]}</b> è quasi solo nei <b>giorni feriali</b> (weekend ${pc(g.we)}).`)});
-  G.forEach((g,j)=>{if(g.n<5)return;if(g.late>=70)out.push(`Il tipo <b>${L[j]}</b> è diventato <b>più frequente di recente</b> (${pc(g.late)} dei suoi giorni sono nella seconda metà del periodo): è cambiato qualcosa?`);else if(g.late<=30)out.push(`Il tipo <b>${L[j]}</b> era frequente <b>all’inizio</b> del periodo e ora capita meno (${pc(g.late)} nella seconda metà).`)});
-  if(C.s<.25)out.push('I tipi sono <b>poco distinti</b> (struttura debole): le tue giornate si somigliano, quindi prendi queste differenze con cautela.');
-  if(out.length===1)out.push('Nessun tipo è legato in modo evidente al weekend o a un periodo particolare.');
+    out.push(tx('insWorst',L[worst.j],pc(worst.g.tir),pc(best.g.tir),L[best.j],h2(bh),h2((bh+3)%24),(bd>0?'+':'')+fmt(bd/3)))}
+  G.forEach((g,j)=>{if(g.n<5)return;if(g.we>=45)out.push(tx('insWe',L[j],pc(g.we)));else if(g.we<=12)out.push(tx('insWd',L[j],pc(g.we)))});
+  G.forEach((g,j)=>{if(g.n<5)return;if(g.late>=70)out.push(tx('insRecent',L[j],pc(g.late)));else if(g.late<=30)out.push(tx('insOld',L[j],pc(g.late)))});
+  if(C.s<.25)out.push(tx('insWeak'));
+  if(out.length===1)out.push(tx('insNone'));
   return out}
 
 /* ---------- report ---------- */
 function render(A,demo){
-  ro.disconnect();charts.clear();
-  const R=A.r,lv=(v,t)=>v<t[0]?t[1]:v<t[2]?t[3]:v<t[4]?t[5]:t[6];
-  const seg=[['--vlo','Molto bassa','< 54',R.vlo,'obiettivo < 1%'],['--lo','Bassa','54–69',R.lo,'obiettivo < 4% con la fascia < 54'],['--tgt','Nel range','70–180',R.tgt,'obiettivo > 70%'],['--hi','Alta','181–250',R.hi,'obiettivo < 25% con la fascia > 250'],['--vhi','Molto alta','> 250',R.vhi,'obiettivo < 5%']];
+  CUR={A,demo};ro.disconnect();charts.clear();
+  const R=A.r,lv=(v,th)=>v<th[0]?th[1]:v<th[2]?th[3]:v<th[4]?th[5]:th[6],LV=tx('lvl'),SN=tx('segNames'),SGo=tx('segGoals'),BN=tx('blk'),SL=tx('slot');
+  const seg=[['--vlo','< 54',R.vlo],['--lo','54–69',R.lo],['--tgt','70–180',R.tgt],['--hi','181–250',R.hi],['--vhi','> 250',R.vhi]].map((s,i)=>[s[0],SN[i],s[1],s[2],SGo[i]]);
   const tbr=R.vlo+R.lo,tar=R.hi+R.vhi,ok=R.tgt>70&&tbr<4&&R.vlo<1&&tar<25&&R.vhi<5;
-  const verdict=ok?'Tutti gli obiettivi di tempo nel range sono rispettati.':[R.tgt<=70?'tempo nel range sotto il 70%':'',tbr>=4||R.vlo>=1?'troppo tempo in ipoglicemia':'',tar>=25||R.vhi>=5?'troppo tempo sopra 180':''].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())+'.';
+  const verdict=ok?tx('okAll'):[R.tgt<=70?tx('vLowTir'):'',tbr>=4||R.vlo>=1?tx('vHypo'):'',tar>=25||R.vhi>=5?tx('vHyper'):''].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())+'.';
   const T=A.trend,C=A.clus,hb=Array(8).fill(0);A.hyp.forEach(h=>hb[Math.floor(h.h/3)]++);const hmax=Math.max(1,...hb),weeks=A.days.length/7;
   const sev=A.hyp.filter(h=>h.nad<54).length,noct=A.hyp.filter(h=>h.h<6).length;
   const dawnM=median(A.dawn),dawnP=A.dawn.length?100*A.dawn.filter(v=>v>20).length/A.dawn.length:NaN;
-  const sl=C?(C.s<.25?'debole':C.s<.5?'moderata':'netta'):'';
+  const sl=C?tx('struct')[C.s<.25?0:C.s<.5?1:2]:'';
+  const ord=String(A.P.order).split(' + ').map(k=>tx('ord')[k]||k).join(' + '),coln=v=>esc(v==='#mc'?tx('mealcorr'):v||tx('none'));
   $('#out').innerHTML=`
 <section class="band"><div class="wrap">
-<h2>${esc(ok?'Controllo nel target':'Dove intervenire')}</h2>
+<h2>${esc(ok?tx('hOk'):tx('hFix'))}</h2>
 <p class="verdict">${esc(verdict)}</p>
-<p class="note">${dlong(A.t0)} – ${dlong(A.t1)} · ${A.days.length} giorni · letture ogni ${A.step} minuti · sensore attivo ${pc(A.cov)} del tempo${A.P.mmol?' · valori convertiti da mmol/L':''}${demo?' · dati simulati':''}</p>
+<p class="note">${tx('meta',dlong(A.t0),dlong(A.t1),A.days.length,A.step,pc(A.cov),A.P.mmol,demo)}</p>
 <div class="tir">${seg.map(s=>`<i style="width:${s[3].toFixed(2)}%;background:var(${s[0]})" title="${s[1]}"></i>`).join('')}</div>
 <div class="leg">${seg.map(s=>`<div><span class="sw" style="background:var(${s[0]})"></span><b>${pc(s[3])}</b> ${s[1]} (${s[2]})<small>${s[4]}</small></div>`).join('')}</div>
 <div class="kpis">
-<div class="kpi"><b>${fmt(A.m)}</b><span>media, mg/dL</span></div>
-<div class="kpi"><b>${fmt(A.gmi,1)}%</b><span>GMI (stima di HbA1c)</span></div>
-<div class="kpi"><b>${fmt(A.cv,1)}%</b><span>CV, obiettivo ≤ 36%</span></div>
-<div class="kpi"><b>${fmt(A.gri)}</b><span>GRI, zona ${'ABCDE'[Math.min(4,Math.floor(A.gri/20))]} (A migliore)</span></div>
+<div class="kpi"><b>${fmt(A.m)}</b><span>${tx('kMean')}</span></div>
+<div class="kpi"><b>${pc(A.gmi)}</b><span>${tx('kGmi')}</span></div>
+<div class="kpi"><b>${pc(A.cv)}</b><span>${tx('kCv')}</span></div>
+<div class="kpi"><b>${fmt(A.gri)}</b><span>${tx('kGri','ABCDE'[Math.min(4,Math.floor(A.gri/20))])}</span></div>
 </div></div></section>
 
 <section class="band"><div class="wrap">
-<h2>Profilo glicemico ambulatoriale</h2>
-<p class="note">Tutti i giorni sovrapposti: linea scura = mediana, fascia scura = 25°–75° percentile, fascia chiara = 5°–95°. Linee verdi: range 70–180 mg/dL.</p>
-<div class="fig"><svg id="agp" role="img" aria-label="Profilo AGP per ora del giorno"></svg></div>
-<h3>Per fascia oraria</h3>
-<div class="scroll"><table><thead><tr><th>Fascia</th><th class="n">Media</th><th class="n">CV</th><th class="n">Nel range</th><th class="n">&lt; 70</th><th class="n">&gt; 180</th></tr></thead>
-<tbody>${A.blocks.map(b=>`<tr><td>${b.nm} <span class="note">${b.lab}</span></td><td class="n">${fmt(b.m)}</td><td class="n">${fmt(b.cv,0)}%</td><td class="n">${pc(b.tir)}</td><td class="n">${pc(b.lo)}</td><td class="n">${pc(b.hi)}</td></tr>`).join('')}</tbody></table></div>
-<p>Effetto alba: tra il minimo notturno (00–05, medie orarie) e le 06–07 la glicemia sale in mediana di <b>${fmt(dawnM)} mg/dL</b>; salita oltre 20 mg/dL in ${pc(dawnP)} delle notti analizzate (${A.dawn.length}).</p>
+<h2>${tx('agpH')}</h2>
+<p class="note">${tx('agpNote')}</p>
+<div class="fig"><svg id="agp" role="img" aria-label="${tx('agpAria')}"></svg></div>
+<h3>${tx('byBlk')}</h3>
+<div class="scroll"><table><thead><tr><th>${tx('thBlk')}</th><th class="n">${tx('thMean')}</th><th class="n">${tx('thCv')}</th><th class="n">${tx('thTir')}</th><th class="n">&lt; 70</th><th class="n">&gt; 180</th></tr></thead>
+<tbody>${A.blocks.map(b=>`<tr><td>${BN[b.nm]} <span class="note">${b.lab}</span></td><td class="n">${fmt(b.m)}</td><td class="n">${pc(b.cv)}</td><td class="n">${pc(b.tir)}</td><td class="n">${pc(b.lo)}</td><td class="n">${pc(b.hi)}</td></tr>`).join('')}</tbody></table></div>
+<p>${tx('dawn',fmt(dawnM),pc(dawnP),A.dawn.length)}</p>
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Variabilità</h2>
-<div class="scroll"><table><thead><tr><th>Indice</th><th class="n">Valore</th><th>Come leggerlo</th></tr></thead><tbody>
-<tr><td>Deviazione standard</td><td class="n">${fmt(A.sd)} mg/dL</td><td class="ex">Dispersione complessiva attorno alla media.</td></tr>
-<tr><td>Coefficiente di variazione</td><td class="n">${fmt(A.cv,1)}%</td><td class="ex">≤ 36% = glicemia stabile (consenso internazionale).</td></tr>
-<tr><td>MAGE</td><td class="n">${fmt(A.mage)} mg/dL</td><td class="ex">Ampiezza media delle oscillazioni maggiori di 1 DS (picchi e valli).</td></tr>
-<tr><td>MODD</td><td class="n">${fmt(A.modd)} mg/dL</td><td class="ex">Quanto cambia la glicemia alla stessa ora tra un giorno e il successivo.</td></tr>
-<tr><td>CONGA 1 h</td><td class="n">${fmt(A.conga)} mg/dL</td><td class="ex">Variabilità a breve termine: DS delle variazioni in un’ora.</td></tr>
-<tr><td>LBGI</td><td class="n">${fmt(A.lbgi,1)}</td><td class="ex">Rischio di ipoglicemia: ${lv(A.lbgi,[1.1,'minimo',2.5,'basso',5,'moderato','alto'])}.</td></tr>
-<tr><td>HBGI</td><td class="n">${fmt(A.hbgi,1)}</td><td class="ex">Rischio di iperglicemia: ${lv(A.hbgi,[4.5,'basso',9,'moderato',1e9,'alto','alto'])}.</td></tr>
-<tr><td>GRI</td><td class="n">${fmt(A.gri)}</td><td class="ex">Indice composito 0–100 che pesa di più le ipoglicemie; zone A–E di 20 punti.</td></tr>
+<h2>${tx('varH')}</h2>
+<div class="scroll"><table><thead><tr><th>${tx('thIdx')}</th><th class="n">${tx('thVal')}</th><th>${tx('thRead')}</th></tr></thead><tbody>
+<tr><td>${tx('vSd')}</td><td class="n">${fmt(A.sd)} mg/dL</td><td class="ex">${tx('vSdEx')}</td></tr>
+<tr><td>${tx('vCv')}</td><td class="n">${pc(A.cv)}</td><td class="ex">${tx('vCvEx')}</td></tr>
+<tr><td>MAGE</td><td class="n">${fmt(A.mage)} mg/dL</td><td class="ex">${tx('vMageEx')}</td></tr>
+<tr><td>MODD</td><td class="n">${fmt(A.modd)} mg/dL</td><td class="ex">${tx('vModdEx')}</td></tr>
+<tr><td>CONGA 1 h</td><td class="n">${fmt(A.conga)} mg/dL</td><td class="ex">${tx('vCongaEx')}</td></tr>
+<tr><td>LBGI</td><td class="n">${fmt(A.lbgi,1)}</td><td class="ex">${tx('vLbgiEx',lv(A.lbgi,[1.1,LV.min,2.5,LV.low,5,LV.mod,LV.high]))}</td></tr>
+<tr><td>HBGI</td><td class="n">${fmt(A.hbgi,1)}</td><td class="ex">${tx('vHbgiEx',lv(A.hbgi,[4.5,LV.low,9,LV.mod,1e9,LV.high,LV.high]))}</td></tr>
+<tr><td>GRI</td><td class="n">${fmt(A.gri)}</td><td class="ex">${tx('vGriEx')}</td></tr>
 </tbody></table></div>
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Tendenze nel tempo</h2>
-${T?`<p class="note">La glicemia media di ogni giorno, dal primo all’ultimo: serve a vedere se nel tempo stai migliorando o peggiorando, e quando è cambiato qualcosa.</p>
-<div class="tleg"><span><i class="lp"></i>media di un giorno</span><span><i></i>livello medio del periodo</span><span><i class="lt"></i>tendenza</span><span><i class="lc"></i>cambio di livello</span></div>
-<div class="fig s"><svg id="trend" role="img" aria-label="Media giornaliera nel tempo"></svg></div>
-<p><b>Tendenza:</b> la media ${Math.abs(T.sen*30)<1?'è <b>stabile</b>':T.sen>0?'<b>sale</b> di '+fmt(T.sen*30,1)+' mg/dL al mese':'<b>scende</b> di '+fmt(-T.sen*30,1)+' mg/dL al mese'}${T.p<.05?', ed è una tendenza probabilmente reale':', ma potrebbe essere solo variazione casuale'} <span class="note">(Mann-Kendall p ${pf(T.p)})</span>.</p>
-${T.segs.length>1?`<p><b>Cambi di livello</b> (linee rosse):</p><ul>${T.segs.slice(1).map((sg,j)=>`<li>Dal <b>${dlong(A.good[sg.a].t)}</b> la media ${sg.m>T.segs[j].m?'sale':'scende'} da ${fmt(T.segs[j].m)} a ${fmt(sg.m)} mg/dL (${sg.m>T.segs[j].m?'+':''}${fmt(sg.m-T.segs[j].m)}). È cambiato qualcosa in quei giorni?</li>`).join('')}</ul>`:'<p><b>Cambi di livello:</b> nessuno netto nel periodo.</p>'}
-`:'<p>Servono almeno 10 giorni completi per l’analisi delle tendenze.</p>'}
+<h2>${tx('trH')}</h2>
+${T?`<p class="note">${tx('trNote')}</p>
+<div class="tleg">${tx('trLeg').map((s,i)=>`<span><i${['',' class="lp"',' class="lt"',' class="lc"'][[1,0,2,3][i]]}></i>${s}</span>`).join('')}</div>
+<div class="fig s"><svg id="trend" role="img" aria-label="${tx('trAria')}"></svg></div>
+<p>${tx('trLine',Math.abs(T.sen*30)<1?tx('trStable'):T.sen>0?tx('trUp',fmt(T.sen*30,1)):tx('trDown',fmt(-T.sen*30,1)),T.p<.05?tx('trReal'):tx('trRandom'),pf(T.p))}</p>
+${T.segs.length>1?`<p>${tx('trChH')}</p><ul>${T.segs.slice(1).map((sg,j)=>`<li>${tx('trCh',dlong(A.good[sg.a].t),sg.m>T.segs[j].m,fmt(T.segs[j].m),fmt(sg.m),(sg.m>T.segs[j].m?'+':'')+fmt(sg.m-T.segs[j].m))}</li>`).join('')}</ul>`:`<p>${tx('trNone')}</p>`}
+`:`<p>${tx('trNeed')}</p>`}
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Tipi di giornata</h2>
-${C?`<p class="note">I giorni con un andamento simile sono raggruppati in tipi. Ogni linea è la giornata media di un tipo: dove le linee si separano, lì sta la differenza tra giornate buone e cattive.</p>
-<div class="fig s"><svg id="clus" role="img" aria-label="Profili medi dei tipi di giornata"></svg></div>
-<div class="scroll"><table><thead><tr><th>Tipo</th><th class="n">Giorni</th><th class="n">Media</th><th class="n">Nel range</th><th class="n">Weekend</th><th class="n">2ª metà periodo</th></tr></thead>
+<h2>${tx('clH')}</h2>
+${C?`<p class="note">${tx('clNote')}</p>
+<div class="fig s"><svg id="clus" role="img" aria-label="${tx('clAria')}"></svg></div>
+<div class="scroll"><table><thead><tr><th>${tx('thType')}</th><th class="n">${tx('thDays')}</th><th class="n">${tx('thMean')}</th><th class="n">${tx('thTir')}</th><th class="n">${tx('thWe')}</th><th class="n">${tx('thLate')}</th></tr></thead>
 <tbody>${C.groups.map((x,j)=>`<tr><td><span class="sw" style="background:${CC[j]}"></span>${'ABCD'[j]}</td><td class="n">${x.n}</td><td class="n">${fmt(x.mean)}</td><td class="n">${pc(x.tir)}</td><td class="n">${pc(x.we)}</td><td class="n">${pc(x.late)}</td></tr>`).join('')}</tbody></table></div>
-<h3>Cosa dicono i tuoi dati</h3><ul>${dayInsights(C).map(t=>`<li>${t}</li>`).join('')}</ul>
-<p class="note">Come leggere la tabella: “Weekend” oltre il 29% (la quota normale di sabati e domeniche) vuol dire che quel tipo dipende dalla routine del fine settimana; “2ª metà periodo” lontano dal 50% vuol dire che è diventato più frequente, o più raro, di recente. Metodo: k-means sui 24 valori orari, numero di tipi scelto con la silhouette (${fmt(C.s,2)}, struttura ${sl}).</p>`:'<p>Servono almeno 12 giorni completi per raggruppare i profili.</p>'}
+<h3>${tx('clInsH')}</h3><ul>${dayInsights(C).map(s=>`<li>${s}</li>`).join('')}</ul>
+<p class="note">${tx('clRead',fmt(C.s,2),sl)}</p>`:`<p>${tx('clNeed')}</p>`}
 </div></section>
 
 <section class="band"><div class="wrap two">
-<div><h2>Giorni della settimana</h2>
-<div class="bars"><div class="r h"><span>Giorno</span><span>Tempo nel range</span><span class="n">TIR</span><span class="n">Media</span></div>
-${A.wdS.map(w=>`<div class="r"><span>${WD[w.w]} · ${w.n} g</span><span class="t"><i style="width:${Number.isFinite(w.tir)?w.tir:0}%"></i></span><span class="n">${pc(w.tir)}</span><span class="n">${fmt(w.m)}</span></div>`).join('')}</div>
-${A.mw?`<p>Feriali ${fmt(A.wkM)} mg/dL, weekend ${fmt(A.weM)} mg/dL (Mann-Whitney sulle medie giornaliere: p ${pf(A.mw.p)}).</p>`:''}</div>
-<div><h2>Ipoglicemie</h2>
-<p class="note">Episodio = almeno 15 minuti consecutivi sotto 70 mg/dL.</p>
-<div class="kpis" style="margin-top:0"><div class="kpi"><b>${A.hyp.length}</b><span>episodi (${fmt(A.hyp.length/weeks,1)} a settimana)</span></div>
-<div class="kpi"><b>${sev}</b><span>con minimo &lt; 54</span></div>
-<div class="kpi"><b>${fmt(median(A.hyp.map(h=>h.dur)))}′</b><span>durata mediana</span></div>
-<div class="kpi"><b>${A.hyp.length?pc(100*noct/A.hyp.length):'–'}</b><span>notturni (00–06)</span></div></div>
-<div class="bars red">${hb.map((c,j)=>`<div class="r"><span>${String(j*3).padStart(2,'0')}–${String(j*3+3).padStart(2,'0')}</span><span class="t"><i style="width:${100*c/hmax}%"></i></span><span class="n">${c}</span><span></span></div>`).join('')}</div></div>
+<div><h2>${tx('wdH')}</h2>
+<div class="bars"><div class="r h"><span class="wd">${tx('thWd')}</span><span>${tx('thTirBar')}</span><span class="n">TIR</span><span class="n">${tx('thMean')}</span></div>
+${A.wdS.map(w=>`<div class="r"><span class="wd">${WD(w.w)} <small>(${w.n})</small></span><span class="t"><i style="width:${Number.isFinite(w.tir)?w.tir:0}%"></i></span><span class="n">${pc(w.tir)}</span><span class="n">${fmt(w.m)}</span></div>`).join('')}</div>
+${A.mw?`<p>${tx('wdTest',fmt(A.wkM),fmt(A.weM),pf(A.mw.p))}</p>`:''}</div>
+<div><h2>${tx('hyH')}</h2>
+<p class="note">${tx('hyNote')}</p>
+<div class="kpis" style="margin-top:0"><div class="kpi"><b>${A.hyp.length}</b><span>${tx('hyEp',fmt(A.hyp.length/weeks,1))}</span></div>
+<div class="kpi"><b>${sev}</b><span>${tx('hySev')}</span></div>
+<div class="kpi"><b>${fmt(median(A.hyp.map(h=>h.dur)))}′</b><span>${tx('hyDur')}</span></div>
+<div class="kpi"><b>${A.hyp.length?pc(100*noct/A.hyp.length):'–'}</b><span>${tx('hyNight')}</span></div></div>
+<h3>${tx('hyWhen')}</h3><div class="bars red"><div class="r h"><span class="wd">${tx('thHours')}</span><span>${tx('thEpStart')}</span><span class="n">${tx('thN')}</span><span class="n">%</span></div>${hb.map((c,j)=>`<div class="r"><span class="wd">${String(j*3).padStart(2,'0')}–${String(j*3+3).padStart(2,'0')}</span><span class="t"><i style="width:${100*c/hmax}%"></i></span><span class="n">${c}</span><span class="n">${A.hyp.length?pc(100*c/A.hyp.length):'–'}</span></div>`).join('')}</div></div>
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Pasti e notti, solo dalla curva</h2>
-<p class="note">Funziona senza registrare niente. Un pasto è riconosciuto quando la glicemia sale di almeno 20 mg/dL in 30 minuti e di almeno 35 mg/dL in tutto; l’inizio è il punto in cui la curva si stacca dal minimo. Valori mediani; ${A.det.length} salite trovate.</p>
-<div class="scroll"><table><thead><tr><th>Momento</th><th class="n">Al giorno</th><th class="n">Salita</th><th class="n">Al picco</th><th class="n">Picco &gt; 180</th><th class="n">&gt; 180 dopo 3 h</th><th class="n">Ipo entro 5 h</th></tr></thead>
-<tbody>${A.dslot.map(x=>`<tr><td>${x.nm}</td><td class="n">${fmt(x.perDay,1)}</td><td class="n">${fmt(x.rise)}</td><td class="n">${fmt(x.tp)} min</td><td class="n">${pc(x.pk180)}</td><td class="n">${pc(x.h3)}</td><td class="n">${pc(x.late)}</td></tr>`).join('')}</tbody></table></div>
-<p class="note">“Fuori pasto” comprende spuntini e anche le risalite dopo un’ipoglicemia (correzione con zuccheri o rimbalzo).${A.recall?` Controllo: dei ${A.recall.n} pasti registrati nel file, ${pc(100*A.recall.ok/A.recall.n)} sono stati riconosciuti dalla sola curva.`:''}</p>
+<h2>${tx('mnH')}</h2>
+<p class="note">${tx('mnNote',A.det.length)}</p>
+<div class="scroll"><table><thead><tr><th>${tx('thMoment')}</th><th class="n">${tx('thPerDay')}</th><th class="n">${tx('thRise')}</th><th class="n">${tx('thToPeak')}</th><th class="n">${tx('thPk180')}</th><th class="n">${tx('thH3')}</th><th class="n">${tx('thLateHypo')}</th></tr></thead>
+<tbody>${A.dslot.map(x=>`<tr><td>${SL[x.nm]}</td><td class="n">${fmt(x.perDay,1)}</td><td class="n">${fmt(x.rise)}</td><td class="n">${fmt(x.tp)} min</td><td class="n">${pc(x.pk180)}</td><td class="n">${pc(x.h3)}</td><td class="n">${pc(x.late)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">${tx('mnOff')}${A.recall?tx('mnRecall',A.recall.n,pc(100*A.recall.ok/A.recall.n)):''}</p>
 ${(()=>{const L=A.nights,dl=L.map(x=>x.delta),up=L.filter(x=>x.delta>30).length,dn=L.filter(x=>x.delta<-30).length,lo=L.filter(x=>x.lo<70).length,k=L.length;
- if(k<5)return'<h3>Andamento notturno</h3><p>Servono almeno 5 notti complete senza pasti dopo le 21 per valutarlo.</p>';
+ if(k<5)return`<h3>${tx('ntH0')}</h3><p>${tx('ntNeed')}</p>`;
  const bins=[['< −60',-1e9,-60],['−60 / −30',-60,-30],['−30 / 0',-30,0],['0 / +30',0,30],['+30 / +60',30,60],['> +60',60,1e9]].map(([l,a,b])=>[l,dl.filter(v=>v>=a&&v<b).length]),bm=Math.max(1,...bins.map(b=>b[1]));
- const msg=(up/k>.4?'Nelle notti senza cibo la glicemia tende a salire.':dn/k>.4?'Nelle notti senza cibo la glicemia tende a scendere.':'Nelle notti senza cibo la glicemia resta per lo più stabile.')+(lo/k>.1?' In '+pc(100*lo/k)+' di queste notti scende sotto 70.':'');
- return`<h3>Andamento notturno, 01:00–05:00</h3>
+ const msg=(up/k>.4?tx('ntUp'):dn/k>.4?tx('ntDown'):tx('ntFlat'))+(lo/k>.1?tx('ntLow',pc(100*lo/k)):'');
+ return`<h3>${tx('ntH')}</h3>
 <p class="verdict">${msg}</p>
-<div class="kpis"><div class="kpi"><b>${k}</b><span>notti valutabili</span></div><div class="kpi"><b>${median(dl)>=0?'+':''}${fmt(median(dl))}</b><span>variazione mediana in 4 h, mg/dL</span></div>
-<div class="kpi"><b>${pc(100*(k-up-dn)/k)}</b><span>stabili (entro ±30)</span></div><div class="kpi"><b>${pc(100*lo/k)}</b><span>con valori &lt; 70</span></div></div>
-<div class="bars"><div class="r h"><span>Δ in 4 h</span><span>Notti</span><span class="n">N</span><span></span></div>${bins.map(([l,c])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${100*c/bm}%"></i></span><span class="n">${c}</span><span></span></div>`).join('')}</div>
-<p class="note">Una notte senza cibo che resta entro ±30 mg/dL è il criterio classico per dire che la lenta “tiene”. Una salita o discesa costante è il tipo di schema da portare al diabetologo per valutare la dose di lenta: questa pagina non lo decide. Restano escluse le notti con un pasto rilevato dopo le 21.</p>`})()}
-<p class="note">Registrazioni trovate nel file: ${A.P.nIns} dosi di rapida, ${A.P.nLng} di lenta, ${A.P.meals.length} pasti con carboidrati.${A.P.cols?` Colonne del CSV usate: rapida «${esc(A.P.cols.rapida||'nessuna')}», lenta «${esc(A.P.cols.lenta||'nessuna')}», carboidrati «${esc(A.P.cols.carbo||'nessuna')}».`:''} Con 2–4 settimane di registrazioni si potranno stimare rapporto insulina/carboidrati, fattore di correzione e basale.</p>
+<div class="kpis"><div class="kpi"><b>${k}</b><span>${tx('ntK')}</span></div><div class="kpi"><b>${median(dl)>=0?'+':''}${fmt(median(dl))}</b><span>${tx('ntMed')}</span></div>
+<div class="kpi"><b>${pc(100*(k-up-dn)/k)}</b><span>${tx('ntStable')}</span></div><div class="kpi"><b>${pc(100*lo/k)}</b><span>${tx('ntLowK')}</span></div></div>
+<p class="note" style="margin:10px 0 4px">${tx('ntBarsNote')}</p><div class="bars"><div class="r h"><span class="wd">${tx('thChange')}</span><span>${tx('thNights')}</span><span class="n">${tx('thN')}</span><span class="n">%</span></div>${bins.map(([l,c])=>`<div class="r"><span class="wd">${l}</span><span class="t"><i style="width:${100*c/bm}%"></i></span><span class="n">${c}</span><span class="n">${pc(100*c/k)}</span></div>`).join('')}</div>
+<p class="note">${tx('ntFoot')}</p>`})()}
+<p class="note">${tx('regs',A.P.nIns,A.P.nLng,A.P.meals.length)}${A.P.cols?tx('regCols',coln(A.P.cols.rapida),coln(A.P.cols.lenta),coln(A.P.cols.carbo)):''}${tx('regsNote')}</p>
 </div></section>
 
 ${learnHTML(A,demo)}
 
 <section class="band"><div class="wrap">
-<h2>Risposta ai pasti registrati</h2>
-${A.nMeals?`<p class="note">Per ogni pasto registrato con i carboidrati: picco entro 3 ore meno il valore al momento del pasto (valori mediani; ${A.nMeals} pasti analizzabili su ${A.nRaw}).</p>
-<div class="scroll"><table><thead><tr><th>Pasto</th><th class="n">N</th><th class="n">Carboidrati</th><th class="n">Escursione</th><th class="n">Tempo al picco</th><th class="n">mg/dL per 10 g</th></tr></thead>
-<tbody>${A.mg.map(x=>`<tr><td>${x.nm}</td><td class="n">${x.n}</td><td class="n">${fmt(x.c)} g</td><td class="n">${fmt(x.exc)}</td><td class="n">${fmt(x.tp)} min</td><td class="n">${fmt(x.per10,1)}</td></tr>`).join('')}</tbody></table></div>
-<p class="note">L’escursione dipende anche dall’insulina fatta e da cosa c’era nel piatto: è una descrizione, non un rapporto insulina/carboidrati.</p>`:'<p>Nel file non ci sono pasti con carboidrati. Se li registri nell’app Libre, qui comparirà la risposta glicemica per colazione, pranzo e cena.</p>'}
+<h2>${tx('mrH')}</h2>
+${A.nMeals?`<p class="note">${tx('mrNote',A.nMeals,A.nRaw)}</p>
+<div class="scroll"><table><thead><tr><th>${tx('thMeal')}</th><th class="n">N</th><th class="n">${tx('thCarb')}</th><th class="n">${tx('thExc')}</th><th class="n">${tx('thTp')}</th><th class="n">${tx('thPer10')}</th></tr></thead>
+<tbody>${A.mg.map(x=>`<tr><td>${SL[x.nm]}</td><td class="n">${x.n}</td><td class="n">${fmt(x.c)} g</td><td class="n">${fmt(x.exc)}</td><td class="n">${fmt(x.tp)} min</td><td class="n">${fmt(x.per10,1)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">${tx('mrFoot')}</p>`:`<p>${tx('mrNone')}</p>`}
 </div></section>
 
 <section class="band"><div class="wrap">
-<h2>Metodo e limiti</h2>
-<ul><li>Si usano le letture storiche del sensore (quelle automatiche); le scansioni solo se mancano le storiche. Date lette come ${A.P.order}.</li>
-<li>AGP: percentili in intervalli di 15 minuti, lisciati con media mobile su 75 minuti.</li>
-<li>Tendenza: Mann-Kendall e pendenza di Sen sulle medie giornaliere. Cambi di livello: segmentazione binaria con segmenti di almeno 7 giorni e penalità di tipo BIC.</li>
-<li>Tipi di giornata: k-means (da 2 a 4 gruppi) sui 24 valori orari di ogni giorno completo.</li>
-<li>Il sensore misura il liquido interstiziale, con qualche minuto di ritardo rispetto al sangue: picchi e valli rapidi risultano attenuati.</li></ul>
+<h2>${tx('meH')}</h2>
+<ul>${tx('meList',esc(ord))}</ul>
 </div></section>`;
   chart('#agp',agpSVG(A));wireCalc(A);wireBasal(A,()=>{const y=window.scrollY;A.L=learn(A);render(A,demo);window.scrollTo(0,y)});if(T)chart('#trend',trendSVG(A));if(C)chart('#clus',clusSVG(A));glossarize($('#out'));
 }
@@ -688,7 +1178,7 @@ ${A.nMeals?`<p class="note">Per ogni pasto registrato con i carboidrati: picco e
 /* paziente virtuale: ISF vero 45 mg/dL/U (38 dal giorno 36), I/C veri 7/10/12 g/U.
    Il paziente usa però 9/10/10 e corregge con ISF 50: colazione sottodosata, cena sovradosata.
    Spuntini e correzioni di ipo non registrati; curva insulinica vera diversa da quella del modello. */
-const TRUTH={isf:'45 → 41',icr:[7,10,12],basal:'Tresiba alle 22, 18–22 U a seconda della settimana'};
+const TRUTH={isf:'45 → 41',icr:[7,10,12]};
 function demoCSV(seed=11){
   const r=rng(seed),start=Date.UTC(2026,8,1),D=63,ICR=[7,10,12],UICR=[9,10,10],TAU=[35,45,65],ev=[],isfD=[],offs=[];let off=0;
   for(let d=0;d<D;d++){const t0=start+d*DAY,wd=new Date(t0).getUTCDay(),we=wd==0||wd==6;off=.6*off+gauss(r)*1.2;offs.push(off);isfD.push((d>=36?41:45)*(1+.07*gauss(r)));
@@ -723,32 +1213,48 @@ const DB={open(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('prof
 const flat=a=>{const f=new Float64Array(a.length*2);for(let i=0;i<a.length;i++){f[2*i]=a[i][0];f[2*i+1]=a[i][1]}return f};
 const pairs=f=>{const o=[];for(let i=0;i<f.length;i+=2)o.push([f[i],f[i+1]]);return o};
 const packP=P=>({v:1,pts:flat(P.pts),meals:flat(P.meals),doses:flat(P.doses),longs:flat(P.longs),mmol:P.mmol,savedAt:Date.now()});
-const unpackP=o=>({pts:pairs(o.pts),meals:pairs(o.meals),doses:pairs(o.doses),longs:pairs(o.longs),mmol:!!o.mmol,order:'dati salvati',guessed:0,cols:null});
-const savedInfo=()=>{const el=$('#saved');if(!el)return;if(!SAVED||!SAVED.pts.length){el.hidden=true;return}el.hidden=false;$('#savedtxt').textContent='Salvati su questo telefono: '+SAVED.pts.length.toLocaleString('it-IT')+' letture, dal '+dlong(SAVED.pts[0][0])+' al '+dlong(SAVED.pts[SAVED.pts.length-1][0])+'.'};
-function run(texts,demo,name,readMs){const st=$('#status');st.className='';if(!Array.isArray(texts))texts=[texts];const t0=performance.now();
+const unpackP=o=>({pts:pairs(o.pts),meals:pairs(o.meals),doses:pairs(o.doses),longs:pairs(o.longs),mmol:!!o.mmol,order:'saved',guessed:0,cols:null});
+const savedInfo=()=>{const el=$('#saved');if(!el)return;if(!SAVED||!SAVED.pts.length){el.hidden=true;return}el.hidden=false;$('#savedtxt').textContent=tx('savedInfo',SAVED.pts.length.toLocaleString(LOC[LANG]),dlong(SAVED.pts[0][0]),dlong(SAVED.pts[SAVED.pts.length-1][0]))};
+/* stato: si conserva la funzione che scrive il messaggio, così cambia lingua insieme alla pagina */
+let STAT=null,CUR=null;
+const setStatus=(err,fn)=>{STAT={err,fn};const st=$('#status');st.className=err?'err':'';st.textContent=fn?fn():''};
+const nmT=n=>Array.isArray(n)?tx(...n):n;
+const showEmpty=()=>{CUR=null;$('#out').innerHTML=`<section class="band"><div class="wrap"><h2>${tx('emptyTitle')}</h2><p>${tx('emptyBody')}</p></div></section>`};
+function run(texts,demo,name,readMs){if(!Array.isArray(texts))texts=[texts];const t0=performance.now();
   const id=++RUNID;try{const parts=texts.map(parseAny);if(SAVED&&!demo)parts.unshift(SAVED);const M=mergeP(parts);if(!demo){SAVED=M;DB.set('dati',packP(M)).catch(()=>{});savedInfo()}const A=analyze(M);A.L=null;A.pending=true;render(A,demo);
-    setTimeout(()=>{if(id!==RUNID)return;try{A.L=learn(A)}catch(e){A.L=null}A.pending=false;const y=window.scrollY;render(A,demo);window.scrollTo(0,y)},60);st.textContent=demo?'Dati simulati di un paziente virtuale: carica i tuoi file per vedere i tuoi.':'Analizzato: '+name+' ('+A.n.toLocaleString('it-IT')+' letture'+(A.P.guessed?', '+A.P.guessed+' dosi assegnate a rapida o Tresiba in base all’orario':'')+').'+(demo?'':' Tempi: '+(readMs!=null?'lettura file '+fmt(readMs/1000,1)+' s, ':'')+'analisi '+fmt((performance.now()-t0)/1000,1)+' s.')}
-  catch(err){st.className='err';st.textContent='Non riesco a leggere il file. '+(err&&err.message||'')}}
-$('#file').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;const tr=performance.now();$('#status').className='';$('#status').textContent='Lettura del file…';Promise.all(fs.map(readFile)).then(ts=>{const readMs=performance.now()-tr;$('#status').textContent='Analisi in corso… (file letto in '+fmt(readMs/1000,1)+' s)';setTimeout(()=>{const names=fs.map(f=>f.name);if(APPTXT){ts.unshift(APPTXT);names.unshift('Apple Salute')}LAST={ts,name:names.join(' + ')};run(ts,false,LAST.name,readMs)},30)}).catch(err=>{$('#status').className='err';$('#status').textContent='iOS non mi lascia leggere il file ('+(err&&err.message||err)+'). Prova ad aprire questa pagina in Safari, oppure sposta il file in File → Sul mio iPhone e sceglilo da lì.'});e.target.value=''});
+    setTimeout(()=>{if(id!==RUNID)return;try{A.L=learn(A)}catch(e){A.L=null}A.pending=false;const y=window.scrollY;render(A,demo);window.scrollTo(0,y)},60);
+    const an=(performance.now()-t0)/1000,n=A.n,g=A.P.guessed;
+    setStatus(false,demo?()=>tx('stDemo'):()=>tx('stDone',nmT(name),n.toLocaleString(LOC[LANG]),g,readMs!=null?fmt(readMs/1000,1):null,fmt(an,1)))}
+  catch(err){const m=err&&err.message||'';setStatus(true,()=>tx('stFail',m))}}
+$('#file').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;const tr=performance.now();setStatus(false,()=>tx('stReading'));Promise.all(fs.map(readFile)).then(ts=>{const readMs=performance.now()-tr;setStatus(false,()=>tx('stAnalyzing',fmt(readMs/1000,1)));setTimeout(()=>{const names=fs.map(f=>f.name);if(APPTXT){ts.unshift(APPTXT);names.unshift('Apple Health')}LAST={ts,name:names.join(' + ')};run(ts,false,LAST.name,readMs)},30)}).catch(err=>{const m=err&&err.message||err;setStatus(true,()=>tx('stReadErr',m))});e.target.value=''});
 let LAST=null,APPTXT=null;
 /* lettura del file con ripieghi: text(), poi FileReader, poi arrayBuffer */
 const readFile=f=>f.text().catch(()=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)})).catch(()=>f.arrayBuffer().then(b=>new TextDecoder('utf-8').decode(b)));
 /* app iPhone: la parte nativa legge Apple Salute e chiama queste funzioni */
-window.loadFromApp=txt=>{APPTXT=txt;const t=new Date(),name='Apple Salute, aggiornato alle '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');LAST={ts:[txt],name};run([txt],false,name)};
+window.loadFromApp=txt=>{APPTXT=txt;const d=new Date(),name=['nmHealth',String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')];LAST={ts:[txt],name};run([txt],false,name)};
 window.setTresiba=(hhmm,u)=>{const p=String(hhmm||'22:00').split(':');TRES={h:+p[0]+(+(p[1]||0))/60,u:+u||0};try{$('#th').value=String(p[0]).padStart(2,'0')+':'+String(p[1]||'00').padStart(2,'0');if(TRES.u)$('#tu').value=TRES.u}catch(e){}};
-window.appError=msg=>{const st=$('#status');st.className='err';st.textContent='Non riesco a leggere da Salute: '+msg};
-$('#tres').addEventListener('submit',e=>{e.preventDefault();TRES={h:+$('#th').value.split(':')[0]+(+($('#th').value.split(':')[1]||0))/60,u:+$('#tu').value||0};try{localStorage.setItem('tresiba',JSON.stringify(TRES))}catch(err){}if(LAST)run(LAST.ts,false,LAST.name);else if(SAVED)run([],false,'dati salvati sul telefono');else $('#status').textContent='Impostazioni Tresiba salvate.'});
-$('#demo').addEventListener('click',()=>{$('#status').textContent='Preparo i dati demo…';setTimeout(()=>run(demoCSV(),true),30)});
+window.appError=msg=>setStatus(true,()=>tx('stHealthErr',msg));
+$('#tres').addEventListener('submit',e=>{e.preventDefault();TRES={h:+$('#th').value.split(':')[0]+(+($('#th').value.split(':')[1]||0))/60,u:+$('#tu').value||0};try{localStorage.setItem('tresiba',JSON.stringify(TRES))}catch(err){}if(LAST)run(LAST.ts,false,LAST.name);else if(SAVED)run([],false,['nmSaved']);else setStatus(false,()=>tx('stTresSaved'))});
+$('#demo').addEventListener('click',()=>{setStatus(false,()=>tx('stDemoPrep'));setTimeout(()=>run(demoCSV(),true),30)});
 {const hh=Math.floor(TRES.h),mm=Math.round((TRES.h-hh)*60);$('#th').value=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');if(TRES.u)$('#tu').value=TRES.u}
-glossarize(document.querySelector('header'));glossarize(document.querySelector('footer'));
+/* testi fissi della pagina nella lingua scelta */
+function applyStatic(){document.documentElement.lang=LANG;document.title=tx('title');
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=tx(e.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-html]').forEach(e=>{e.innerHTML=tx(e.dataset.i18nHtml)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=tx(e.dataset.i18nPh)});
+  const ls=$('#lang');ls.value=LANG;ls.setAttribute('aria-label',tx('lang'));
+  glossarize(document.querySelector('header'));glossarize(document.querySelector('footer'))}
+applyStatic();
+$('#lang').addEventListener('change',e=>{LANG=e.target.value;try{localStorage.setItem('lang',LANG)}catch(err){}hideTip();applyStatic();savedInfo();if(STAT)setStatus(STAT.err,STAT.fn);
+  if(CUR){const y=window.scrollY;render(CUR.A,CUR.demo);window.scrollTo(0,y)}else showEmpty()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 /* dati passati dal Comando nell'indirizzo (#d=…): la parte dopo # non arriva mai al server */
 let HASH=null;const takeHash=()=>{try{const h=location.hash;if(h.startsWith('#d=')){HASH=decodeURIComponent(h.slice(3).replace(/\+/g,'%20'));history.replaceState(null,'',location.pathname+location.search)}}catch(e){HASH=null}};takeHash();
 window.addEventListener('hashchange',()=>{takeHash();if(HASH)startSaved()});
-const startSaved=()=>{if(HASH){const t=HASH;HASH=null;$('#status').textContent='Aggiungo i dati arrivati dal comando…';setTimeout(()=>run([t],false,'dati dal comando'),30)}else if(SAVED){$('#status').textContent='Analisi dei dati salvati…';setTimeout(()=>run([],false,'dati salvati sul telefono'),30)}};
+const startSaved=()=>{if(HASH){const h=HASH;HASH=null;setStatus(false,()=>tx('stFromCmd'));setTimeout(()=>run([h],false,['nmCmd']),30)}else if(SAVED){setStatus(false,()=>tx('stSavedAna'));setTimeout(()=>run([],false,['nmSaved']),30)}};
 DB.get('dati').then(o=>{if(o&&o.pts&&o.pts.length){SAVED=unpackP(o);savedInfo()}startSaved()}).catch(()=>startSaved());
-$('#clr').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tocca di nuovo per cancellare';setTimeout(()=>{delete b.dataset.sure;b.textContent='Cancella dati salvati'},4000);return}DB.del('dati').catch(()=>{});SAVED=null;savedInfo();delete b.dataset.sure;b.textContent='Cancella dati salvati';$('#status').textContent='Dati salvati cancellati da questo telefono.';$('#out').innerHTML=''});
-$('#out').innerHTML='<section class="band"><div class="wrap"><h2>Carica i tuoi dati</h2><p>Tocca <b>Carica i tuoi file</b> e scegli il CSV di LibreView e/o glicemia.txt. Per vedere come funziona senza i tuoi dati, tocca <b>Dati demo</b>.</p></div></section>';
+$('#clr').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent=tx('clearSure');setTimeout(()=>{delete b.dataset.sure;b.textContent=tx('btnClear')},4000);return}DB.del('dati').catch(()=>{});SAVED=null;savedInfo();delete b.dataset.sure;b.textContent=tx('btnClear');setStatus(false,()=>tx('stCleared'));showEmpty()});
+showEmpty();
 }
 </script>
 </body>
