@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Profilo glicemico</title>
+<style>
+/* VOICE  clinical, calm, exact — a report a diabetologist would trust
+   IDEA   the printed Ambulatory Glucose Profile (AGP) report
+   PICTURE the large AGP percentile chart, drawn live from the file
+   COLOUR AGP's own range colours: target green, lows red, highs amber/orange, on white
+   TYPE   IBM Plex Sans throughout, tabular figures; LAYOUT green report strip, then stacked sections */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#131715,#e6ebe8);--mute:light-dark(#5a6560,#98a59f);
+--line:light-dark(#dde4e0,#25302b);--panel:light-dark(#f2f6f4,#17201c);--zone:light-dark(#eef7f1,#132219);
+--strip:light-dark(#0f5e3c,#0c3a27);--tgt:light-dark(#2a9657,#4cbb79);--medc:light-dark(#0b4a2f,#86dba7);
+--band1:light-dark(#cde5d6,#1d3a2a);--band2:light-dark(#86c39e,#2e6a47);
+--vlo:#8e1414;--lo:#d83a34;--hi:#f0b323;--vhi:#e5721a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",-apple-system,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header{background:var(--strip);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) max(5vw,16px) 26px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;font-weight:600;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h3{font-size:16px;margin:18px 0 6px;font-weight:600}
+.lead{max-width:62ch;margin:0;opacity:.92}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;font:500 16px/1 "IBM Plex Sans",sans-serif;display:inline-flex;align-items:center;cursor:pointer;border:1.5px solid #fff;background:#fff;color:#0f5e3c}
+.btn.ghost{background:transparent;color:#fff}
+.btn:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#status{margin:14px 0 0;font-size:15px;min-height:1.5em}
+#status.err{background:#fff;color:var(--lo);padding:10px 12px;border-radius:8px}
+.priv{font-size:13px;opacity:.85;margin:6px 0 0}
+section+section{border-top:1px solid var(--line)}
+.note{color:var(--mute);font-size:14px;margin:0 0 14px;max-width:70ch}
+p{max-width:70ch}
+.scroll{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0}
+.kpi{background:var(--bg);padding:14px 16px}
+.kpi b{display:block;font-size:clamp(26px,5vw,34px);font-weight:600;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.tir{display:flex;height:30px;border-radius:6px;overflow:hidden;margin:6px 0 12px;background:var(--panel)}
+.tir i{display:block;height:100%}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px 20px;font-size:14px}
+.leg small{display:block;color:var(--mute);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.n{text-align:right;white-space:nowrap}
+td.ex{color:var(--mute);font-size:14px}
+.fig{position:relative;min-height:320px;margin:8px 0}
+.fig.s{min-height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute)}
+.grid{stroke:var(--line)}.zone{fill:var(--zone)}
+.b1{fill:var(--band1)}.b2{fill:var(--band2)}.med{fill:none;stroke:var(--medc);stroke-width:2.5}
+.lim{stroke:var(--tgt);stroke-width:1.5;stroke-dasharray:5 3}
+.dl{fill:none;stroke:var(--mute);opacity:.5}.dp{fill:var(--ink)}
+.sen{stroke:var(--vhi);stroke-width:2;stroke-dasharray:6 4}.segm{stroke:var(--medc);stroke-width:3.5}.cp{stroke:var(--lo);stroke-dasharray:3 3}
+.bars{display:grid;gap:2px;font-size:14px}
+.bars .r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em 4.5em;gap:10px;align-items:center;padding:3px 0}
+.bars .r.h{color:var(--mute);font-size:13px}
+.bars .t{height:14px;background:var(--panel);border-radius:4px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--tgt)}
+.bars.red .t i{background:var(--lo)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 44px}
+.verdict{font-size:18px;line-height:1.4;margin:6px 0 14px}
+details{border:1px solid var(--line);border-radius:10px;padding:0 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+ul{padding-left:1.2em;max-width:72ch}li{margin:4px 0}
+footer{font-size:13px;color:var(--mute);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin:8px 0 16px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible{outline:3px solid var(--tgt);outline-offset:1px}
+.dsim{max-width:220px;margin:6px 0}
+.dose{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 16px;background:var(--panel);border-radius:12px}
+.dose b{font-size:clamp(32px,7vw,44px);line-height:1;font-weight:600;white-space:nowrap}.dose span{color:var(--mute);font-size:14px}
+.calc{font-size:15px;margin:10px 0}.warn{color:var(--lo);font-weight:500}
+@media(max-width:600px){table{font-size:13px}th,td{padding-right:6px}.bars .r{grid-template-columns:5em minmax(0,1fr) 3em 4em}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Profilo glicemico</h1>
+<p class="lead">Analisi statistica dei dati FreeStyle Libre esportati da LibreView: profilo AGP, variabilità, tendenze, tipi di giornata, ipoglicemie e pasti.</p>
+<div class="ctl">
+<label class="btn" for="file">Carica i tuoi file</label><input type="file" id="file" multiple accept=".csv,.txt,text/csv,text/plain">
+<button class="btn ghost" id="demo" type="button">Dati demo</button>
+</div>
+<p id="status" role="status"></p>
+<p class="priv">Puoi scegliere insieme il CSV di LibreView (storico) e il file del Comando (giorni recenti): vengono uniti senza doppioni. Il file viene letto ed elaborato solo su questo dispositivo: la pagina non invia dati da nessuna parte.</p>
+</div></header>
+<main id="out"></main>
+<section class="band"><div class="wrap">
+<form id="tres" class="form" style="align-items:end"><label>Tresiba di solito alle<input id="th" type="time" value="22:00"></label><label>Dose abituale di Tresiba (U)<input id="tu" type="number" inputmode="decimal" min="0" step="1" placeholder="es. 20"></label><button class="btn" style="background:var(--strip);color:#fff;border-color:var(--strip)" type="submit">Salva</button></form>
+<p class="note">Servono solo se il file del Comando non dice quali dosi sono basali: le dosi entro 3 ore da quell’orario e simili alla dose abituale vengono contate come Tresiba. Senza dose abituale, la pagina la stima dalla dose più alta di ogni sera.</p>
+<details><summary>Il Comando “Esporta glicemia” (da Apple Salute)</summary>
+<ul><li>Tre azioni <b>Trova campioni di Salute</b>: Glicemia, Insulina, Carboidrati. Per ciascuna: Data di inizio negli ultimi 30 giorni, ordina per Data di inizio dal meno recente, nessun limite.</li>
+<li>Un’azione <b>Testo</b> con, una per riga: <code>#GD</code>, data di inizio della glicemia (formato data ISO 8601), <code>#GV</code>, valore della glicemia, <code>#ID</code>, data dell’insulina, <code>#IV</code>, valore dell’insulina, <code>#CD</code>, data dei carboidrati, <code>#CV</code>, valore dei carboidrati. Se esiste la proprietà “Motivo” dell’insulina, aggiungi <code>#IM</code> con quella.</li>
+<li><b>Salva file</b> in Glicemia/salute.txt, con “Sovrascrivi” attivo. Poi un’automazione ogni sera, o lancialo a mano prima di un pasto.</li></ul>
+</details>
+<details><summary>Come ottenere il CSV dall'iPhone</summary>
+<ul><li>Apri libreview.com in Safari e accedi con lo stesso account dell'app Libre.</li>
+<li>Usa la funzione di download dei dati glicemici (“Scarica dati glucosio”) e salva il file in File.</li>
+<li>Torna qui, tocca “Carica i tuoi file” e scegli il file. Funzionano export in mg/dL o mmol/L, con date giorno-mese o mese-giorno.</li></ul>
+</details>
+</div></section>
+<footer class="band"><div class="wrap">
+<p>Strumento di analisi retrospettiva, non è un dispositivo medico: non usarlo per decidere dosi di insulina. Porta i risultati al tuo diabetologo. Soglie e obiettivi: consenso internazionale sul tempo nel range (Battelino et al., Diabetes Care 2019); GRI da Klonoff et al. 2023; LBGI/HBGI da Kovatchev.</p>
+</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(x,d=0)=>Number.isFinite(x)?x.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const pc=x=>Number.isFinite(x)?fmt(x,x<10?1:0)+'%':'–';
+const pf=p=>p<.001?'< 0,001':'= '+fmt(p,3);
+const DAY=864e5,WD=['dom','lun','mar','mer','gio','ven','sab'],MO=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const dlab=t=>{const d=new Date(t);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')};
+const dlong=t=>{const d=new Date(t);return d.getUTCDate()+' '+MO[d.getUTCMonth()]+' '+d.getUTCFullYear()};
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>a.length?sum(a)/a.length:NaN;
+const sdv=a=>{if(a.length<2)return NaN;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const sorted=a=>Float64Array.from(a).sort();
+const q=(a,p)=>{if(!a.length)return NaN;const h=(a.length-1)*p,l=Math.floor(h);return a[l]+(a[Math.min(l+1,a.length-1)]-a[l])*(h-l)};
+const median=a=>q(sorted(a),.5);
+const Phi=z=>{const x=Math.abs(z)/Math.SQRT2,t=1/(1+.3275911*x),e=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return z>=0?(1+e)/2:(1-e)/2};
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const dist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return s};
+
+/* ---------- CSV LibreView ---------- */
+const RX={ts:/timestamp|data e ora|ora dispositivo|zeitstempel|horodatage|marca de tiempo|fecha y hora/i,hist:/histor|storic|cronolog|verlauf/i,scan:/scan/i,
+carb:/(carbo|kohlenhydr|glucides|hidratos).*(gram|\(g\))/i,ins:/(rapid|rápid|schnell|veloce|bolo|bolus).*(unit|unità|einheit|unidad|\(u\))/i,lng:/(long|lent|lung|lang|basal|ritard).*(unit|unità|einheit|unidad|\(u\))/i,meal:/(meal|pasto|pasti|mahlzeit|repas|comida)[^,;]*insulin|insulin[^,;]*(meal|pasto|pasti|mahlzeit|repas|comida)/i,corr:/(correction|correz|korrektur|correcci)/i,nonnum:/non.?num|nicht.?num|no num/i};
+function splitCSV(line,d){if(line.indexOf('"')<0)return line.split(d);const out=[];let cur='',qt=false;for(let i=0;i<line.length;i++){const c=line[i];if(qt){if(c=='"'){if(line[i+1]=='"'){cur+='"';i++}else qt=false}else cur+=c}else if(c=='"')qt=true;else if(c==d){out.push(cur);cur=''}else cur+=c}out.push(cur);return out}
+function parseCSV(text){
+  const lines=text.replace(/^﻿/,'').split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<3)throw Error('Il file sembra vuoto.');
+  let hi=-1,del=',';
+  for(let i=0;i<Math.min(6,lines.length);i++){const l=lines[i],d=[';','\t',','].sort((a,b)=>l.split(b).length-l.split(a).length)[0],cells=splitCSV(l,d);
+    if(cells.some(c=>RX.ts.test(c))&&cells.some(c=>RX.hist.test(c)||RX.scan.test(c))){hi=i;del=d;break}}
+  if(hi<0)throw Error('Non trovo l’intestazione LibreView (colonne data/ora e glucosio). Prime righe: '+lines.slice(0,2).join(' | ').slice(0,200));
+  const H=splitCSV(lines[hi],del).map(s=>s.trim()),find=rx=>H.findIndex(h=>rx.test(h)&&!RX.nonnum.test(h));
+  const c={ts:find(RX.ts),hist:find(RX.hist),scan:find(RX.scan),carb:find(RX.carb),ins:find(RX.ins),lng:find(RX.lng),meal:find(RX.meal),corr:find(RX.corr)};
+  if(c.ins===c.lng)c.ins=-1;
+  let nIns=0,nLng=0;const DS=[],LG=[];
+  const f=/mmol/i.test(H[c.hist>=0?c.hist:c.scan]||'')?18.016:1;
+  const TRX=/(\d{1,4})[-/.](\d{1,2})[-/.](\d{1,4})[ T]+(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*([AaPp][Mm])?/;
+  const rows=[];let a12=false,b12=false,ymd=false;
+  for(let i=hi+1;i<lines.length;i++){const r=splitCSV(lines[i],del),m=TRX.exec(r[c.ts]||'');if(!m)continue;const A=+m[1],B=+m[2];if(A>31)ymd=true;else{if(A>12)a12=true;if(B>12)b12=true}rows.push([m,r])}
+  const mf=!ymd&&b12&&!a12,num=s=>{s=(s||'').trim().replace(',','.');return s===''?NaN:+s};
+  const G=[],S=[],M=[];
+  for(const [m,r] of rows){const A=+m[1],B=+m[2],C=+m[3];let y,mo,d;if(ymd){y=A;mo=B;d=C}else if(mf){mo=A;d=B;y=C}else{d=A;mo=B;y=C}if(y<100)y+=2000;
+    let h=+m[4];const ap=(m[6]||'').toLowerCase();if(ap=='pm'&&h<12)h+=12;if(ap=='am'&&h==12)h=0;
+    const t=Date.UTC(y,mo-1,d,h,+m[5]);if(!Number.isFinite(t))continue;
+    const hv=c.hist>=0?num(r[c.hist]):NaN,sv=c.scan>=0?num(r[c.scan]):NaN;
+    if(hv>0)G.push([t,hv*f]);else if(sv>0)S.push([t,sv*f]);
+    if(c.carb>=0){const v=num(r[c.carb]);if(v>0)M.push([t,v])}
+    {let u=c.ins>=0?num(r[c.ins]):NaN;if(!(u>0)){const a=c.meal>=0?num(r[c.meal]):NaN,b=c.corr>=0?num(r[c.corr]):NaN;u=(a>0?a:0)+(b>0?b:0)}if(u>0){nIns++;DS.push([t,u])}}if(c.lng>=0){const u=num(r[c.lng]);if(u>0){nLng++;LG.push([t,u])}}}
+  const pts=G.length>=100?G:G.concat(S);
+  pts.sort((a,b)=>a[0]-b[0]);M.sort((a,b)=>a[0]-b[0]);
+  DS.sort((a,b)=>a[0]-b[0]);
+  LG.sort((a,b)=>a[0]-b[0]);
+  const cols={rapida:c.ins>=0?H[c.ins]:(c.meal>=0||c.corr>=0?'pasto/correzione':''),lenta:c.lng>=0?H[c.lng]:'',carbo:c.carb>=0?H[c.carb]:''};
+  return{cols,pts,meals:M,doses:DS,longs:LG,nIns,nLng,mmol:f>1,order:ymd?'anno-mese-giorno':mf?'mese-giorno':'giorno-mese'};
+}
+
+/* ---------- file del Comando (Apple Salute) ----------
+   Sezioni: #GD/#GV date e valori glicemia, #ID/#IV/#IM insulina (date, unità, motivo), #CD/#CV carboidrati.
+   Date in ISO 8601 o nel formato italiano di Comandi; si usa l'ora locale scritta, ignorando il fuso. */
+const MESI={gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};
+function parseWhen(s){s=(s||'').trim();let m;
+  if(m=/(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})/.exec(s))return Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);
+  if(m=/(\d{1,2})\s+([a-zà]{3})[a-zà]*\.?\s+(\d{4})\D+?(\d{1,2})[:.](\d{2})/i.exec(s)){const mo=MESI[m[2].toLowerCase()];if(mo)return Date.UTC(+m[3],mo-1,+m[1],+m[4],+m[5])}
+  if(m=/(\d{1,2})\/(\d{1,2})\/(\d{2,4})\D+?(\d{1,2})[:.](\d{2})/.exec(s)){let y=+m[3];if(y<100)y+=2000;return Date.UTC(y,m[2]-1,+m[1],+m[4],+m[5])}
+  return NaN}
+const numOf=s=>{const m=/-?\d+(?:[.,]\d+)?/.exec((s||'').replace(/\s/g,''));return m?+m[0].replace(',','.'):NaN};
+let TRES={h:22,u:0};try{const v=JSON.parse(localStorage.getItem('tresiba')||'null');if(v)TRES=v}catch(e){}
+function parseShortcut(text){
+  const sec={};let cur=null;
+  for(const raw of text.replace(/^\uFEFF/,'').replace(/[ \t]*(#[A-Z]{2})\b[ \t]*/g,'\n$1\n').split(/\r?\n/)){const l=raw.trim();if(!l)continue;const h=/^#\s*([A-Z]{2})\b/.exec(l);if(h){cur=h[1];sec[cur]=sec[cur]||[];continue}if(cur)sec[cur].push(l)}
+  const zip=(d,v,name)=>{d=sec[d]||[];v=sec[v]||[];if(d.length!==v.length)throw Error(`Nella sezione ${name} ci sono ${d.length} date ma ${v.length} valori: controlla il Comando.`);return d.map((x,i)=>[parseWhen(x),numOf(v[i]),v[i]]).filter(r=>Number.isFinite(r[0])&&r[1]>0)};
+  const G=zip('GD','GV','glicemia'),I=zip('ID','IV','insulina'),C=zip('CD','CV','carboidrati');
+  if(!G.length&&(sec.GD||[]).length)throw Error('Non riesco a leggere le date della glicemia. Nel Comando imposta il formato data su ISO 8601.');
+  const mmol=G.length&&median(G.map(r=>r[1]))<30,f=mmol?18.016:1,mot=sec.IM||[];
+  const doses=[],longs=[];let guessed=0;
+  const near=r=>{const h=((r[0]%DAY)/36e5),dh=Math.min(Math.abs(h-TRES.h),24-Math.abs(h-TRES.h));return dh<=3};
+  let est=TRES.u;if(!est){const byDay=new Map();I.forEach((r,i)=>{if(/bas|bol/i.test(mot[i]||'')||!near(r))return;const d=Math.floor(r[0]/DAY);byDay.set(d,Math.max(byDay.get(d)||0,r[1]))});est=byDay.size?median([...byDay.values()]):0}
+  I.forEach((r,i)=>{const why=(mot[i]||'').toLowerCase();let basal;
+    if(/bas/.test(why))basal=true;else if(/bol/.test(why))basal=false;
+    else{guessed++;basal=near(r)&&est>0&&Math.abs(r[1]-est)<=.3*est}
+    (basal?longs:doses).push([r[0],r[1]])});
+  return{pts:G.map(r=>[r[0],r[1]*f]),meals:C.map(r=>[r[0],r[1]]),doses,longs,nIns:doses.length,nLng:longs.length,mmol,order:'Apple Salute',guessed}
+}
+function parseAny(text){return /(^|\s)#[A-Z]{2}\b/.test(text)&&!/Device Timestamp|Timestamp|Data e ora/i.test(text.slice(0,500))?parseShortcut(text):parseCSV(text)}
+function mergeP(list){
+  const uniq=(arr,tol)=>{arr.sort((a,b)=>a[0]-b[0]);const o=[];for(const r of arr){const p=o[o.length-1];if(p&&Math.abs(p[0]-r[0])<=tol&&Math.abs(p[1]-r[1])<1e-6)continue;o.push(r)}return o};
+  const P={pts:[],meals:[],doses:[],longs:[],mmol:false,order:[],guessed:0};
+  const add=(d,src)=>{for(let i=0;i<src.length;i++)d.push(src[i])};
+  for(const p of list){add(P.pts,p.pts);add(P.meals,p.meals);add(P.doses,p.doses);add(P.longs,p.longs);P.mmol=P.mmol||p.mmol;P.order.push(p.order);P.guessed+=p.guessed||0}
+  P.pts=uniq(P.pts,0);P.meals=uniq(P.meals,5*6e4);P.doses=uniq(P.doses,5*6e4);P.longs=uniq(P.longs,5*6e4);
+  P.cols=(list.find(p=>p.cols)||{}).cols||null;P.nIns=P.doses.length;P.nLng=P.longs.length;P.order=[...new Set(P.order)].join(' + ');
+  if(P.pts.length<100)throw Error('Troppi pochi valori di glucosio ('+P.pts.length+') per un’analisi. Se usi l’app, controlla in Salute che possa leggere la Glicemia, e che FLwatch la stia scrivendo.');
+  return P}
+
+/* ---------- statistica ---------- */
+function kmeans(X,k,r){let best=null;const reps=X.length>300?4:8;for(let rep=0;rep<reps;rep++){let C=[X[Math.floor(r()*X.length)].slice()];
+  while(C.length<k){const d=X.map(x=>Math.min(...C.map(c=>dist(x,c)))),s=sum(d);let u=r()*s,j=0;while(j<X.length-1&&(u-=d[j])>0)j++;C.push(X[j].slice())}
+  const lab=new Array(X.length).fill(-1);
+  for(let it=0;it<60;it++){let ch=false;X.forEach((x,i)=>{let bi=0,bd=Infinity;C.forEach((c,j)=>{const dd=dist(x,c);if(dd<bd){bd=dd;bi=j}});if(lab[i]!==bi){lab[i]=bi;ch=true}});
+    C=C.map((c,j)=>{const m=X.filter((_,i)=>lab[i]===j);return m.length?c.map((_,h)=>mean(m.map(x=>x[h]))):c});if(!ch)break}
+  const inr=sum(X.map((x,i)=>dist(x,C[lab[i]])));if(!best||inr<best.inr)best={C,lab,inr}}return best}
+function silh(X,lab,k){if(X.length>240){const r=rng(3),idx=[];for(let i=0;i<240;i++)idx.push(Math.floor(r()*X.length));X=idx.map(i=>X[i]);lab=idx.map(i=>lab[i])}const n=X.length;let s=0;for(let i=0;i<n;i++){const ds=new Array(k).fill(0),cn=new Array(k).fill(0);
+  for(let j=0;j<n;j++){if(i===j)continue;ds[lab[j]]+=Math.sqrt(dist(X[i],X[j]));cn[lab[j]]++}
+  if(!cn[lab[i]])continue;const a=ds[lab[i]]/cn[lab[i]];let b=Infinity;for(let c=0;c<k;c++)if(c!==lab[i]&&cn[c])b=Math.min(b,ds[c]/cn[c]);s+=(b-a)/Math.max(a,b)}return s/n}
+function mannW(a,b){const all=a.map(v=>[v,0]).concat(b.map(v=>[v,1])).sort((x,y)=>x[0]-y[0]),rk=[];
+  for(let i=0;i<all.length;){let j=i;while(j+1<all.length&&all[j+1][0]===all[i][0])j++;for(let k=i;k<=j;k++)rk[k]=(i+j)/2+1;i=j+1}
+  let R1=0;all.forEach((x,i)=>{if(!x[1])R1+=rk[i]});const n1=a.length,n2=b.length,U=R1-n1*(n1+1)/2,z=(U-n1*n2/2)/Math.sqrt(n1*n2*(n1+n2+1)/12);return{z,p:2*(1-Phi(Math.abs(z)))}}
+
+function analyze(P){
+  const pts=P.pts,diffs=[];
+  for(let i=1;i<pts.length&&diffs.length<5000;i++){const d=(pts[i][0]-pts[i-1][0])/6e4;if(d>0&&d<60)diffs.push(d)}
+  const md=diffs.length?median(diffs):15,step=md<7.5?5:md<12.5?10:15,sm=step*6e4,ppd=1440/step;
+  const day0=Math.floor(pts[0][0]/DAY)*DAY,N=Math.round((pts[pts.length-1][0]-day0)/sm)+1;
+  const acc=new Float64Array(N),cnt=new Uint16Array(N);
+  for(const [t,v] of pts){const i=Math.round((t-day0)/sm);if(i>=0&&i<N){acc[i]+=v;cnt[i]++}}
+  const g=new Float64Array(N);let i0=-1;for(let i=0;i<N;i++){g[i]=cnt[i]?acc[i]/cnt[i]:NaN;if(i0<0&&cnt[i])i0=i}
+  const vals=[];for(const v of g)if(v>0)vals.push(v);
+  const n=vals.length,m=mean(vals),sd=sdv(vals),frac=f=>100*vals.filter(f).length/n;
+  const r={vlo:frac(v=>v<54),lo:frac(v=>v>=54&&v<70),tgt:frac(v=>v>=70&&v<=180),hi:frac(v=>v>180&&v<=250),vhi:frac(v=>v>250)};
+  let lb=0,hb=0;for(const v of vals){const f=1.509*(Math.log(v)**1.084-5.381),rr=10*f*f;if(f<0)lb+=rr;else hb+=rr}
+  const nDays=Math.ceil(N/ppd),days=[];
+  for(let d=0;d<nDays;d++){const a=[],hs=Array.from({length:24},()=>[]);for(let k=0;k<ppd;k++){const v=g[d*ppd+k];if(v>0){a.push(v);hs[Math.floor(k*step/60)].push(v)}}
+    const t=day0+d*DAY;days.push({d,t,wd:new Date(t).getUTCDay(),cov:a.length/ppd,mean:mean(a),tir:a.length?100*a.filter(v=>v>=70&&v<=180).length/a.length:NaN,h:hs.map(x=>x.length>=30/step?mean(x):NaN)})}
+  const good=days.filter(x=>x.cov>=.7);
+  /* AGP: bin da 15 minuti, percentili, media mobile circolare */
+  const B=96,bins=Array.from({length:B},()=>[]);for(let i=0;i<N;i++)if(g[i]>0)bins[Math.floor((i%ppd)*step/15)].push(g[i]);
+  const fillc=r=>{const o=r.slice();for(let k=0;k<B;k++)if(isNaN(o[k]))for(let s=1;s<B;s++){const a=r[(k-s+B)%B],b=r[(k+s)%B];if(!isNaN(a)){o[k]=a;break}if(!isNaN(b)){o[k]=b;break}}return o};
+  const agp=[.05,.25,.5,.75,.95].map(p=>bins.map(b=>q(sorted(b),p))).map(fillc).map(r=>r.map((_,k)=>{let s=0;for(let o=-2;o<=2;o++)s+=r[(k+o+B)%B];return s/5}));
+  const blocks=[['Notte','00–06',0,6],['Mattina','06–12',6,12],['Pomeriggio','12–18',12,18],['Sera','18–24',18,24]].map(([nm,lab,a,b])=>{const v=[];
+    for(let i=0;i<N;i++){const h=(i%ppd)*step/60;if(g[i]>0&&h>=a&&h<b)v.push(g[i])}const mm=mean(v);
+    return{nm,lab,m:mm,cv:100*sdv(v)/mm,tir:100*v.filter(x=>x>=70&&x<=180).length/v.length,lo:100*v.filter(x=>x<70).length/v.length,hi:100*v.filter(x=>x>180).length/v.length}});
+  const dawn=[];for(const x of days){const nh=x.h.slice(0,5).filter(Number.isFinite);if(nh.length>=3&&Number.isFinite(x.h[6]))dawn.push(x.h[6]-Math.min(...nh))}
+  /* MAGE: punti di svolta con isteresi pari a 1 DS, su serie lisciata a 3 punti */
+  const exc=[];{let seg=[];const flush=()=>{if(seg.length>=6){const s=seg.map((v,j)=>(seg[Math.max(0,j-1)]+v+seg[Math.min(seg.length-1,j+1)])/3);
+      let dir=0,ext=s[0],mn=s[0],mx=s[0];const tp=[];
+      for(const v of s){if(dir===0){mn=Math.min(mn,v);mx=Math.max(mx,v);if(v-mn>sd){tp.push(mn);dir=1;ext=v}else if(mx-v>sd){tp.push(mx);dir=-1;ext=v}}
+        else if(dir===1){if(v>ext)ext=v;else if(ext-v>sd){tp.push(ext);dir=-1;ext=v}}else{if(v<ext)ext=v;else if(v-ext>sd){tp.push(ext);dir=1;ext=v}}}
+      if(dir)tp.push(ext);for(let j=1;j<tp.length;j++)exc.push(Math.abs(tp[j]-tp[j-1]))}seg=[]};
+    for(let i=0;i<N;i++){if(g[i]>0)seg.push(g[i]);else flush()}flush()}
+  let ms=0,mc=0;for(let i=ppd;i<N;i++)if(g[i]>0&&g[i-ppd]>0){ms+=Math.abs(g[i]-g[i-ppd]);mc++}
+  const lag=60/step,cd=[];for(let i=lag;i<N;i++)if(g[i]>0&&g[i-lag]>0)cd.push(g[i]-g[i-lag]);
+  /* tendenza: Mann-Kendall + Sen; cambi di livello: segmentazione binaria con penalità tipo BIC */
+  let trend=null;
+  if(good.length>=10){const x=good.map(o=>o.d),y=good.map(o=>o.mean),k=x.length;let S=0;const sl=[];
+    for(let a=0;a<k;a++)for(let b=a+1;b<k;b++){S+=Math.sign(y[b]-y[a]);sl.push((y[b]-y[a])/(x[b]-x[a]))}
+    const Z=S?(S-Math.sign(S))/Math.sqrt(k*(k-1)*(2*k+5)/18):0,sen=median(sl),ic=median(y.map((v,j)=>v-sen*x[j]));
+    const P1=[0],P2=[0];y.forEach(v=>{P1.push(P1[P1.length-1]+v);P2.push(P2[P2.length-1]+v*v)});const sse=(a,b)=>P2[b]-P2[a]-(P1[b]-P1[a])**2/(b-a);
+    const dd=[];for(let j=1;j<k;j++)dd.push(Math.abs(y[j]-y[j-1]));const sig=median(dd)/(.6745*Math.SQRT2)||sdv(y),pen=3*sig*sig*Math.log(k),cps=[];
+    const rec=(a,b,dep)=>{if(b-a<14||dep>3)return;let best=-1,bg=0;const c0=sse(a,b);for(let s=a+7;s<=b-7;s++){const gn=c0-sse(a,s)-sse(s,b);if(gn>bg){bg=gn;best=s}}
+      if(best>0&&bg>pen){cps.push(best);rec(a,best,dep+1);rec(best,b,dep+1)}};
+    rec(0,k,0);cps.sort((u,w)=>u-w);const bnd=[0,...cps,k];
+    trend={S,Z,p:2*(1-Phi(Math.abs(Z))),sen,ic,x,y,segs:bnd.slice(1).map((b,j)=>({a:bnd[j],b,m:mean(y.slice(bnd[j],b))}))}}
+  /* tipi di giornata: k-means sui profili orari, k scelto con silhouette */
+  let clus=null;
+  const pd=good.map(o=>{if(o.h.filter(Number.isFinite).length<20)return null;const h=o.h.slice();
+    for(let j=0;j<24;j++)if(!Number.isFinite(h[j])){let a=j-1,b=j+1;while(a>=0&&!Number.isFinite(o.h[a]))a--;while(b<24&&!Number.isFinite(o.h[b]))b++;h[j]=a<0?o.h[b]:b>23?o.h[a]:o.h[a]+(o.h[b]-o.h[a])*(j-a)/(b-a)}
+    return{o,h}}).filter(Boolean);
+  if(pd.length>=12){const X=pd.map(p=>p.h),rr=rng(11);let bk=null;
+    for(let K=2;K<=4&&K*4<=X.length;K++){const km=kmeans(X,K,rr),s=silh(X,km.lab,K);if(!bk||s>bk.s)bk={K,s,...km}}
+    const mid=(pd[0].o.d+pd[pd.length-1].o.d)/2;
+    clus={s:bk.s,groups:bk.C.map((c,j)=>{const mem=pd.filter((_,i)=>bk.lab[i]===j).map(p=>p.o);
+      return{c,n:mem.length,mean:mean(c),tir:mean(mem.map(o=>o.tir)),we:100*mem.filter(o=>o.wd==0||o.wd==6).length/mem.length,late:100*mem.filter(o=>o.d>mid).length/mem.length}}).filter(x=>x.n).sort((a,b)=>a.mean-b.mean)}}
+  const wdS=[1,2,3,4,5,6,0].map(w=>{const ds=good.filter(o=>o.wd===w);return{w,n:ds.length,m:mean(ds.map(o=>o.mean)),tir:mean(ds.map(o=>o.tir))}});
+  const we=good.filter(o=>o.wd==0||o.wd==6).map(o=>o.mean),wk=good.filter(o=>o.wd>0&&o.wd<6).map(o=>o.mean);
+  /* ipoglicemie: almeno 15 minuti consecutivi < 70 (tollerato un punto mancante) */
+  const hyp=[];{let s=-1,last=-1,miss=0,nad=999;
+    for(let i=0;i<=N;i++){const v=i<N?g[i]:NaN;
+      if(v<70){if(s<0){s=i;nad=v}else nad=Math.min(nad,v);miss=0;last=i}
+      else if(s>=0){if(isNaN(v)&&!miss&&i<N){miss=1;continue}const dur=(last-s+1)*step;if(dur>=15)hyp.push({i:s,h:(s%ppd)*step/60,dur,nad});s=-1;miss=0}}}
+  /* pasti: escursione = picco entro 3 h meno valore al pasto */
+  const meals=[];for(const [t,c] of P.meals){const j=Math.round((t-day0)/sm);if(j<0||j>=N)continue;const bs=[g[j-2],g[j-1],g[j]].filter(v=>v>0);if(!bs.length)continue;
+    const base=mean(bs),W=180/step;let pk=-1,tp=0,ok=0;for(let s=1;s<=W&&j+s<N;s++){const v=g[j+s];if(v>0){ok++;if(v>pk){pk=v;tp=s*step}}}
+    if(ok<.6*W)continue;meals.push({c,h:((t-day0)%DAY)/36e5,exc:pk-base,tp})}
+  const mg=[['Colazione',5,11],['Pranzo',11,16],['Cena',17,23]].map(([nm,a,b])=>{const x=meals.filter(o=>o.h>=a&&o.h<b);
+    return{nm,n:x.length,c:median(x.map(o=>o.c)),exc:median(x.map(o=>o.exc)),tp:median(x.map(o=>o.tp)),per10:median(x.map(o=>10*o.exc/o.c))}});
+  /* pasti riconosciuti dalla sola curva: salita >= 20 mg/dL in 30 min e >= 35 in totale; inizio = partenza della salita */
+  const S=n=>Math.round(n/step),hw=step<15?1:0,sg=new Float64Array(N).fill(NaN);
+  for(let i=0;i<N;i++)if(g[i]>0){let s=0,c=0;for(let o=-hw;o<=hw;o++){const u=g[i+o];if(u>0){s+=u;c++}}sg[i]=s/c}
+  const det=[];
+  for(let i=0;i<N-S(30);i++){const v=sg[i],w=sg[i+S(30)];if(!(v>0&&w>0)||w-v<20)continue;
+    let pk=v,pi=i;for(let o=1;o<=S(180)&&i+o<N;o++){const u=sg[i+o];if(!(u>0))continue;if(u>pk){pk=u;pi=i+o}else if(pk-u>25)break}
+    {let mn=Infinity;for(let o=0;o<=S(30);o++){const u=sg[i+o];if(u>0&&u<mn)mn=u}let j=i;while(j<pi&&!(sg[j+1]>mn+5))j++;i=j}
+    if(pk-sg[i]<35){i=pi;continue}
+    const base=sg[i];
+    let v3=NaN;for(let o=0;o<=2&&isNaN(v3);o++){const u=g[i+S(180)+o];if(u>0)v3=u}
+    let lm=Infinity;for(let o=S(120);o<=S(300)&&i+o<N;o++){const u=g[i+o];if(u>0&&u<lm)lm=u}
+    det.push({i,h:(i%ppd)*step/60,base,pk,rise:pk-base,tp:(pi-i)*step,v3,late:lm<70});i=pi+S(60)}
+  const nG=Math.max(1,good.length);
+  const dslot=[['Colazione',5,11],['Pranzo',11,16],['Cena',17,23],['Fuori pasto',-1,-1]].map(([nm,a,b])=>{const x=det.filter(e=>a<0?!((e.h>=5&&e.h<11)||(e.h>=11&&e.h<16)||(e.h>=17&&e.h<23)):e.h>=a&&e.h<b);
+    return{nm,n:x.length,perDay:x.length/nG,rise:median(x.map(e=>e.rise)),tp:median(x.map(e=>e.tp)),pk180:x.length?100*x.filter(e=>e.pk>180).length/x.length:NaN,
+      h3:x.filter(e=>e.v3>0).length?100*x.filter(e=>e.v3>180).length/x.filter(e=>e.v3>0).length:NaN,late:x.length?100*x.filter(e=>e.late).length/x.length:NaN}});
+  let recall=null;if(P.meals.length){const ok=P.meals.filter(([t])=>det.some(e=>{const dt=(day0+e.i*sm-t)/6e4;return dt>=-30&&dt<=45})).length;recall={ok,n:P.meals.length}}
+  /* notti: deriva 01-05 senza pasti rilevati dalle 21 */
+  const nights=[];
+  for(let d=1;d<nDays;d++){const a=d*ppd+S(60),b=d*ppd+S(300);if(b>=N)break;
+    if(det.some(e=>e.base>=70&&e.i>=d*ppd-S(180)&&e.i<b))continue;
+    const xs=[],ys=[];for(let i=a;i<b;i++)if(g[i]>0){xs.push((i-a)*step/60);ys.push(g[i])}
+    if(xs.length<.8*(b-a))continue;const mx=mean(xs),my=mean(ys);let sxy=0,sxx=0;xs.forEach((x,j)=>{sxy+=(x-mx)*(ys[j]-my);sxx+=(x-mx)**2});
+    nights.push({d,delta:4*sxy/sxx,lo:Math.min(...ys)})}
+  return{g,sg,N,ppd,det,dslot,recall,nights,step,day0,n,m,sd,cv:100*sd/m,gmi:3.31+.02392*m,r,gri:Math.min(100,3*r.vlo+2.4*r.lo+1.6*r.vhi+.8*r.hi),lbgi:lb/n,hbgi:hb/n,
+    cov:100*n/(N-i0),days,good,agp,blocks,dawn,mage:mean(exc),modd:ms/mc,conga:sdv(cd),trend,clus,wdS,
+    mw:we.length>=3&&wk.length>=3?mannW(wk,we):null,weM:mean(we),wkM:mean(wk),hyp,mg,nMeals:meals.length,nRaw:P.meals.length,t0:pts[0][0],t1:pts[pts.length-1][0],P}
+}
+
+
+/* ---------- apprendimento dei parametri ---------- */
+function iobF(t,td=300,tp=75){if(t<=0)return 1;if(t>=td)return 0;const tau=tp*(1-tp/td)/(1-2*tp/td),a=2*tau/td,S=1/(1-a+(1+a)*Math.exp(-td/tau));return 1-S*(1-a)*((t*t/(tau*td*(1-a))-t/tau-1)*Math.exp(-t/tau)+1)}
+/* lenta: Tresiba (degludec), effetto piatto sulle 24 ore, emivita ~25 h, regime in 2–3 giorni */
+const BASAL_HALF=25;
+const BT={flat:{n:'piatta',on:60,T:1500,off:60}};
+let basalType='flat';
+const baseF=(t,c)=>{const h=1/(c.T-c.on/2-c.off/2);if(t<=0)return 0;if(t<c.on)return h*t*t/(2*c.on);if(t<c.T-c.off)return h*(c.on/2+t-c.on);if(t<c.T)return 1-h*(c.T-t)**2/(2*c.off);return 1};
+/* unità/ora a regime, dose giornaliera D alle ore tb */
+const basalRate=(h,D,tb,c)=>{let r=0;const d0=(((h-tb)%24)+24)%24*60;for(let k=0;k*1440<c.T+60;k++){const dt=d0+k*1440;r+=baseF(dt+30,c)-baseF(dt-30,c)}return D*r};
+const carbF=(t,tau)=>t<=0?0:1-(1+t/tau)*Math.exp(-t/tau);
+const NB=12,IS=NB,IC=NB+1;
+const SLOTS=['Colazione','Pranzo','Cena'],BLK=['00–04','04–08','08–12','12–16','16–20','20–24'];
+const slotOf=h=>h>=4&&h<11?0:h>=11&&h<16?1:2;
+const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
+function solve(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);let tr=0;for(let i=0;i<n;i++)tr+=Math.abs(M[i][i]);for(let i=0;i<n;i++)M[i][i]+=1e-8*tr/n+1e-12;
+  for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const v=M[c][c];if(!v)return null;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c]/v;if(f)for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])}
+function learn(A){
+  const D=A.P.doses,M=A.P.meals.map(([t,gr])=>({t,gr,s:slotOf(((t-A.day0)%DAY)/36e5)})),gd=new Set(A.good.map(o=>o.d));
+  const need={nd:D.length,nm:M.length,ng:gd.size};if(D.length<20||M.length<20||gd.size<10)return{need};
+  const L=Math.round(15/A.step),sm=A.step*6e4,rows=[];
+  for(let k=0;k+L<A.N;k+=L){const a=A.sg[k],b=A.sg[k+L];if(a>0&&b>0)rows.push({t0:A.day0+k*sm,t1:A.day0+(k+L)*sm,y:b-a,d:Math.floor(k/A.ppd),blk:Math.floor((k%A.ppd)*A.step/120)})}
+  /* escludi intervalli con carboidrati non registrati: risalite dopo ipo e salite senza pasto registrato */
+  const excl=new Uint8Array(A.N);const mark=(i,len)=>{for(let k=Math.max(0,i);k<Math.min(A.N,i+len);k++)excl[k]=1};
+  for(const h of A.hyp)mark(h.i,Math.round(120/A.step));
+  for(const e of A.det){const te=A.day0+e.i*sm;if(!M.some(m=>Math.abs(m.t-te)<=60*6e4))mark(e.i-Math.round(15/A.step),Math.round(240/A.step))}
+  const R0=rows.length;for(let j=rows.length-1;j>=0;j--){const k=Math.round((rows[j].t0-A.day0)/sm);if(excl[k]||excl[k+L])rows.splice(j,1)}
+  const n=rows.length,icache=new Map(),icol=(td,tp)=>{const key=td+':'+tp;let c=icache.get(key);if(c)return c;c=new Float64Array(n);
+    rows.forEach((r,j)=>{let s=0;for(const [t,u] of D){const a=(r.t0-t)/6e4;if(a>=td||(r.t1-t)<=0)continue;s+=u*(iobF(a,td,tp)-iobF(a+15,td,tp))}c[j]=-s});icache.set(key,c);return c};
+  let ins=[300,75];
+  /* insulina basale: le fasce stimano la deriva netta alla dose abituale; l'effetto di un cambio di dose si calcola assumendo 1 U di lenta = 1 U di rapida */
+  const LG=A.P.longs;
+  const dTot=new Map();for(const [t,u] of LG){const d=Math.floor((t-A.day0)/DAY);dTot.set(d,(dTot.get(d)||0)+u)}
+  const dv=[...dTot.values()],Dm=mean(dv),hasB=LG.length>=7,varB=false;
+  let sx=0,cx=0;for(const [t] of LG){const a=((t-A.day0)%DAY)/DAY*2*Math.PI;sx+=Math.sin(a);cx+=Math.cos(a)}const tb=hasB?((Math.atan2(sx,cx)/(2*Math.PI)*24)+24)%24:22;
+  const IB=IS;
+  const cache=new Map(),col=(s,tau)=>{const key=s+':'+tau;let c=cache.get(key);if(c)return c;c=new Float64Array(n);
+    rows.forEach((r,j)=>{let v=0;for(const m of M){if(m.s!==s)continue;const a=(r.t0-m.t)/6e4;if(a+15<=0||a>8*tau)continue;v+=m.gr*(carbF(a+15,tau)-carbF(a,tau))}c[j]=v});cache.set(key,c);return c};
+  const P=NB+4,X=tt=>{const cs=tt.map((tau,s)=>col(s,tau)),xi=icol(ins[0],ins[1]);return rows.map((r,j)=>{const x=new Float64Array(P);x[r.blk]=.25;x[IS]=xi[j];for(let s=0;s<3;s++)x[IC+s]=cs[s][j];return x})};
+  let c0=0;
+  const fit=(tt,iters,w0)=>{const Xs=X(tt);let w=w0?Float64Array.from(w0):new Float64Array(n).fill(1),beta=null,sc=1;
+    for(let it=0;it<iters;it++){const XtX=Array.from({length:P},()=>new Float64Array(P)),Xty=new Float64Array(P);
+      for(let j=0;j<n;j++){const x=Xs[j],wj=w[j];for(let a=0;a<P;a++){if(!x[a])continue;Xty[a]+=wj*x[a]*rows[j].y;for(let b=0;b<P;b++)XtX[a][b]+=wj*x[a]*x[b]}}
+      beta=solve(XtX.map(r=>Array.from(r)),Array.from(Xty));if(!beta)return null;
+      if(it<iters-1||!w0){const res=rows.map((r,j)=>r.y-dot(Xs[j],beta));sc=1.4826*median(res.map(Math.abs))||1;if(it<iters-1)w=Float64Array.from(res,v=>Math.min(1,1.345*sc/(Math.abs(v)||1e-9)))}}
+    const c=c0||1.345*sc;let loss=0;rows.forEach((r,j)=>{const e=Math.abs(r.y-dot(Xs[j],beta));loss+=e<=c?e*e/2:c*e-c*c/2});
+    return{tt:tt.slice(),beta,w,sc,loss,Xs}};
+  let best=fit([45,45,60],6);if(!best)return{need};c0=1.345*best.sc;const W0=best.w;best=fit(best.tt,1,W0);
+  const tryT=(s,tau)=>{if(tau<15||tau>150)return;const tt=best.tt.slice();tt[s]=tau;const f=fit(tt,1,W0);if(f&&f.loss<best.loss)best=f};
+  for(let pass=0;pass<2;pass++)for(let s=0;s<3;s++){if(!pass)for(const tau of [20,30,45,60,90,120])tryT(s,tau);for(const st of [10,5,2.5]){const b0=best.tt[s];tryT(s,b0-st);tryT(s,b0+st)}}
+  {let bi=best;for(const td of [240,300,360])for(const tp of [55,65,75,90]){const keep=ins;ins=[td,tp];const f=fit(best.tt,1,W0);if(f&&f.loss<bi.loss){bi=f;bi.ins=ins}ins=keep}if(bi.ins)ins=bi.ins;best=bi}
+  for(let s=0;s<3;s++)for(const st of [5,2.5]){const b0=best.tt[s];tryT(s,b0-st);tryT(s,b0+st)}
+  best=fit(best.tt,6);
+  /* bootstrap per giorni */
+  const byDay=new Map();rows.forEach((r,j)=>{let o=byDay.get(r.d);if(!o){o={A:Array.from({length:P},()=>new Float64Array(P)),b:new Float64Array(P)};byDay.set(r.d,o)}
+    const x=best.Xs[j],wj=best.w[j];for(let a=0;a<P;a++){if(!x[a])continue;o.b[a]+=wj*x[a]*r.y;for(let b=0;b<P;b++)o.A[a][b]+=wj*x[a]*x[b]}});
+  const dk=[...byDay.values()],rr=rng(5),samples=[];
+  for(let it=0;it<300;it++){const A2=Array.from({length:P},()=>new Array(P).fill(0)),b2=new Array(P).fill(0);
+    for(let q2=0;q2<dk.length;q2++){const o=dk[Math.floor(rr()*dk.length)];for(let a=0;a<P;a++){b2[a]+=o.b[a];for(let b=0;b<P;b++)A2[a][b]+=o.A[a][b]}}
+    const bt=solve(A2,b2);if(bt)samples.push(bt)}
+  const yv=rows.map(r=>r.y),my=mean(yv);let ssr=0,sst=0;rows.forEach((r,j)=>{ssr+=(r.y-dot(best.Xs[j],best.beta))**2;sst+=(r.y-my)**2});
+  const pct=(arr,p)=>q(sorted(arr.filter(Number.isFinite)),p);
+  const isfS=samples.map(b=>b[IS]),icr=s=>samples.map(b=>b[IC+s]>0&&b[IS]>0?b[IS]/b[IC+s]:NaN);
+  return{beta:best.beta,samples,taus:best.tt,ins,r2:1-ssr/sst,nRows:n,excl:R0-n,need,
+    isf:[best.beta[IS],pct(isfS,.1),pct(isfS,.9)],
+    icr:[0,1,2].map(s=>{const v=icr(s),c=best.beta[IC+s]>0?best.beta[IS]/best.beta[IC+s]:NaN;return[c,pct(v,.1),pct(v,.9),M.filter(m=>m.s===s).length,v.filter(Number.isFinite).length/Math.max(1,v.length)]}),
+    basal:[0,1,2,3,4,5].map(k=>[(best.beta[2*k]+best.beta[2*k+1])/2,pct(samples.map(b=>(b[2*k]+b[2*k+1])/2),.1),pct(samples.map(b=>(b[2*k]+b[2*k+1])/2),.9)]),
+    bas:{has:hasB,variable:varB,D:Dm,tb,IB,type:basalType,n:LG.length,days:dv.length,
+      isfb:null}}
+}
+const blockRate=(k,D,tb,c)=>{let s=0;for(let m=0;m<240;m+=10)s+=basalRate(k*4+m/60+1/12,D,tb,c);return s/24};
+const egpK=(beta,k)=>(beta[2*k]+beta[2*k+1])/2;
+const netDrift=(beta,L,k,D)=>L.bas.has?egpK(beta,k)-beta[IS]*(blockRate(k,D,L.bas.tb,BT[L.bas.type])-blockRate(k,L.bas.D,L.bas.tb,BT[L.bas.type])):egpK(beta,k);
+function suggest(beta,x,ins){const isf=beta[IS],csf=beta[IC+x.slot];if(!(isf>0&&csf>0))return NaN;return x.g*csf/isf+(x.bg-x.tgt)/isf-x.u0*iobF(x.m0,ins[0],ins[1])}
+/* prudente: margine del 25% sul fattore di correzione e del 10% sul rapporto I/C, perché nei test sul paziente simulato il modello li sottostima */
+function prudent(beta,x,ins){const isf=beta[IS],csf=beta[IC+x.slot];if(!(isf>0&&csf>0))return NaN;const d=x.bg-x.tgt;return x.g*csf/isf/1.1+(d>0?d/(isf*1.25):d/(isf/1.25))-x.u0*iobF(x.m0,ins[0],ins[1])}
+function predict(beta,x,tau,dose,ins,L){const I=t=>iobF(t,ins[0],ins[1]),B=L&&L.bas,c=B&&BT[B.type];const out=[];let bas=0;for(let t=0;t<=300;t+=5){if(t){const hh=(x.h0+(t-2.5)/60)%24;bas+=(B&&B.has?beta[Math.floor(hh/2)]-beta[IS]*(basalRate(hh,B.D+(x.dB||0),B.tb,c)-basalRate(hh,B.D,B.tb,c)):beta[Math.floor(hh/2)])*5/60}
+  out.push(x.bg+bas-beta[IS]*(dose*(1-I(t))+x.u0*(I(x.m0)-I(x.m0+t)))+beta[IC+x.slot]*x.g*carbF(t-(x.wait||0),tau))}return out}
+
+/* ---------- grafici ---------- */
+const charts=new Map(),ro=new ResizeObserver(es=>{for(const e of es){const f=charts.get(e.target);if(f)f()}});
+function chart(sel,fn){const s=$(sel);if(!s)return;const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(W>0)s.innerHTML=fn(W,H)};charts.set(s,f);ro.observe(s);f()}
+const niceTicks=(lo,hi,n)=>{const r=(hi-lo)/n,p=10**Math.floor(Math.log10(r)),st=[1,2,5,10].map(k=>k*p).find(k=>k>=r),o=[];for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)o.push(v);return o};
+const CC=['var(--tgt)','var(--vhi)','#3d6fd8','#9b4fc2'];
+const hourAxis=(X,W,H,m)=>{const hs=W<520?[0,6,12,18,24]:[0,3,6,9,12,15,18,21,24];return hs.map(h=>`<line class="grid" x1="${X(h)}" x2="${X(h)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(h)}" y="${H-6}" text-anchor="middle">${String(h).padStart(2,'0')}:00</text>`).join('')};
+const agpSVG=A=>(W,H)=>{const P=A.agp,m={l:34,r:18,t:10,b:24},top=Math.max(300,Math.ceil((Math.max(...P[4])+15)/50)*50),bot=40;
+  const X=h=>m.l+(W-m.l-m.r)*h/24,Y=v=>m.t+(H-m.t-m.b)*(1-(Math.max(bot,Math.min(top,v))-bot)/(top-bot));
+  const ext=r=>{const w=(r[0]+r[95])/2;return[[0,w],...r.map((v,k)=>[(k+.5)/4,v]),[24,w]]},pl=a=>a.map(([h,v])=>X(h).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  let s=`<rect class="zone" x="${X(0)}" y="${Y(180)}" width="${X(24)-X(0)}" height="${Y(70)-Y(180)}"/>`+hourAxis(X,W,H,m);
+  s+=`<polygon class="b1" points="${pl(ext(P[4]).concat(ext(P[0]).reverse()))}"/><polygon class="b2" points="${pl(ext(P[3]).concat(ext(P[1]).reverse()))}"/>`;
+  for(const v of [54,70,180,250])if(v<top)s+=`<line class="${v==70||v==180?'lim':'grid'}" x1="${X(0)}" x2="${X(24)}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  return s+`<polyline class="med" points="${pl(ext(P[2]))}"/>`};
+const trendSVG=A=>(W,H)=>{const T=A.trend,m={l:34,r:10,t:10,b:24},xs=T.x,ys=T.y,x0=xs[0],x1=xs[xs.length-1];let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.12+5;lo-=pad;hi+=pad;
+  const X=d=>m.l+(W-m.l-m.r)*(d-x0)/((x1-x0)||1),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));let s='';
+  for(const v of niceTicks(lo,hi,4))s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
+  const nt=W<520?3:6;for(let j=0;j<nt;j++){const d=Math.round(x0+(x1-x0)*j/(nt-1));s+=`<text x="${X(d)}" y="${H-6}" text-anchor="${j==0?'start':j==nt-1?'end':'middle'}">${dlab(A.day0+d*DAY)}</text>`}
+  s+=`<polyline class="dl" points="${xs.map((d,j)=>X(d).toFixed(1)+','+Y(ys[j]).toFixed(1)).join(' ')}"/>`+xs.map((d,j)=>`<circle class="dp" cx="${X(d).toFixed(1)}" cy="${Y(ys[j]).toFixed(1)}" r="2.6"/>`).join('');
+  s+=`<line class="sen" x1="${X(x0)}" x2="${X(x1)}" y1="${Y(T.ic+T.sen*x0)}" y2="${Y(T.ic+T.sen*x1)}"/>`;
+  T.segs.forEach((sg,j)=>{const a=xs[sg.a],b=xs[sg.b-1];s+=`<line class="segm" x1="${X(a)}" x2="${X(b)}" y1="${Y(sg.m)}" y2="${Y(sg.m)}"/>`;if(j)s+=`<line class="cp" x1="${X(a)}" x2="${X(a)}" y1="${m.t}" y2="${H-m.b}"/>`});
+  return s};
+const clusSVG=A=>(W,H)=>{const Gs=A.clus.groups,m={l:34,r:18,t:10,b:24},all=Gs.flatMap(x=>x.c),lo=Math.min(60,Math.min(...all)-10),hi=Math.max(200,Math.max(...all)+10);
+  const X=h=>m.l+(W-m.l-m.r)*h/24,Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));let s=hourAxis(X,W,H,m);
+  for(const v of [70,180])s+=`<line class="lim" x1="${X(0)}" x2="${X(24)}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  Gs.forEach((x,j)=>{s+=`<polyline fill="none" stroke-width="2.6" style="stroke:${CC[j]}" points="${x.c.map((v,h)=>X(h+.5).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`});return s};
+
+
+/* ---------- sezione stima dosi ---------- */
+function learnHTML(A,demo){if(A.pending)return`<section class="band" id="stima"><div class="wrap"><h2>Stima delle dosi dalle tue curve</h2><p>Sto imparando i parametri dai dati… qualche secondo.</p></div></section>`;const L=A.L,f1=x=>fmt(x,1),rg=v=>Number.isFinite(v[1])?f1(v[1])+' … '+f1(v[2]):'–';
+  if(!L||!L.beta){const n=L?L.need:{};return`<section class="band" id="stima"><div class="wrap"><h2>Stima delle dosi dalle tue curve</h2>
+<p>Per imparare i tuoi parametri servono almeno 10 giorni completi, 20 dosi di rapida e 20 pasti con i grammi di carboidrati, registrati in FLwatch, nel Comando “Pasto” o nell’app Libre. Nel file ora: ${n.ng||0} giorni completi, ${n.nd||0} dosi, ${n.nm||0} pasti.</p>
+<p class="note">Tocca “Dati demo” per vedere come funziona su un paziente simulato.</p></div></section>`}
+  const isfTrue=(45*36+41*27)/63,bias=100*(L.isf[0]/isfTrue-1);
+  return`<section class="band" id="stima"><div class="wrap">
+<h2>Stima delle dosi dalle tue curve</h2>
+<p class="note">Il modello impara dalle variazioni della glicemia ogni 15 minuti: quanto abbassa 1 unità, quanto alzano i carboidrati a ogni pasto e con che velocità, com’è la deriva di fondo con la lenta attuale. Intervalli all’80% ottenuti ricampionando i giorni. Esclusi ${L.excl} intervalli con carboidrati non registrati (risalite dopo un’ipo, salite senza pasto).</p>
+<div class="scroll"><table><thead><tr><th>Parametro imparato</th><th class="n">Stima</th><th class="n">Intervallo 80%</th><th class="n">Dati</th></tr></thead><tbody>
+<tr><td>Fattore di correzione</td><td class="n">${f1(L.isf[0])} mg/dL per U</td><td class="n">${rg(L.isf)}</td><td class="n">${A.P.doses.length} dosi</td></tr>
+${L.icr.map((v,s)=>`<tr><td>Rapporto I/C ${SLOTS[s].toLowerCase()}</td><td class="n">${Number.isFinite(v[0])?f1(v[0])+' g per U':'non stimabile'}</td><td class="n">${rg(v)}</td><td class="n">${v[3]} pasti</td></tr>`).join('')}
+<tr><td>Picco di assorbimento dei carboidrati</td><td class="n">${L.taus.map((t,s)=>SLOTS[s].slice(0,3).toLowerCase()+'. '+fmt(t)).join(', ')} min</td><td class="n">–</td><td class="n"></td></tr>
+<tr><td>Azione della rapida (Humalog)</td><td class="n">picco ${L.ins[1]} min, durata ${fmt(L.ins[0]/60,0)} h</td><td class="n">–</td><td class="n"></td></tr>
+</tbody></table></div>
+${basalHTML(L)}
+${demo?`<p class="note"><b>Verifica sul paziente simulato.</b> Valori veri: fattore di correzione ${TRUTH.isf} mg/dL per U (media ${fmt(isfTrue)}), anche per la lenta; I/C ${TRUTH.icr.join(' / ')} g per U; lenta ${TRUTH.basal}. Stima del fattore di correzione: ${bias>=0?'+':''}${fmt(bias)}% rispetto al vero. Gli intervalli misurano il rumore dei dati, non gli errori del modello. Per questo la dose principale qui sotto è prudente: usa un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C.</p>`:''}
+<h3>Prova un pasto</h3>
+<div class="form">
+<label>Carboidrati (g)<input id="cg" type="number" inputmode="decimal" min="0" value="60"></label>
+<label>Glicemia ora (mg/dL)<input id="cb" type="number" inputmode="decimal" min="40" value="140"></label>
+<label>Pasto<select id="cs">${SLOTS.map((n,s)=>`<option value="${s}">${n}</option>`).join('')}</select></label>
+<label>Humalog nelle ultime 5 h (U)<input id="cu" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+<label>…fatta quanti minuti fa<input id="cm" type="number" inputmode="decimal" min="0" value="120"></label>
+<label>Target (mg/dL)<input id="ct" type="number" inputmode="decimal" min="80" value="110"></label>
+<label>Mangio tra (minuti dopo la rapida)<input id="cw" type="number" inputmode="decimal" min="0" max="60" step="5" value="0"></label>
+</div>
+<div id="cres" aria-live="polite"></div>
+<label class="dsim">Dose da simulare (U)<input id="cd" type="number" inputmode="decimal" min="0" step="0.5"></label>
+<div class="fig s"><svg id="cpred" role="img" aria-label="Curva prevista nelle prossime 5 ore"></svg></div>
+<p class="note">Humalog inizia ad agire dopo 15–30 minuti: con “Mangio tra” vedi l’effetto di fare la rapida qualche minuto prima del pasto. Le dosi sono arrotondate a 0,5 U come la Junior KwikPen. Se hai simulato un cambio di lenta, la curva lo considera già a regime. La stima prudente ha un margine del 25% sul fattore di correzione e del 10% sul rapporto I/C. Linea = curva prevista con i parametri stimati; fascia = 80% degli scenari compatibili con i tuoi dati. Non tiene conto di attività fisica, grassi, malattia o di quanto la freccia del sensore sta salendo o scendendo ora. È un’indicazione statistica, non una prescrizione.</p>
+</div></section>`}
+
+function basalHTML(L){const B=L.bas,f1=x=>fmt(x,1),sg=v=>(v>=0?'+':'')+f1(v),pct2=(a,p)=>q(sorted(a.filter(Number.isFinite)),p);
+  const sel=`<label class="dsim" style="max-width:320px">Tipo di lenta<select id="bt">${Object.entries(BT).map(([k,v])=>`<option value="${k}"${k===B.type?' selected':''}>${v.n}</option>`).join('')}</select></label>`;
+  if(!B.has)return`<h3>Deriva di fondo senza cibo né rapida</h3>
+<div class="scroll"><table><thead><tr><th>Fascia</th><th class="n">mg/dL all’ora</th><th class="n">Intervallo 80%</th></tr></thead><tbody>
+${L.basal.map((v,k)=>`<tr><td>${BLK[k]}</td><td class="n">${sg(v[0])}</td><td class="n">${Number.isFinite(v[1])?f1(v[1])+' … '+f1(v[2]):'–'}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">Nel file non ci sono dosi di lenta: questi valori sono l’effetto netto di fegato e lenta insieme. Registra anche la lenta (dose e ora) nell’app Libre per separarne l’effetto e simulare un cambio di dose.</p>`;
+  const rows=BLK.map((lab,k)=>{lab=lab.replace('–','‑');const eff=L.beta[IS]*blockRate(k,B.D,B.tb,BT[B.type]),net=egpK(L.beta,k),egp=net+eff,nets=L.samples.map(b=>netDrift(b,L,k,B.D));return{lab,k,egp,eff,net,lo:pct2(nets,.1),hi:pct2(nets,.9)}});
+  const hh=Math.floor(B.tb),mm=Math.round((B.tb-hh)*60)%60;
+  return`<h3>Insulina basale (Tresiba)</h3>
+<p>Dose media ${f1(B.D)} U al giorno, di solito verso le ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} (${B.n} dosi in ${B.days} giorni). ${`Per separare lenta e fegato, e per simulare un cambio di dose, si assume che 1 U di lenta abbassi quanto 1 U di rapida (${f1(L.isf[0])} mg/dL), distribuita sulle 24 ore: ogni unità in più vale circa ${f1(L.isf[0]/24)} mg/dL all’ora in meno.`}</p>
+<div class="scroll"><table><thead><tr><th>Fascia</th><th class="n">Fegato</th><th class="n">Lenta</th><th class="n">Netto (80%)</th><th class="n">Nuova dose</th></tr></thead><tbody>
+${rows.map(r=>`<tr><td class="n" style="text-align:left">${r.lab}</td><td class="n">${sg(r.egp)}</td><td class="n">${sg(-r.eff)}</td><td class="n"><b>${sg(r.net)}</b><br><small class="note">${f1(r.lo)} … ${f1(r.hi)}</small></td><td class="n" id="bn${r.k}">${sg(r.net)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">mg/dL all’ora senza cibo né rapida. Netto vicino a zero: la lenta bilancia il fegato in quella fascia. La lenta è trattata come Tresiba: effetto piatto sulle 24 ore, che si accumula con un’emivita di circa 25 ore.</p>
+<div class="form"><label>E se cambio la lenta di… (U al giorno)<input id="bd" type="number" inputmode="decimal" step="0.5" value="0"></label></div>
+<p id="bres" aria-live="polite"></p>`}
+function wireBasal(A,rerender){const L=A.L,el=id=>document.getElementById(id);if(!L||!L.beta)return;
+  const bt=el('bt');if(bt)bt.addEventListener('change',()=>{basalType=bt.value;rerender()});
+  const bd=el('bd');if(!bd)return;const B=L.bas,sg=v=>(v>=0?'+':'')+fmt(v,1);
+  const upd=()=>{const dB=+bd.value||0,D2=B.D+dB,night=D=>[0,1].reduce((s,k)=>s+netDrift(L.beta,L,k,D)*4,0);
+    BLK.forEach((_,k)=>{el('bn'+k).textContent=sg(netDrift(L.beta,L,k,D2))});
+    const n0=night(B.D),days=[1,2,3].map(n=>night(B.D+dB*(1-Math.pow(.5,24*n/BASAL_HALF))));
+    el('bres').innerHTML=dB?`Notte senza cibo (00–08), variazione prevista: oggi <b>${sg(n0)}</b> mg/dL → dopo 1 giorno ${sg(days[0])}, dopo 2 giorni ${sg(days[1])}, dopo 3 giorni ${sg(days[2])}, a regime con ${fmt(D2,1)} U <b>${sg(night(D2))}</b>. Con Tresiba l’effetto di un cambio si vede per intero solo dopo 3–4 giorni: valuta e cambia di nuovo solo dopo.`:'';
+    const cb=el('cb');if(cb)cb.dispatchEvent(new Event('input'))};
+  bd.addEventListener('input',upd);upd()}
+
+const nowH=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
+function wireCalc(A){const L=A.L;if(!L||!L.beta)return;const el=id=>document.getElementById(id);el('cs').value=String(slotOf(nowH()));
+  const st={};const r05=v=>Math.max(0,Math.round(v*2)/2);
+  const draw=(W,H)=>{if(!st.med)return'';const m={l:34,r:14,t:10,b:24},all=st.lo.concat(st.hi),lo=Math.min(60,Math.min(...all)-10),hi=Math.max(200,Math.max(...all)+10);
+    const X=t=>m.l+(W-m.l-m.r)*t/300,Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo)),pl=a=>a.map((v,i)=>X(i*5).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+    let s=`<rect class="zone" x="${X(0)}" y="${Y(180)}" width="${X(300)-X(0)}" height="${Y(70)-Y(180)}"/>`;
+    for(const h of [0,1,2,3,4,5])s+=`<line class="grid" x1="${X(h*60)}" x2="${X(h*60)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(h*60)}" y="${H-6}" text-anchor="middle">${h?'+'+h+' h':'ora'}</text>`;
+    s+=`<polygon class="b1" points="${pl(st.hi)} ${st.lo.map((v,i)=>X(i*5).toFixed(1)+','+Y(v).toFixed(1)).reverse().join(' ')}"/>`;
+    for(const v of [70,180])s+=`<line class="lim" x1="${X(0)}" x2="${X(300)}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+    return s+`<polyline class="med" points="${pl(st.med)}"/>`};
+  const upd=setDose=>{const x={g:+el('cg').value||0,bg:+el('cb').value||0,slot:+el('cs').value,u0:+el('cu').value||0,m0:+el('cm').value||0,tgt:+el('ct').value||110,h0:nowH(),wait:Math.max(0,+el('cw').value||0),dB:el('bd')?+el('bd').value||0:0};
+    const ds=sorted(L.samples.map(b=>suggest(b,x,L.ins)).filter(Number.isFinite)),c=suggest(L.beta,x,L.ins),hi=q(ds,.9),lo=Math.min(q(ds,.1),q(sorted(L.samples.map(b=>prudent(b,x,L.ins)).filter(Number.isFinite)),.1));
+    if(!Number.isFinite(c)){el('cres').innerHTML='<p>Per questo pasto il rapporto I/C non è stimabile con i dati attuali.</p>';st.med=null;return}
+    if(setDose)el('cd').value=r05(lo);
+    const isf=L.beta[IS],icr=L.beta[IS]/L.beta[IC+x.slot],iob=x.u0*iobF(x.m0,L.ins[0],L.ins[1]),dose=Math.max(0,+el('cd').value||0),tau=L.taus[x.slot];
+    const cl=a=>a.map(v=>Math.min(400,Math.max(40,v)));st.med=cl(predict(L.beta,x,tau,dose,L.ins,L));const tr=L.samples.map(b=>cl(predict(b,x,tau,dose,L.ins,L)));
+    st.lo=st.med.map((_,i)=>q(sorted(tr.map(t=>t[i])),.1));st.hi=st.med.map((_,i)=>q(sorted(tr.map(t=>t[i])),.9));
+    const mn=Math.min(...st.lo),mi=st.lo.indexOf(mn),end=st.med[48];
+    const warn=mn<70?`<p class="warn">Con ${fmt(dose,1)} U, in una parte degli scenari stimati scenderesti sotto 70 (${mn<=40?'fino sotto 40':'fino a circa '+fmt(mn)} mg/dL dopo ${fmt(mi*5)} minuti).</p>`:end>180?`<p class="warn">Con ${fmt(dose,1)} U, dopo 4 ore la curva prevista resta sopra 180 (${fmt(end)} mg/dL).</p>`:`<p>Con ${fmt(dose,1)} U la curva prevista ${Math.max(...st.med)>180?`supera 180 per circa ${fmt(st.med.filter(v=>v>180).length*5)} minuti`:'resta tra 70 e 180'}: picco circa ${fmt(Math.max(...st.med))} mg/dL dopo ${fmt(st.med.indexOf(Math.max(...st.med))*5)} minuti, dopo 4 ore circa ${fmt(end)} mg/dL.</p>`;
+    el('cres').innerHTML=`<div class="dose"><b>${fmt(r05(lo),1)} U</b><span>stima prudente · centrale ${fmt(r05(c),1)} U · fino a ${fmt(r05(hi),1)} U negli scenari più alti</span></div>
+<ul class="calc"><li>Carboidrati: ${fmt(x.g)} g ÷ ${fmt(icr,1)} g/U = ${fmt(x.g/icr,1)} U</li><li>Correzione: (${fmt(x.bg)} − ${fmt(x.tgt)}) ÷ ${fmt(isf,1)} = ${fmt((x.bg-x.tgt)/isf,1)} U</li><li>Insulina ancora attiva: − ${fmt(iob,1)} U</li></ul>${warn}${r05(lo)>30?'<p class="warn">Oltre 30 U: con la Junior KwikPen servono due iniezioni.</p>':''}`;
+    const f=charts.get(el('cpred'));if(f)f()};
+  chart('#cpred',draw);['cg','cb','cs','cu','cm','ct'].forEach(i=>el(i).addEventListener('input',()=>upd(true)));el('cw').addEventListener('input',()=>upd(false));el('cd').addEventListener('input',()=>upd(false));upd(true)}
+
+/* ---------- report ---------- */
+function render(A,demo){
+  ro.disconnect();charts.clear();
+  const R=A.r,lv=(v,t)=>v<t[0]?t[1]:v<t[2]?t[3]:v<t[4]?t[5]:t[6];
+  const seg=[['--vlo','Molto bassa','< 54',R.vlo,'obiettivo < 1%'],['--lo','Bassa','54–69',R.lo,'obiettivo < 4% con la fascia < 54'],['--tgt','Nel range','70–180',R.tgt,'obiettivo > 70%'],['--hi','Alta','181–250',R.hi,'obiettivo < 25% con la fascia > 250'],['--vhi','Molto alta','> 250',R.vhi,'obiettivo < 5%']];
+  const tbr=R.vlo+R.lo,tar=R.hi+R.vhi,ok=R.tgt>70&&tbr<4&&R.vlo<1&&tar<25&&R.vhi<5;
+  const verdict=ok?'Tutti gli obiettivi di tempo nel range sono rispettati.':[R.tgt<=70?'tempo nel range sotto il 70%':'',tbr>=4||R.vlo>=1?'troppo tempo in ipoglicemia':'',tar>=25||R.vhi>=5?'troppo tempo sopra 180':''].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())+'.';
+  const T=A.trend,C=A.clus,hb=Array(8).fill(0);A.hyp.forEach(h=>hb[Math.floor(h.h/3)]++);const hmax=Math.max(1,...hb),weeks=A.days.length/7;
+  const sev=A.hyp.filter(h=>h.nad<54).length,noct=A.hyp.filter(h=>h.h<6).length;
+  const dawnM=median(A.dawn),dawnP=A.dawn.length?100*A.dawn.filter(v=>v>20).length/A.dawn.length:NaN;
+  const sl=C?(C.s<.25?'debole':C.s<.5?'moderata':'netta'):'';
+  $('#out').innerHTML=`
+<section class="band"><div class="wrap">
+<h2>${esc(ok?'Controllo nel target':'Dove intervenire')}</h2>
+<p class="verdict">${esc(verdict)}</p>
+<p class="note">${dlong(A.t0)} – ${dlong(A.t1)} · ${A.days.length} giorni · letture ogni ${A.step} minuti · sensore attivo ${pc(A.cov)} del tempo${A.P.mmol?' · valori convertiti da mmol/L':''}${demo?' · dati simulati':''}</p>
+<div class="tir">${seg.map(s=>`<i style="width:${s[3].toFixed(2)}%;background:var(${s[0]})" title="${s[1]}"></i>`).join('')}</div>
+<div class="leg">${seg.map(s=>`<div><span class="sw" style="background:var(${s[0]})"></span><b>${pc(s[3])}</b> ${s[1]} (${s[2]})<small>${s[4]}</small></div>`).join('')}</div>
+<div class="kpis">
+<div class="kpi"><b>${fmt(A.m)}</b><span>media, mg/dL</span></div>
+<div class="kpi"><b>${fmt(A.gmi,1)}%</b><span>GMI (stima di HbA1c)</span></div>
+<div class="kpi"><b>${fmt(A.cv,1)}%</b><span>CV, obiettivo ≤ 36%</span></div>
+<div class="kpi"><b>${fmt(A.gri)}</b><span>GRI, zona ${'ABCDE'[Math.min(4,Math.floor(A.gri/20))]} (A migliore)</span></div>
+</div></div></section>
+
+<section class="band"><div class="wrap">
+<h2>Profilo glicemico ambulatoriale</h2>
+<p class="note">Tutti i giorni sovrapposti: linea scura = mediana, fascia scura = 25°–75° percentile, fascia chiara = 5°–95°. Linee verdi: range 70–180 mg/dL.</p>
+<div class="fig"><svg id="agp" role="img" aria-label="Profilo AGP per ora del giorno"></svg></div>
+<h3>Per fascia oraria</h3>
+<div class="scroll"><table><thead><tr><th>Fascia</th><th class="n">Media</th><th class="n">CV</th><th class="n">Nel range</th><th class="n">&lt; 70</th><th class="n">&gt; 180</th></tr></thead>
+<tbody>${A.blocks.map(b=>`<tr><td>${b.nm} <span class="note">${b.lab}</span></td><td class="n">${fmt(b.m)}</td><td class="n">${fmt(b.cv,0)}%</td><td class="n">${pc(b.tir)}</td><td class="n">${pc(b.lo)}</td><td class="n">${pc(b.hi)}</td></tr>`).join('')}</tbody></table></div>
+<p>Effetto alba: tra il minimo notturno (00–05, medie orarie) e le 06–07 la glicemia sale in mediana di <b>${fmt(dawnM)} mg/dL</b>; salita oltre 20 mg/dL in ${pc(dawnP)} delle notti analizzate (${A.dawn.length}).</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Variabilità</h2>
+<div class="scroll"><table><thead><tr><th>Indice</th><th class="n">Valore</th><th>Come leggerlo</th></tr></thead><tbody>
+<tr><td>Deviazione standard</td><td class="n">${fmt(A.sd)} mg/dL</td><td class="ex">Dispersione complessiva attorno alla media.</td></tr>
+<tr><td>Coefficiente di variazione</td><td class="n">${fmt(A.cv,1)}%</td><td class="ex">≤ 36% = glicemia stabile (consenso internazionale).</td></tr>
+<tr><td>MAGE</td><td class="n">${fmt(A.mage)} mg/dL</td><td class="ex">Ampiezza media delle oscillazioni maggiori di 1 DS (picchi e valli).</td></tr>
+<tr><td>MODD</td><td class="n">${fmt(A.modd)} mg/dL</td><td class="ex">Quanto cambia la glicemia alla stessa ora tra un giorno e il successivo.</td></tr>
+<tr><td>CONGA 1 h</td><td class="n">${fmt(A.conga)} mg/dL</td><td class="ex">Variabilità a breve termine: DS delle variazioni in un’ora.</td></tr>
+<tr><td>LBGI</td><td class="n">${fmt(A.lbgi,1)}</td><td class="ex">Rischio di ipoglicemia: ${lv(A.lbgi,[1.1,'minimo',2.5,'basso',5,'moderato','alto'])}.</td></tr>
+<tr><td>HBGI</td><td class="n">${fmt(A.hbgi,1)}</td><td class="ex">Rischio di iperglicemia: ${lv(A.hbgi,[4.5,'basso',9,'moderato',1e9,'alto','alto'])}.</td></tr>
+<tr><td>GRI</td><td class="n">${fmt(A.gri)}</td><td class="ex">Indice composito 0–100 che pesa di più le ipoglicemie; zone A–E di 20 punti.</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Tendenze nel tempo</h2>
+${T?`<p class="note">Punti = media di ogni giorno con almeno il 70% di dati. Tratteggio arancio = tendenza (stimatore di Sen). Linee piene = livelli medi tra un cambio e l’altro; linee rosse = cambi rilevati.</p>
+<div class="fig s"><svg id="trend" role="img" aria-label="Media giornaliera nel tempo"></svg></div>
+<p>Tendenza: <b>${T.sen>=0?'+':''}${fmt(T.sen*30,1)} mg/dL ogni 30 giorni</b>. Test di Mann-Kendall: Z = ${fmt(T.Z,2)}, p ${pf(T.p)}${T.p<.05?' (tendenza significativa)':' (nessuna tendenza significativa)'}.</p>
+${T.segs.length>1?`<ul>${T.segs.slice(1).map((sg,j)=>`<li>Dal <b>${dlong(A.good[sg.a].t)}</b> la media giornaliera passa da ${fmt(T.segs[j].m)} a ${fmt(sg.m)} mg/dL (${sg.m>T.segs[j].m?'+':''}${fmt(sg.m-T.segs[j].m)}).</li>`).join('')}</ul>`:'<p>Nessun cambio di livello netto nel periodo.</p>'}
+<p class="note">I giorni consecutivi non sono indipendenti: tratta i valori p come indicativi, non come prove.</p>`:'<p>Servono almeno 10 giorni completi per l’analisi delle tendenze.</p>'}
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Tipi di giornata</h2>
+${C?`<p class="note">I giorni sono raggruppati per forma del profilo orario (k-means, numero di gruppi scelto con l’indice silhouette = ${fmt(C.s,2)}, struttura ${sl}).</p>
+<div class="fig s"><svg id="clus" role="img" aria-label="Profili medi dei tipi di giornata"></svg></div>
+<div class="scroll"><table><thead><tr><th>Tipo</th><th class="n">Giorni</th><th class="n">Media</th><th class="n">Nel range</th><th class="n">Weekend</th><th class="n">2ª metà periodo</th></tr></thead>
+<tbody>${C.groups.map((x,j)=>`<tr><td><span class="sw" style="background:${CC[j]}"></span>${'ABCD'[j]}</td><td class="n">${x.n}</td><td class="n">${fmt(x.mean)}</td><td class="n">${pc(x.tir)}</td><td class="n">${pc(x.we)}</td><td class="n">${pc(x.late)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">“Weekend” e “2ª metà periodo” dicono se un tipo di giornata si concentra in certi giorni o in un certo momento: per riferimento, i weekend sono circa il 29% dei giorni.</p>`:'<p>Servono almeno 12 giorni completi per raggruppare i profili.</p>'}
+</div></section>
+
+<section class="band"><div class="wrap two">
+<div><h2>Giorni della settimana</h2>
+<div class="bars"><div class="r h"><span>Giorno</span><span>Tempo nel range</span><span class="n">TIR</span><span class="n">Media</span></div>
+${A.wdS.map(w=>`<div class="r"><span>${WD[w.w]} · ${w.n} g</span><span class="t"><i style="width:${Number.isFinite(w.tir)?w.tir:0}%"></i></span><span class="n">${pc(w.tir)}</span><span class="n">${fmt(w.m)}</span></div>`).join('')}</div>
+${A.mw?`<p>Feriali ${fmt(A.wkM)} mg/dL, weekend ${fmt(A.weM)} mg/dL (Mann-Whitney sulle medie giornaliere: p ${pf(A.mw.p)}).</p>`:''}</div>
+<div><h2>Ipoglicemie</h2>
+<p class="note">Episodio = almeno 15 minuti consecutivi sotto 70 mg/dL.</p>
+<div class="kpis" style="margin-top:0"><div class="kpi"><b>${A.hyp.length}</b><span>episodi (${fmt(A.hyp.length/weeks,1)} a settimana)</span></div>
+<div class="kpi"><b>${sev}</b><span>con minimo &lt; 54</span></div>
+<div class="kpi"><b>${fmt(median(A.hyp.map(h=>h.dur)))}′</b><span>durata mediana</span></div>
+<div class="kpi"><b>${A.hyp.length?pc(100*noct/A.hyp.length):'–'}</b><span>notturni (00–06)</span></div></div>
+<div class="bars red">${hb.map((c,j)=>`<div class="r"><span>${String(j*3).padStart(2,'0')}–${String(j*3+3).padStart(2,'0')}</span><span class="t"><i style="width:${100*c/hmax}%"></i></span><span class="n">${c}</span><span></span></div>`).join('')}</div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Pasti e notti, solo dalla curva</h2>
+<p class="note">Funziona senza registrare niente. Un pasto è riconosciuto quando la glicemia sale di almeno 20 mg/dL in 30 minuti e di almeno 35 mg/dL in tutto; l’inizio è il punto in cui la curva si stacca dal minimo. Valori mediani; ${A.det.length} salite trovate.</p>
+<div class="scroll"><table><thead><tr><th>Momento</th><th class="n">Al giorno</th><th class="n">Salita</th><th class="n">Al picco</th><th class="n">Picco &gt; 180</th><th class="n">&gt; 180 dopo 3 h</th><th class="n">Ipo entro 5 h</th></tr></thead>
+<tbody>${A.dslot.map(x=>`<tr><td>${x.nm}</td><td class="n">${fmt(x.perDay,1)}</td><td class="n">${fmt(x.rise)}</td><td class="n">${fmt(x.tp)} min</td><td class="n">${pc(x.pk180)}</td><td class="n">${pc(x.h3)}</td><td class="n">${pc(x.late)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">“Fuori pasto” comprende spuntini e anche le risalite dopo un’ipoglicemia (correzione con zuccheri o rimbalzo).${A.recall?` Controllo: dei ${A.recall.n} pasti registrati nel file, ${pc(100*A.recall.ok/A.recall.n)} sono stati riconosciuti dalla sola curva.`:''}</p>
+${(()=>{const L=A.nights,dl=L.map(x=>x.delta),up=L.filter(x=>x.delta>30).length,dn=L.filter(x=>x.delta<-30).length,lo=L.filter(x=>x.lo<70).length,k=L.length;
+ if(k<5)return'<h3>Andamento notturno</h3><p>Servono almeno 5 notti complete senza pasti dopo le 21 per valutarlo.</p>';
+ const bins=[['< −60',-1e9,-60],['−60 / −30',-60,-30],['−30 / 0',-30,0],['0 / +30',0,30],['+30 / +60',30,60],['> +60',60,1e9]].map(([l,a,b])=>[l,dl.filter(v=>v>=a&&v<b).length]),bm=Math.max(1,...bins.map(b=>b[1]));
+ const msg=(up/k>.4?'Nelle notti senza cibo la glicemia tende a salire.':dn/k>.4?'Nelle notti senza cibo la glicemia tende a scendere.':'Nelle notti senza cibo la glicemia resta per lo più stabile.')+(lo/k>.1?' In '+pc(100*lo/k)+' di queste notti scende sotto 70.':'');
+ return`<h3>Andamento notturno, 01:00–05:00</h3>
+<p class="verdict">${msg}</p>
+<div class="kpis"><div class="kpi"><b>${k}</b><span>notti valutabili</span></div><div class="kpi"><b>${median(dl)>=0?'+':''}${fmt(median(dl))}</b><span>variazione mediana in 4 h, mg/dL</span></div>
+<div class="kpi"><b>${pc(100*(k-up-dn)/k)}</b><span>stabili (entro ±30)</span></div><div class="kpi"><b>${pc(100*lo/k)}</b><span>con valori &lt; 70</span></div></div>
+<div class="bars"><div class="r h"><span>Δ in 4 h</span><span>Notti</span><span class="n">N</span><span></span></div>${bins.map(([l,c])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${100*c/bm}%"></i></span><span class="n">${c}</span><span></span></div>`).join('')}</div>
+<p class="note">Una notte senza cibo che resta entro ±30 mg/dL è il criterio classico per dire che la lenta “tiene”. Una salita o discesa costante è il tipo di schema da portare al diabetologo per valutare la dose di lenta: questa pagina non lo decide. Restano escluse le notti con un pasto rilevato dopo le 21.</p>`})()}
+<p class="note">Registrazioni trovate nel file: ${A.P.nIns} dosi di rapida, ${A.P.nLng} di lenta, ${A.P.meals.length} pasti con carboidrati.${A.P.cols?` Colonne del CSV usate: rapida «${esc(A.P.cols.rapida||'nessuna')}», lenta «${esc(A.P.cols.lenta||'nessuna')}», carboidrati «${esc(A.P.cols.carbo||'nessuna')}».`:''} Con 2–4 settimane di registrazioni si potranno stimare rapporto insulina/carboidrati, fattore di correzione e basale.</p>
+</div></section>
+
+${learnHTML(A,demo)}
+
+<section class="band"><div class="wrap">
+<h2>Risposta ai pasti registrati</h2>
+${A.nMeals?`<p class="note">Per ogni pasto registrato con i carboidrati: picco entro 3 ore meno il valore al momento del pasto (valori mediani; ${A.nMeals} pasti analizzabili su ${A.nRaw}).</p>
+<div class="scroll"><table><thead><tr><th>Pasto</th><th class="n">N</th><th class="n">Carboidrati</th><th class="n">Escursione</th><th class="n">Tempo al picco</th><th class="n">mg/dL per 10 g</th></tr></thead>
+<tbody>${A.mg.map(x=>`<tr><td>${x.nm}</td><td class="n">${x.n}</td><td class="n">${fmt(x.c)} g</td><td class="n">${fmt(x.exc)}</td><td class="n">${fmt(x.tp)} min</td><td class="n">${fmt(x.per10,1)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">L’escursione dipende anche dall’insulina fatta e da cosa c’era nel piatto: è una descrizione, non un rapporto insulina/carboidrati.</p>`:'<p>Nel file non ci sono pasti con carboidrati. Se li registri nell’app Libre, qui comparirà la risposta glicemica per colazione, pranzo e cena.</p>'}
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Metodo e limiti</h2>
+<ul><li>Si usano le letture storiche del sensore (quelle automatiche); le scansioni solo se mancano le storiche. Date lette come ${A.P.order}.</li>
+<li>AGP: percentili in intervalli di 15 minuti, lisciati con media mobile su 75 minuti.</li>
+<li>Tendenza: Mann-Kendall e pendenza di Sen sulle medie giornaliere. Cambi di livello: segmentazione binaria con segmenti di almeno 7 giorni e penalità di tipo BIC.</li>
+<li>Tipi di giornata: k-means (da 2 a 4 gruppi) sui 24 valori orari di ogni giorno completo.</li>
+<li>Il sensore misura il liquido interstiziale, con qualche minuto di ritardo rispetto al sangue: picchi e valli rapidi risultano attenuati.</li></ul>
+</div></section>`;
+  chart('#agp',agpSVG(A));wireCalc(A);wireBasal(A,()=>{const y=window.scrollY;A.L=learn(A);render(A,demo);window.scrollTo(0,y)});if(T)chart('#trend',trendSVG(A));if(C)chart('#clus',clusSVG(A));
+}
+
+/* ---------- dati demo (paziente virtuale, formato CSV LibreView) ---------- */
+/* paziente virtuale: ISF vero 45 mg/dL/U (38 dal giorno 36), I/C veri 7/10/12 g/U.
+   Il paziente usa però 9/10/10 e corregge con ISF 50: colazione sottodosata, cena sovradosata.
+   Spuntini e correzioni di ipo non registrati; curva insulinica vera diversa da quella del modello. */
+const TRUTH={isf:'45 → 41',icr:[7,10,12],basal:'Tresiba alle 22, 18–22 U a seconda della settimana'};
+function demoCSV(seed=11){
+  const r=rng(seed),start=Date.UTC(2026,8,1),D=63,ICR=[7,10,12],UICR=[9,10,10],TAU=[35,45,65],ev=[],isfD=[],offs=[];let off=0;
+  for(let d=0;d<D;d++){const t0=start+d*DAY,wd=new Date(t0).getUTCDay(),we=wd==0||wd==6;off=.6*off+gauss(r)*1.2;offs.push(off);isfD.push((d>=36?41:45)*(1+.07*gauss(r)));
+    [[7.25+(we?1.5:0),35,8],[13+gauss(r)*.4,60,15],[20+gauss(r)*.5,70,15]].forEach(([h,gm,sd],k)=>ev.push({t:t0+(h+gauss(r)*.3)*36e5,g:Math.max(10,Math.round(gm+gauss(r)*sd)),tau:TAU[k]*(.8+.4*r()),s:k,log:true}));
+    if(r()<.3)ev.push({t:t0+(16+r()*2)*36e5,g:15+Math.round(r()*15),tau:30,s:1,log:false})}
+  ev.sort((a,b)=>a.t-b.t);
+  const TB={on:120,T:1560,off:120},WK=[20,18,22,20,22,18,20,21,19,20],lg=[];
+  for(let d=-2;d<D;d++)lg.push({t:start+d*DAY+(22+gauss(r)*.3)*36e5,u:WK[Math.floor((d+2)/7)%WK.length]});
+  const p=x=>String(x).padStart(2,'0'),ts=t=>{const d=new Date(t);return p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())+'-'+d.getUTCFullYear()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes())};
+  const rows=[],row=(t,ty,col,v)=>{const a=new Array(19).fill('');a[0]='FreeStyle Libre 3';a[1]='DEMO';a[2]=ts(t);a[3]=ty;a[col]=v;rows.push(a.join(','))};
+  const meals=[],doses=[];let gl=125,e=0,gap=0,ei=0,lastT=-1e13,lastD=-1e13;
+  for(let i=0;i<D*288;i++){const t=start+i*3e5,d=Math.floor(i/288),h=(i%288)/12,isf=isfD[d];
+    while(ei<ev.length&&ev[ei].t<=t){const m=ev[ei++];meals.push(m);if(m.log){row(m.t,5,9,m.g);let u=m.g/UICR[m.s]+(gl>180?(gl-110)/50:0);u=Math.round(u*(.9+.2*r())*2)/2;const td=m.t-r()*6e5;doses.push({t:td,u});row(td,4,7,u);lastD=td}}
+    if(gl>240&&t-lastD>3*36e5){const u=Math.round((gl-120)/50*2)/2;doses.push({t,u});row(t,4,7,u);lastD=t}
+    if(gl<68&&t-lastT>45*6e4){meals.push({t,g:15,tau:15,s:slotOf(h),log:false});lastT=t}
+    let dg=(37.5+7*Math.exp(-(((h-6)/1.4)**2))-.5+offs[d])*5/60+gauss(r)*1.2;
+    for(const o of lg){const a=(t-o.t)/6e4;if(a<=0||a>TB.T+5)continue;dg-=isf*o.u*(baseF(a,TB)-baseF(a-5,TB))}
+    for(const o of doses){const a=(t-o.t)/6e4;if(a<=0||a>335)continue;dg-=isf*o.u*(iobF(a-5,330,65)-iobF(a,330,65))}
+    for(const m of meals){const a=(t-m.t)/6e4;if(a<=0||a>8*m.tau)continue;dg+=isf/ICR[m.s]*m.g*(carbF(a,m.tau)-carbF(a-5,m.tau))}
+    gl=Math.min(400,Math.max(40,gl+dg));e=.85*e+gauss(r)*2.5;
+    if(gap>0){gap--;continue}if(i&&i%(288*14)==0)gap=12;else if(r()<.0012)gap=12+Math.floor(r()*24);
+    row(t,0,4,Math.round(Math.min(400,Math.max(40,gl+e))))}
+  for(const o of lg)if(o.t>=start)row(o.t,4,12,o.u);
+  return'Glucose Data,Generated on,11-03-2026 09:00 UTC,Generated by,Demo\nDevice,Serial Number,Device Timestamp,Record Type,Historic Glucose mg/dL,Scan Glucose mg/dL,Non-numeric Rapid-Acting Insulin,Rapid-Acting Insulin (units),Non-numeric Food,Carbohydrates (grams),Carbohydrates (servings),Non-numeric Long-Acting Insulin,Long-Acting Insulin Value (units),Notes,Strip Glucose mg/dL,Ketone mmol/L,Meal Insulin (units),Correction Insulin (units),User Change Insulin (units)\n'+rows.join('\n');
+}
+
+let RUNID=0;
+function run(texts,demo,name,readMs){const st=$('#status');st.className='';if(!Array.isArray(texts))texts=[texts];const t0=performance.now();
+  const id=++RUNID;try{const A=analyze(mergeP(texts.map(parseAny)));A.L=null;A.pending=true;render(A,demo);
+    setTimeout(()=>{if(id!==RUNID)return;try{A.L=learn(A)}catch(e){A.L=null}A.pending=false;const y=window.scrollY;render(A,demo);window.scrollTo(0,y)},60);st.textContent=demo?'Dati simulati di un paziente virtuale: carica i tuoi file per vedere i tuoi.':'Analizzato: '+name+' ('+A.n.toLocaleString('it-IT')+' letture'+(A.P.guessed?', '+A.P.guessed+' dosi assegnate a rapida o Tresiba in base all’orario':'')+').'+(demo?'':' Tempi: '+(readMs!=null?'lettura file '+fmt(readMs/1000,1)+' s, ':'')+'analisi '+fmt((performance.now()-t0)/1000,1)+' s.')}
+  catch(err){st.className='err';st.textContent='Non riesco a leggere il file. '+(err&&err.message||'')}}
+$('#file').addEventListener('change',e=>{const fs=[...e.target.files];if(!fs.length)return;const tr=performance.now();$('#status').className='';$('#status').textContent='Lettura del file…';Promise.all(fs.map(readFile)).then(ts=>{const readMs=performance.now()-tr;$('#status').textContent='Analisi in corso… (file letto in '+fmt(readMs/1000,1)+' s)';setTimeout(()=>{const names=fs.map(f=>f.name);if(APPTXT){ts.unshift(APPTXT);names.unshift('Apple Salute')}LAST={ts,name:names.join(' + ')};run(ts,false,LAST.name,readMs)},30)}).catch(err=>{$('#status').className='err';$('#status').textContent='iOS non mi lascia leggere il file ('+(err&&err.message||err)+'). Prova ad aprire questa pagina in Safari, oppure sposta il file in File → Sul mio iPhone e sceglilo da lì.'});e.target.value=''});
+let LAST=null,APPTXT=null;
+/* lettura del file con ripieghi: text(), poi FileReader, poi arrayBuffer */
+const readFile=f=>f.text().catch(()=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsText(f)})).catch(()=>f.arrayBuffer().then(b=>new TextDecoder('utf-8').decode(b)));
+/* app iPhone: la parte nativa legge Apple Salute e chiama queste funzioni */
+window.loadFromApp=txt=>{APPTXT=txt;const t=new Date(),name='Apple Salute, aggiornato alle '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');LAST={ts:[txt],name};run([txt],false,name)};
+window.setTresiba=(hhmm,u)=>{const p=String(hhmm||'22:00').split(':');TRES={h:+p[0]+(+(p[1]||0))/60,u:+u||0};try{$('#th').value=String(p[0]).padStart(2,'0')+':'+String(p[1]||'00').padStart(2,'0');if(TRES.u)$('#tu').value=TRES.u}catch(e){}};
+window.appError=msg=>{const st=$('#status');st.className='err';st.textContent='Non riesco a leggere da Salute: '+msg};
+$('#tres').addEventListener('submit',e=>{e.preventDefault();TRES={h:+$('#th').value.split(':')[0]+(+($('#th').value.split(':')[1]||0))/60,u:+$('#tu').value||0};try{localStorage.setItem('tresiba',JSON.stringify(TRES))}catch(err){}if(LAST)run(LAST.ts,false,LAST.name);else $('#status').textContent='Impostazioni Tresiba salvate.'});
+$('#demo').addEventListener('click',()=>{$('#status').textContent='Preparo i dati demo…';setTimeout(()=>run(demoCSV(),true),30)});
+{const hh=Math.floor(TRES.h),mm=Math.round((TRES.h-hh)*60);$('#th').value=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');if(TRES.u)$('#tu').value=TRES.u}
+$('#out').innerHTML='<section class="band"><div class="wrap"><h2>Carica i tuoi dati</h2><p>Tocca <b>Carica i tuoi file</b> e scegli il CSV di LibreView e/o glicemia.txt. Per vedere come funziona senza i tuoi dati, tocca <b>Dati demo</b>.</p></div></section>';
+}
+</script>
+</body>
+</html>
