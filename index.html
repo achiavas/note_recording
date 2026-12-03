@@ -60,8 +60,9 @@ svg text{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute)}
 .grid{stroke:var(--line)}.zone{fill:var(--zone)}
 .b1{fill:var(--band1)}.b2{fill:var(--band2)}.med{fill:none;stroke:var(--medc);stroke-width:2.5}
 .lim{stroke:var(--tgt);stroke-width:1.5;stroke-dasharray:5 3}
-.dl{fill:none;stroke:var(--mute);opacity:.5}.dp{fill:var(--ink)}
-.sen{stroke:var(--vhi);stroke-width:2;stroke-dasharray:6 4}.segm{stroke:var(--medc);stroke-width:3.5}.cp{stroke:var(--lo);stroke-dasharray:3 3}
+.dl{fill:none;stroke:var(--mute);opacity:.5}.dp{fill:var(--ink)}.dpm{opacity:.35}.halo{stroke:var(--bg);stroke-linecap:round}
+.sen{stroke:var(--vhi);stroke-width:3.5;stroke-dasharray:9 6;stroke-linecap:round}.segm{stroke:var(--tgt);stroke-width:5;stroke-linecap:round}.cp{stroke:var(--lo);stroke-width:1.5;stroke-dasharray:4 4}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 2px}.tleg span{display:inline-flex;align-items:center;gap:6px}.tleg i{display:inline-block;width:22px;height:0;border-top:5px solid var(--tgt);border-radius:3px}.tleg i.lt{border-top:3.5px dashed var(--vhi)}.tleg i.lc{width:0;height:14px;border-top:0;border-left:2px dashed var(--lo)}.tleg i.lp{width:7px;height:7px;border:0;border-radius:50%;background:var(--ink);opacity:.5}
 .bars{display:grid;gap:2px;font-size:14px}
 .bars .r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em 4.5em;gap:10px;align-items:center;padding:3px 0}
 .bars .r.h{color:var(--mute);font-size:13px}
@@ -72,6 +73,8 @@ svg text{font:12px "IBM Plex Sans",sans-serif;fill:var(--mute)}
 details{border:1px solid var(--line);border-radius:10px;padding:0 14px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
 ul{padding-left:1.2em;max-width:72ch}li{margin:4px 0}
+abbr.gl{text-decoration:underline dotted;text-underline-offset:3px;cursor:help;border-radius:3px}abbr.gl:focus-visible{outline:2px solid var(--tgt);outline-offset:2px}
+#tip{position:absolute;z-index:50;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.45;padding:10px 12px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 footer{font-size:13px;color:var(--mute);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;margin:8px 0 16px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
@@ -415,9 +418,13 @@ const trendSVG=A=>(W,H)=>{const T=A.trend,m={l:34,r:10,t:10,b:24},xs=T.x,ys=T.y,
   const X=d=>m.l+(W-m.l-m.r)*(d-x0)/((x1-x0)||1),Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));let s='';
   for(const v of niceTicks(lo,hi,4))s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;
   const nt=W<520?3:6;for(let j=0;j<nt;j++){const d=Math.round(x0+(x1-x0)*j/(nt-1));s+=`<text x="${X(d)}" y="${H-6}" text-anchor="${j==0?'start':j==nt-1?'end':'middle'}">${dlab(A.day0+d*DAY)}</text>`}
-  s+=`<polyline class="dl" points="${xs.map((d,j)=>X(d).toFixed(1)+','+Y(ys[j]).toFixed(1)).join(' ')}"/>`+xs.map((d,j)=>`<circle class="dp" cx="${X(d).toFixed(1)}" cy="${Y(ys[j]).toFixed(1)}" r="2.6"/>`).join('');
-  s+=`<line class="sen" x1="${X(x0)}" x2="${X(x1)}" y1="${Y(T.ic+T.sen*x0)}" y2="${Y(T.ic+T.sen*x1)}"/>`;
-  T.segs.forEach((sg,j)=>{const a=xs[sg.a],b=xs[sg.b-1];s+=`<line class="segm" x1="${X(a)}" x2="${X(b)}" y1="${Y(sg.m)}" y2="${Y(sg.m)}"/>`;if(j)s+=`<line class="cp" x1="${X(a)}" x2="${X(a)}" y1="${m.t}" y2="${H-m.b}"/>`});
+  const many=xs.length>60,rr=xs.length>150?1.7:many?2.1:2.6;
+  if(!many)s+=`<polyline class="dl" points="${xs.map((d,j)=>X(d).toFixed(1)+','+Y(ys[j]).toFixed(1)).join(' ')}"/>`;
+  s+=xs.map((d,j)=>`<circle class="dp${many?' dpm':''}" cx="${X(d).toFixed(1)}" cy="${Y(ys[j]).toFixed(1)}" r="${rr}"/>`).join('');
+  T.segs.forEach((sg,j)=>{if(j){const a=xs[sg.a];s+=`<line class="cp" x1="${X(a)}" x2="${X(a)}" y1="${m.t}" y2="${H-m.b}"/>`}});
+  T.segs.forEach(sg=>{const a=xs[sg.a],b=xs[sg.b-1],y=Y(sg.m).toFixed(1);s+=`<line class="halo" x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}" stroke-width="9"/><line class="segm" x1="${X(a)}" x2="${X(b)}" y1="${y}" y2="${y}"/>`});
+  const sy0=Y(T.ic+T.sen*x0).toFixed(1),sy1=Y(T.ic+T.sen*x1).toFixed(1);
+  s+=`<line class="halo" x1="${X(x0)}" x2="${X(x1)}" y1="${sy0}" y2="${sy1}" stroke-width="8"/><line class="sen" x1="${X(x0)}" x2="${X(x1)}" y1="${sy0}" y2="${sy1}"/>`;
   return s};
 const clusSVG=A=>(W,H)=>{const Gs=A.clus.groups,m={l:34,r:18,t:10,b:24},all=Gs.flatMap(x=>x.c),lo=Math.min(60,Math.min(...all)-10),hi=Math.max(200,Math.max(...all)+10);
   const X=h=>m.l+(W-m.l-m.r)*h/24,Y=v=>m.t+(H-m.t-m.b)*(1-(v-lo)/(hi-lo));let s=hourAxis(X,W,H,m);
@@ -507,6 +514,52 @@ function wireCalc(A){const L=A.L;if(!L||!L.beta)return;const el=id=>document.get
     const f=charts.get(el('cpred'));if(f)f()};
   chart('#cpred',draw);['cg','cb','cs','cu','cm','ct'].forEach(i=>el(i).addEventListener('input',()=>upd(true)));el('cw').addEventListener('input',()=>upd(false));el('cd').addEventListener('input',()=>upd(false));upd(true)}
 
+
+/* ---------- glossario: sigle toccabili ---------- */
+const GLOSS={
+ 'TIR':'Time in Range: percentuale di tempo con la glicemia tra 70 e 180 mg/dL. Obiettivo: più del 70%.',
+ 'GMI':'Glucose Management Indicator: stima dell’emoglobina glicata (HbA1c) calcolata dalla media del sensore. Può differire dall’HbA1c del laboratorio.',
+ 'CV':'Coefficiente di variazione: deviazione standard divisa per la media, in %. Dice quanto oscilla la glicemia. Obiettivo: 36% o meno.',
+ 'DS':'Deviazione standard: di quanto, in media, i valori si allontanano dalla media (mg/dL).',
+ 'GRI':'Glycemia Risk Index: punteggio da 0 a 100 che riassume il rischio di ipo e iperglicemia, pesando di più le ipo. Zone da A (migliore) a E.',
+ 'MAGE':'Mean Amplitude of Glycemic Excursions: ampiezza media delle oscillazioni grandi, cioè picchi e valli che superano una deviazione standard.',
+ 'MODD':'Mean Of Daily Differences: differenza media tra la glicemia alla stessa ora in due giorni consecutivi. Più è bassa, più i giorni si somigliano.',
+ 'CONGA':'Continuous Overall Net Glycemic Action: qui misura la variabilità a breve termine, cioè quanto cambia la glicemia nell’arco di un’ora.',
+ 'LBGI':'Low Blood Glucose Index: indice del rischio di ipoglicemia. Sotto 1,1 minimo, 1,1–2,5 basso, 2,5–5 moderato, oltre 5 alto.',
+ 'HBGI':'High Blood Glucose Index: indice del rischio di iperglicemia. Sotto 4,5 basso, 4,5–9 moderato, oltre 9 alto.',
+ 'AGP':'Ambulatory Glucose Profile: il grafico standard che sovrappone tutti i giorni ora per ora, con la mediana e le fasce dei percentili.',
+ 'I/C':'Rapporto insulina/carboidrati: quanti grammi di carboidrati copre 1 unità di Humalog.',
+ 'BIC':'Bayesian Information Criterion: criterio statistico che penalizza i modelli troppo complicati. Qui evita di segnalare cambi di livello dovuti al caso.',
+ 'CSV':'Comma-Separated Values: il file di testo con i tuoi dati che scarichi da LibreView.'};
+const GLRX=/\b(TIR|GMI|CV|DS|GRI|MAGE|MODD|CONGA|LBGI|HBGI|AGP|I\/C|BIC|CSV)\b/g;
+function glossarize(root){if(!root)return;const skip=/^(SCRIPT|STYLE|SVG|TEXT|INPUT|SELECT|OPTION|TEXTAREA|CODE|BUTTON|LABEL|ABBR)$/i,nodes=[];
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{for(let p=n.parentNode;p&&p!==root.parentNode;p=p.parentNode){if(p.nodeType===1&&(skip.test(p.nodeName)||p.namespaceURI==='http://www.w3.org/2000/svg'))return NodeFilter.FILTER_REJECT}GLRX.lastIndex=0;return GLRX.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+  while(w.nextNode())nodes.push(w.currentNode);
+  for(const n of nodes){const f=document.createDocumentFragment(),t=n.nodeValue;let last=0;GLRX.lastIndex=0;let m;
+    while((m=GLRX.exec(t))){if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));const a=document.createElement('abbr');a.className='gl';a.tabIndex=0;a.textContent=m[1];a.dataset.k=m[1];a.setAttribute('role','button');a.setAttribute('aria-label',m[1]+': '+GLOSS[m[1]]);f.appendChild(a);last=m.index+m[0].length}
+    if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));n.parentNode.replaceChild(f,n)}}
+const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);let tipFor=null;
+const showTip=el=>{tip.textContent=GLOSS[el.dataset.k]||'';tip.hidden=false;tipFor=el;const r=el.getBoundingClientRect(),W=Math.min(320,document.documentElement.clientWidth-24);tip.style.width=W+'px';
+  let x=r.left+window.scrollX+r.width/2-W/2;x=Math.max(12+window.scrollX,Math.min(x,window.scrollX+document.documentElement.clientWidth-W-12));tip.style.left=x+'px';tip.style.top=(r.bottom+window.scrollY+8)+'px'};
+const hideTip=()=>{tip.hidden=true;tipFor=null};
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('abbr.gl');if(g){e.preventDefault();if(tipFor===g)hideTip();else showTip(g)}else if(!tip.contains(e.target))hideTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();const g=e.target.closest&&e.target.closest('abbr.gl');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showTip(g)}});
+document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('abbr.gl');if(g&&matchMedia('(hover:hover)').matches)showTip(g)});
+document.addEventListener('mouseout',e=>{const g=e.target.closest&&e.target.closest('abbr.gl');if(g&&matchMedia('(hover:hover)').matches)hideTip()});
+window.addEventListener('scroll',()=>{if(tipFor)showTip(tipFor)},{passive:true});
+
+
+/* frasi automatiche sui tipi di giornata */
+function dayInsights(C){const G=C.groups,L='ABCD',out=[],h2=h=>String(h).padStart(2,'0');
+  if(G.length>=2){const byT=G.map((g,j)=>({g,j})).sort((a,b)=>b.g.tir-a.g.tir),best=byT[0],worst=byT[byT.length-1];
+    let bh=0,bd=-1e9;for(let h=0;h<24;h++){let d=0;for(let k=0;k<3;k++)d+=worst.g.c[(h+k)%24]-best.g.c[(h+k)%24];if(d>bd){bd=d;bh=h}}
+    out.push(`Il tipo <b>${L[worst.j]}</b> è quello che va peggio (${pc(worst.g.tir)} nel range, contro ${pc(best.g.tir)} del tipo <b>${L[best.j]}</b>). La differenza è soprattutto <b>tra le ${h2(bh)} e le ${h2((bh+3)%24)}</b>: in media ${bd>0?'+':''}${fmt(bd/3)} mg/dL.`)}
+  G.forEach((g,j)=>{if(g.n<5)return;if(g.we>=45)out.push(`Il tipo <b>${L[j]}</b> capita spesso nel <b>weekend</b> (${pc(g.we)} dei suoi giorni): conta la routine del fine settimana.`);else if(g.we<=12)out.push(`Il tipo <b>${L[j]}</b> è quasi solo nei <b>giorni feriali</b> (weekend ${pc(g.we)}).`)});
+  G.forEach((g,j)=>{if(g.n<5)return;if(g.late>=70)out.push(`Il tipo <b>${L[j]}</b> è diventato <b>più frequente di recente</b> (${pc(g.late)} dei suoi giorni sono nella seconda metà del periodo): è cambiato qualcosa?`);else if(g.late<=30)out.push(`Il tipo <b>${L[j]}</b> era frequente <b>all’inizio</b> del periodo e ora capita meno (${pc(g.late)} nella seconda metà).`)});
+  if(C.s<.25)out.push('I tipi sono <b>poco distinti</b> (struttura debole): le tue giornate si somigliano, quindi prendi queste differenze con cautela.');
+  if(out.length===1)out.push('Nessun tipo è legato in modo evidente al weekend o a un periodo particolare.');
+  return out}
+
 /* ---------- report ---------- */
 function render(A,demo){
   ro.disconnect();charts.clear();
@@ -558,20 +611,22 @@ function render(A,demo){
 
 <section class="band"><div class="wrap">
 <h2>Tendenze nel tempo</h2>
-${T?`<p class="note">Punti = media di ogni giorno con almeno il 70% di dati. Tratteggio arancio = tendenza (stimatore di Sen). Linee piene = livelli medi tra un cambio e l’altro; linee rosse = cambi rilevati.</p>
+${T?`<p class="note">La glicemia media di ogni giorno, dal primo all’ultimo: serve a vedere se nel tempo stai migliorando o peggiorando, e quando è cambiato qualcosa.</p>
+<div class="tleg"><span><i class="lp"></i>media di un giorno</span><span><i></i>livello medio del periodo</span><span><i class="lt"></i>tendenza</span><span><i class="lc"></i>cambio di livello</span></div>
 <div class="fig s"><svg id="trend" role="img" aria-label="Media giornaliera nel tempo"></svg></div>
-<p>Tendenza: <b>${T.sen>=0?'+':''}${fmt(T.sen*30,1)} mg/dL ogni 30 giorni</b>. Test di Mann-Kendall: Z = ${fmt(T.Z,2)}, p ${pf(T.p)}${T.p<.05?' (tendenza significativa)':' (nessuna tendenza significativa)'}.</p>
-${T.segs.length>1?`<ul>${T.segs.slice(1).map((sg,j)=>`<li>Dal <b>${dlong(A.good[sg.a].t)}</b> la media giornaliera passa da ${fmt(T.segs[j].m)} a ${fmt(sg.m)} mg/dL (${sg.m>T.segs[j].m?'+':''}${fmt(sg.m-T.segs[j].m)}).</li>`).join('')}</ul>`:'<p>Nessun cambio di livello netto nel periodo.</p>'}
-<p class="note">I giorni consecutivi non sono indipendenti: tratta i valori p come indicativi, non come prove.</p>`:'<p>Servono almeno 10 giorni completi per l’analisi delle tendenze.</p>'}
+<p><b>Tendenza:</b> la media ${Math.abs(T.sen*30)<1?'è <b>stabile</b>':T.sen>0?'<b>sale</b> di '+fmt(T.sen*30,1)+' mg/dL al mese':'<b>scende</b> di '+fmt(-T.sen*30,1)+' mg/dL al mese'}${T.p<.05?', ed è una tendenza probabilmente reale':', ma potrebbe essere solo variazione casuale'} <span class="note">(Mann-Kendall p ${pf(T.p)})</span>.</p>
+${T.segs.length>1?`<p><b>Cambi di livello</b> (linee rosse):</p><ul>${T.segs.slice(1).map((sg,j)=>`<li>Dal <b>${dlong(A.good[sg.a].t)}</b> la media ${sg.m>T.segs[j].m?'sale':'scende'} da ${fmt(T.segs[j].m)} a ${fmt(sg.m)} mg/dL (${sg.m>T.segs[j].m?'+':''}${fmt(sg.m-T.segs[j].m)}). È cambiato qualcosa in quei giorni?</li>`).join('')}</ul>`:'<p><b>Cambi di livello:</b> nessuno netto nel periodo.</p>'}
+`:'<p>Servono almeno 10 giorni completi per l’analisi delle tendenze.</p>'}
 </div></section>
 
 <section class="band"><div class="wrap">
 <h2>Tipi di giornata</h2>
-${C?`<p class="note">I giorni sono raggruppati per forma del profilo orario (k-means, numero di gruppi scelto con l’indice silhouette = ${fmt(C.s,2)}, struttura ${sl}).</p>
+${C?`<p class="note">I giorni con un andamento simile sono raggruppati in tipi. Ogni linea è la giornata media di un tipo: dove le linee si separano, lì sta la differenza tra giornate buone e cattive.</p>
 <div class="fig s"><svg id="clus" role="img" aria-label="Profili medi dei tipi di giornata"></svg></div>
 <div class="scroll"><table><thead><tr><th>Tipo</th><th class="n">Giorni</th><th class="n">Media</th><th class="n">Nel range</th><th class="n">Weekend</th><th class="n">2ª metà periodo</th></tr></thead>
 <tbody>${C.groups.map((x,j)=>`<tr><td><span class="sw" style="background:${CC[j]}"></span>${'ABCD'[j]}</td><td class="n">${x.n}</td><td class="n">${fmt(x.mean)}</td><td class="n">${pc(x.tir)}</td><td class="n">${pc(x.we)}</td><td class="n">${pc(x.late)}</td></tr>`).join('')}</tbody></table></div>
-<p class="note">“Weekend” e “2ª metà periodo” dicono se un tipo di giornata si concentra in certi giorni o in un certo momento: per riferimento, i weekend sono circa il 29% dei giorni.</p>`:'<p>Servono almeno 12 giorni completi per raggruppare i profili.</p>'}
+<h3>Cosa dicono i tuoi dati</h3><ul>${dayInsights(C).map(t=>`<li>${t}</li>`).join('')}</ul>
+<p class="note">Come leggere la tabella: “Weekend” oltre il 29% (la quota normale di sabati e domeniche) vuol dire che quel tipo dipende dalla routine del fine settimana; “2ª metà periodo” lontano dal 50% vuol dire che è diventato più frequente, o più raro, di recente. Metodo: k-means sui 24 valori orari, numero di tipi scelto con la silhouette (${fmt(C.s,2)}, struttura ${sl}).</p>`:'<p>Servono almeno 12 giorni completi per raggruppare i profili.</p>'}
 </div></section>
 
 <section class="band"><div class="wrap two">
@@ -625,7 +680,7 @@ ${A.nMeals?`<p class="note">Per ogni pasto registrato con i carboidrati: picco e
 <li>Tipi di giornata: k-means (da 2 a 4 gruppi) sui 24 valori orari di ogni giorno completo.</li>
 <li>Il sensore misura il liquido interstiziale, con qualche minuto di ritardo rispetto al sangue: picchi e valli rapidi risultano attenuati.</li></ul>
 </div></section>`;
-  chart('#agp',agpSVG(A));wireCalc(A);wireBasal(A,()=>{const y=window.scrollY;A.L=learn(A);render(A,demo);window.scrollTo(0,y)});if(T)chart('#trend',trendSVG(A));if(C)chart('#clus',clusSVG(A));
+  chart('#agp',agpSVG(A));wireCalc(A);wireBasal(A,()=>{const y=window.scrollY;A.L=learn(A);render(A,demo);window.scrollTo(0,y)});if(T)chart('#trend',trendSVG(A));if(C)chart('#clus',clusSVG(A));glossarize($('#out'));
 }
 
 /* ---------- dati demo (paziente virtuale, formato CSV LibreView) ---------- */
@@ -684,6 +739,7 @@ window.appError=msg=>{const st=$('#status');st.className='err';st.textContent='N
 $('#tres').addEventListener('submit',e=>{e.preventDefault();TRES={h:+$('#th').value.split(':')[0]+(+($('#th').value.split(':')[1]||0))/60,u:+$('#tu').value||0};try{localStorage.setItem('tresiba',JSON.stringify(TRES))}catch(err){}if(LAST)run(LAST.ts,false,LAST.name);else if(SAVED)run([],false,'dati salvati sul telefono');else $('#status').textContent='Impostazioni Tresiba salvate.'});
 $('#demo').addEventListener('click',()=>{$('#status').textContent='Preparo i dati demo…';setTimeout(()=>run(demoCSV(),true),30)});
 {const hh=Math.floor(TRES.h),mm=Math.round((TRES.h-hh)*60);$('#th').value=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');if(TRES.u)$('#tu').value=TRES.u}
+glossarize(document.querySelector('header'));glossarize(document.querySelector('footer'));
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 /* dati passati dal Comando nell'indirizzo (#d=…): la parte dopo # non arriva mai al server */
 let HASH=null;const takeHash=()=>{try{const h=location.hash;if(h.startsWith('#d=')){HASH=decodeURIComponent(h.slice(3).replace(/\+/g,'%20'));history.replaceState(null,'',location.pathname+location.search)}}catch(e){HASH=null}};takeHash();
