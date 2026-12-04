@@ -14,30 +14,42 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#131715,#e6ebe8);--mute:light-dark(#5a6560,#98a59f);
 --line:light-dark(#dde4e0,#25302b);--panel:light-dark(#f2f6f4,#17201c);--zone:light-dark(#eef7f1,#132219);
---strip:light-dark(#0f5e3c,#0c3a27);--tgt:light-dark(#2a9657,#4cbb79);--medc:light-dark(#0b4a2f,#86dba7);
---band1:light-dark(#cde5d6,#1d3a2a);--band2:light-dark(#86c39e,#2e6a47);
+--strip:light-dark(#1f6fb2,#2b78bd);--hink:light-dark(#0b2a45,#e3f0fa);--tgt:light-dark(#2a9657,#4cbb79);--medc:light-dark(#0d4f86,#8cc4f0);
+--band1:light-dark(#d3e6f6,#1b3550);--band2:light-dark(#8fc0e6,#2c5f8c);
 --vlo:#8e1414;--lo:#d83a34;--hi:#f0b323;--vhi:#e5721a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
-header{background:var(--strip);color:#fff;padding:calc(env(safe-area-inset-top) + 28px) max(5vw,16px) 26px}
+header{background:linear-gradient(135deg,light-dark(#e6f3fc,#0f2a40) 0%,light-dark(#9fd0f1,#1d5583) 100%);color:var(--hink);padding:calc(env(safe-area-inset-top) + 28px) max(5vw,16px) 26px}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;font-weight:600;text-wrap:balance}
 h2{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:600;text-wrap:balance}
 h3{font-size:16px;margin:18px 0 6px;font-weight:600}
 .lead{max-width:62ch;margin:0;opacity:.92}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;font:500 16px/1 "IBM Plex Sans",sans-serif;display:inline-flex;align-items:center;cursor:pointer;border:1.5px solid #fff;background:#fff;color:#0f5e3c}
-.btn.ghost{background:transparent;color:#fff}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;font:500 16px/1 "IBM Plex Sans",sans-serif;display:inline-flex;align-items:center;cursor:pointer;border:1.5px solid var(--strip);background:var(--strip);color:#fff}
+.btn.ghost{background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.08));color:var(--hink)}
 .btn:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .secnav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none;-webkit-overflow-scrolling:touch}.secnav::-webkit-scrollbar{display:none}
 .secnav button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
 .logbox{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}.loglist{list-style:none;padding:0;margin:6px 0 0}.loglist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.lgd{min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--vlo);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer}
 .secnav button[aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}.secnav button:focus-visible{outline:3px solid var(--tgt);outline-offset:1px}
+.pt0{--pc:light-dark(#1f6fb2,#6fb2ea)}.pt1{--pc:light-dark(#c25412,#f2994f)}.pt2{--pc:light-dark(#56616b,#a7b3bd)}
+section.pt h2{padding:8px 14px;border-left:6px solid var(--pc);background:color-mix(in srgb,var(--pc) 12%,transparent);border-radius:4px 10px 10px 4px;margin-bottom:12px}
+section.pt h3{color:var(--pc)}
+#nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 6px}
+#nav .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#nav .parts button{min-height:44px;padding:4px 8px;border-radius:10px;border:2px solid var(--pc);background:transparent;color:var(--pc);font:600 14px/1.15 "IBM Plex Sans",sans-serif;cursor:pointer}
+#nav .parts button[aria-pressed=true]{background:var(--pc);color:light-dark(#fff,#0e1311)}
+#nav .subs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#nav .subs::-webkit-scrollbar{display:none}
+#nav .subs button{flex:none;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
+#nav .subs button[aria-pressed=true]{background:var(--pc);border-color:var(--pc);color:light-dark(#fff,#0e1311)}
+#nav button:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.refs{font-size:14px;color:var(--mute);padding-left:22px}.refs li{margin:4px 0}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 .langbar{display:flex;justify-content:flex-end;margin:-10px 0 10px}
-#lang{width:auto;min-height:36px;padding:0 8px;font-size:15px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px}
+#lang{width:auto;min-height:36px;padding:0 8px;font-size:15px;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08));color:var(--hink);border:1px solid var(--strip);border-radius:8px}
 #lang option{color:#131715;background:#fff}
 #status{margin:14px 0 0;font-size:15px;min-height:1.5em}
 #status.err{background:#fff;color:var(--lo);padding:10px 12px;border-radius:8px}
@@ -107,17 +119,38 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--tgt);outline-of
 <p id="saved" class="priv" hidden><span id="savedtxt"></span> <button class="btn ghost" id="clr" type="button" style="min-height:36px;padding:0 12px;font-size:14px" data-i18n="btnClear"></button></p>
 <p class="priv" data-i18n="priv"></p>
 </div></header>
+<nav id="nav" hidden></nav>
 <main id="out"></main>
-<section class="band"><div class="wrap">
-<form id="tres" class="form" style="align-items:end"><label><span data-i18n="tresTime"></span><input id="th" type="time" value="22:00"></label><label><span data-i18n="tresDose"></span><input id="tu" type="number" inputmode="decimal" min="0" step="1" data-i18n-ph="tresPh"></label><button class="btn" style="background:var(--strip);color:#fff;border-color:var(--strip)" type="submit" data-i18n="btnSave"></button></form>
+<section class="band pt pt1" id="sec-tres"><div class="wrap">
+<h2 data-i18n="tresH"></h2>
+<form id="tres" class="form" style="align-items:end"><label><span data-i18n="tresTime"></span><input id="th" type="time" value="22:00"></label><label><span data-i18n="tresDose"></span><input id="tu" type="number" inputmode="decimal" min="0" step="1" data-i18n-ph="tresPh"></label><button class="btn" type="submit" data-i18n="btnSave"></button></form>
 <p class="note" data-i18n="tresNote"></p>
+</div></section>
+<section class="band pt pt2" id="sec-help"><div class="wrap">
+<h2 data-i18n="helpH"></h2>
 <details><summary data-i18n="scTitle"></summary><div data-i18n-html="scBody"></div></details>
+<details style="margin-top:10px"><summary data-i18n="pastoTitle"></summary><div data-i18n-html="pastoBody"></div></details>
 <details style="margin-top:10px"><summary data-i18n="csvTitle"></summary><div data-i18n-html="csvBody"></div></details>
 </div></section>
-<footer class="band"><div class="wrap">
-<p id="ver" data-i18n-html="ver"></p>
+<section class="band pt pt2" id="sec-refs"><div class="wrap">
+<h2 data-i18n="refsH"></h2>
 <p data-i18n="disclaimer"></p>
-</div></footer>
+<h3 data-i18n="refsSub"></h3>
+<ol class="refs">
+<li>Battelino T et al. Clinical targets for continuous glucose monitoring data interpretation: recommendations from the International Consensus on Time in Range. <i>Diabetes Care</i> 2019;42:1593–1603.</li>
+<li>Bergenstal RM et al. Recommendations for standardizing glucose reporting and analysis to optimize clinical decision making in diabetes: the Ambulatory Glucose Profile (AGP). <i>Diabetes Technol Ther</i> 2013;15:198–211.</li>
+<li>Bergenstal RM et al. Glucose Management Indicator (GMI): a new term for estimating A1C from continuous glucose monitoring. <i>Diabetes Care</i> 2018;41:2275–2280.</li>
+<li>Klonoff DC et al. A Glycemia Risk Index (GRI) of hypoglycemia and hyperglycemia for continuous glucose monitoring validated by clinician ratings. <i>J Diabetes Sci Technol</i> 2023;17:1226–1242.</li>
+<li>Kovatchev BP et al. Symmetrization of the blood glucose measurement scale and its applications. <i>Diabetes Care</i> 1997;20:1655–1658.</li>
+<li>Service FJ et al. Mean amplitude of glycemic excursions, a measure of diabetic instability. <i>Diabetes</i> 1970;19:644–655.</li>
+<li>Molnar GD et al. Day-to-day variation of continuously monitored glycaemia: a further measure of diabetic instability. <i>Diabetologia</i> 1972;8:342–348.</li>
+<li>McDonnell CM et al. A novel approach to continuous glucose analysis utilizing glycemic variation. <i>Diabetes Technol Ther</i> 2005;7:253–263.</li>
+<li>Sen PK. Estimates of the regression coefficient based on Kendall’s tau. <i>J Am Stat Assoc</i> 1968;63:1379–1389.</li>
+<li>Haahr H, Heise T. A review of the pharmacological properties of insulin degludec and their clinical relevance. <i>Clin Pharmacokinet</i> 2014;53:787–800.</li>
+<li>OpenAPS (oref0): curve esponenziali di attività dell’insulina rapida, documentazione online del progetto.</li>
+</ol>
+<p id="ver" class="note" data-i18n-html="ver"></p>
+</div></section>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -137,7 +170,7 @@ it:{
  scBody:'<ul><li><b>Trova campioni dati sanitari</b>: Glicemia, data di inizio negli ultimi 3 giorni, meno recenti prima, nessun limite.</li><li><b>Testo</b>: <code>#GD</code>, data di inizio (ISO 8601 con ora), <code>#GV</code>, valore.</li><li><b>Codifica URL</b> del Testo, poi un <b>Testo</b> con l’indirizzo della pagina seguito da <code>#d=</code> e dal testo codificato, poi <b>Apri URL</b>.</li></ul>',
  csvTitle:'Come ottenere il CSV da LibreView',
  csvBody:'<ul><li>Apri libreview.com in Safari e accedi con lo stesso account dell’app Libre.</li><li>Usa “Scarica dati glucosio” e salva il file in File.</li><li>Torna qui, tocca “Carica i tuoi file” e scegli il file. Funzionano export in mg/dL o mmol/L, con date giorno-mese o mese-giorno.</li></ul>',
- ver:'<b>Versione: 4 dicembre 2026 (i)</b>: registro di pasti e dosi nella pagina, carboidrati dal comando “Pasto”, menu delle sezioni, dose a posteriori per pasto, previsione con l’andamento attuale e verifica dell’errore sui tuoi dati, quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
+ ver:'<b>Versione: 4 dicembre 2026 (j)</b>: tre parti (analisi, modello e bolo, riferimenti) con colori propri, azzurro, registro di pasti e dosi nella pagina, carboidrati dal comando “Pasto”, menu delle sezioni, dose a posteriori per pasto, previsione con l’andamento attuale e verifica dell’errore sui tuoi dati, quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
  disclaimer:'Strumento di analisi retrospettiva, non è un dispositivo medico: le stime delle dosi sono indicazioni statistiche, non prescrizioni. Porta i risultati al tuo diabetologo. Soglie e obiettivi: consenso internazionale sul tempo nel range (Battelino et al., Diabetes Care 2019); GRI da Klonoff et al. 2023; LBGI/HBGI da Kovatchev.',
  emptyTitle:'Carica i tuoi dati',emptyBody:'Tocca <b>Carica i tuoi file</b> e scegli il CSV di LibreView e/o glicemia.txt. Per vedere come funziona senza i tuoi dati, tocca <b>Dati demo</b>.',
  U:'U',
@@ -263,6 +296,11 @@ cFromCmd:g=>`Carboidrati dal comando “Pasto”: ${g} g.`,
 logH:'Registra cosa hai fatto',logNote:'Salva sul telefono il pasto e la dose fatta davvero: servono al modello per imparare. Per una correzione senza cibo lascia 0 g. Non registrare qui quello che segni già nell’app Libre 3 o in FLwatch, altrimenti risulta doppio.',
  logCarb:'Carboidrati (g)',logU:'Humalog fatta (U)',logT:'Ora',logBtn:'Salva',logNeed:'Carica prima i tuoi dati (CSV o comando “Glicemia”), poi potrai registrare qui.',
  logEmpty:'Inserisci i grammi o le unità.',logSaved:(g,u,h)=>`Salvato alle ${h}: ${g} g, ${u} U. Il modello si aggiorna.`,logLast:'Ultime registrazioni',logDel:'Elimina',logDeleted:'Registrazione eliminata.',
+parts:['Analisi dei dati','Modello e bolo','Riferimenti e avvertenze'],
+ subs:[['Sintesi','AGP','Variabilità','Tendenze','Tipi di giornata','Settimana e ipo','Pasti e notti'],['Stima dosi','Dose a posteriori','Pasti registrati','Tresiba'],['Metodo','Istruzioni','Avvertenze e fonti']],
+ tresH:'Tresiba: orario e dose abituale',helpH:'Istruzioni',refsH:'Avvertenze e fonti',refsSub:'Fonti',
+ pastoTitle:'Il comando “Pasto” (carboidrati con Claude)',
+ pastoBody:'<ul><li>Duplica il comando “Glicemia” e chiamalo “Pasto”.</li><li>In cima aggiungi <b>Dettatura testo</b> (o <b>Scatta foto</b>), poi <b>Chiedi a Claude</b>: “Stima i grammi totali di carboidrati di questo pasto. Rispondi solo con un numero”, poi <b>Ottieni numeri da input</b> e <b>Chiedi input</b> (Numero) per confermare.</li><li>Nell’indirizzo finale scrivi <code>#c=</code>, i grammi confermati, <code>&amp;d=</code> e il testo codificato.</li><li>Facoltativo: <b>Avvia timer</b> di 4 ore. Dopo l’iniezione, registra le unità in “Stima dosi → Registra cosa hai fatto”.</li></ul>',
  gloss:{
   TIR:'Time in Range: percentuale di tempo con la glicemia tra 70 e 180 mg/dL. Obiettivo: più del 70%.',
   GMI:'Glucose Management Indicator: stima dell’emoglobina glicata (HbA1c) calcolata dalla media del sensore. Può differire dall’HbA1c del laboratorio.',
@@ -290,7 +328,7 @@ en:{
  scBody:'<ul><li><b>Find Health Samples</b>: Blood Glucose, start date in the last 3 days, oldest first, no limit.</li><li><b>Text</b>: <code>#GD</code>, start date (ISO 8601 with time), <code>#GV</code>, value.</li><li><b>URL Encode</b> the Text, then a <b>Text</b> with the page address followed by <code>#d=</code> and the encoded text, then <b>Open URL</b>.</li></ul>',
  csvTitle:'How to get the CSV from LibreView',
  csvBody:'<ul><li>Open libreview.com in Safari and sign in with the same account as the Libre app.</li><li>Use “Download glucose data” and save the file in Files.</li><li>Come back here, tap “Load your files” and pick the file. Exports in mg/dL or mmol/L, with day-month or month-day dates, all work.</li></ul>',
- ver:'<b>Version: 4 December 2026 (i)</b>: meal and dose log in the page, carbs from the “Pasto” shortcut, section menu, dose in hindsight by meal, prediction uses the current trend, error checked on your data, four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
+ ver:'<b>Version: 4 December 2026 (j)</b>: three parts (analysis, model & bolus, references) with their own colours, light blue, meal and dose log in the page, carbs from the “Pasto” shortcut, section menu, dose in hindsight by meal, prediction uses the current trend, error checked on your data, four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
  disclaimer:'Retrospective analysis tool, not a medical device: dose estimates are statistical indications, not prescriptions. Take the results to your diabetes team. Thresholds and targets: international consensus on time in range (Battelino et al., Diabetes Care 2019); GRI from Klonoff et al. 2023; LBGI/HBGI from Kovatchev.',
  emptyTitle:'Load your data',emptyBody:'Tap <b>Load your files</b> and choose the LibreView CSV and/or glicemia.txt. To see how it works without your data, tap <b>Demo data</b>.',
  U:'U',
@@ -403,6 +441,11 @@ cFromCmd:g=>`Carbs from the “Pasto” shortcut: ${g} g.`,
 logH:'Log what you did',logNote:'Saves on the phone the meal and the dose you actually took: the model needs them to learn. For a correction without food leave 0 g. Do not log here what you already log in the Libre 3 app or FLwatch, or it will be counted twice.',
  logCarb:'Carbohydrates (g)',logU:'Humalog taken (U)',logT:'Time',logBtn:'Save',logNeed:'Load your data first (CSV or the “Glicemia” shortcut), then you can log here.',
  logEmpty:'Enter the grams or the units.',logSaved:(g,u,h)=>`Saved at ${h}: ${g} g, ${u} U. The model is updating.`,logLast:'Latest entries',logDel:'Delete',logDeleted:'Entry deleted.',
+parts:['Data analysis','Model & bolus','References & disclaimers'],
+ subs:[['Summary','AGP','Variability','Trends','Day types','Week & hypos','Meals & nights'],['Dose estimate','Dose in hindsight','Logged meals','Tresiba'],['Method','Instructions','Disclaimers & sources']],
+ tresH:'Tresiba: usual time and dose',helpH:'Instructions',refsH:'Disclaimers and sources',refsSub:'Sources',
+ pastoTitle:'The “Pasto” shortcut (carbs with Claude)',
+ pastoBody:'<ul><li>Duplicate the “Glicemia” shortcut and name it “Pasto”.</li><li>At the top add <b>Dictate Text</b> (or <b>Take Photo</b>), then <b>Ask Claude</b>: “Estimate the total grams of carbohydrate in this meal. Reply with a number only”, then <b>Get Numbers from Input</b> and <b>Ask for Input</b> (Number) to confirm.</li><li>In the final address write <code>#c=</code>, the confirmed grams, <code>&amp;d=</code> and the encoded text.</li><li>Optional: <b>Start Timer</b> for 4 hours. After injecting, log the units in “Dose estimate → Log what you did”.</li></ul>',
  gloss:{
   TIR:'Time in Range: percentage of time with glucose between 70 and 180 mg/dL. Target: more than 70%.',
   GMI:'Glucose Management Indicator: estimate of glycated haemoglobin (HbA1c) from the sensor mean. It can differ from the lab HbA1c.',
@@ -430,7 +473,7 @@ fr:{
  scBody:'<ul><li><b>Rechercher des échantillons de santé</b> : Glycémie, date de début dans les 3 derniers jours, les plus anciens d’abord, sans limite.</li><li><b>Texte</b> : <code>#GD</code>, date de début (ISO 8601 avec l’heure), <code>#GV</code>, valeur.</li><li><b>Encoder l’URL</b> du Texte, puis un <b>Texte</b> avec l’adresse de la page suivie de <code>#d=</code> et du texte encodé, puis <b>Ouvrir l’URL</b>.</li></ul>',
  csvTitle:'Comment obtenir le CSV de LibreView',
  csvBody:'<ul><li>Ouvrez libreview.com dans Safari et connectez-vous avec le même compte que l’app Libre.</li><li>Utilisez « Télécharger les données de glucose » et enregistrez le fichier dans Fichiers.</li><li>Revenez ici, touchez « Charger vos fichiers » et choisissez le fichier. Les exports en mg/dL ou mmol/L, avec des dates jour-mois ou mois-jour, fonctionnent.</li></ul>',
- ver:'<b>Version : 4 décembre 2026 (i)</b> : saisie des repas et doses dans la page, glucides du raccourci « Pasto », menu des sections, dose a posteriori par repas, prévision avec la tendance actuelle et erreur vérifiée sur vos données, quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
+ ver:'<b>Version : 4 décembre 2026 (j)</b> : trois parties (analyse, modèle et bolus, références) avec leurs couleurs, bleu clair, saisie des repas et doses dans la page, glucides du raccourci « Pasto », menu des sections, dose a posteriori par repas, prévision avec la tendance actuelle et erreur vérifiée sur vos données, quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
  disclaimer:'Outil d’analyse rétrospective, pas un dispositif médical : les estimations de dose sont des indications statistiques, pas des prescriptions. Apportez les résultats à votre diabétologue. Seuils et objectifs : consensus international sur le temps dans la cible (Battelino et al., Diabetes Care 2019) ; GRI d’après Klonoff et al. 2023 ; LBGI/HBGI d’après Kovatchev.',
  emptyTitle:'Chargez vos données',emptyBody:'Touchez <b>Charger vos fichiers</b> et choisissez le CSV de LibreView et/ou glicemia.txt. Pour voir le fonctionnement sans vos données, touchez <b>Données démo</b>.',
  U:'U',
@@ -543,6 +586,11 @@ cFromCmd:g=>`Glucides du raccourci « Pasto » : ${g} g.`,
 logH:'Enregistrer ce que vous avez fait',logNote:'Enregistre sur le téléphone le repas et la dose réellement faite : le modèle en a besoin pour apprendre. Pour une correction sans repas, laissez 0 g. N’enregistrez pas ici ce que vous saisissez déjà dans l’app Libre 3 ou FLwatch, sinon ce sera compté deux fois.',
  logCarb:'Glucides (g)',logU:'Humalog fait (U)',logT:'Heure',logBtn:'Enregistrer',logNeed:'Chargez d’abord vos données (CSV ou raccourci « Glicemia »), puis vous pourrez enregistrer ici.',
  logEmpty:'Indiquez les grammes ou les unités.',logSaved:(g,u,h)=>`Enregistré à ${h} : ${g} g, ${u} U. Le modèle se met à jour.`,logLast:'Dernières saisies',logDel:'Supprimer',logDeleted:'Saisie supprimée.',
+parts:['Analyse des données','Modèle et bolus','Références et avertissements'],
+ subs:[['Synthèse','AGP','Variabilité','Tendances','Types de journée','Semaine et hypos','Repas et nuits'],['Estimation des doses','Dose a posteriori','Repas saisis','Tresiba'],['Méthode','Instructions','Avertissements et sources']],
+ tresH:'Tresiba : heure et dose habituelles',helpH:'Instructions',refsH:'Avertissements et sources',refsSub:'Sources',
+ pastoTitle:'Le raccourci « Pasto » (glucides avec Claude)',
+ pastoBody:'<ul><li>Dupliquez le raccourci « Glicemia » et nommez-le « Pasto ».</li><li>En haut, ajoutez <b>Dicter le texte</b> (ou <b>Prendre une photo</b>), puis <b>Demander à Claude</b> : « Estime les grammes totaux de glucides de ce repas. Réponds uniquement par un nombre », puis <b>Obtenir les nombres de l’entrée</b> et <b>Demander une entrée</b> (Nombre) pour confirmer.</li><li>Dans l’adresse finale, écrivez <code>#c=</code>, les grammes confirmés, <code>&amp;d=</code> et le texte encodé.</li><li>Facultatif : <b>Démarrer le minuteur</b> de 4 heures. Après l’injection, enregistrez les unités dans « Estimation des doses → Enregistrer ce que vous avez fait ».</li></ul>',
  gloss:{
   TIR:'Time in Range (temps dans la cible) : pourcentage du temps avec une glycémie entre 70 et 180 mg/dL. Objectif : plus de 70 %.',
   GMI:'Glucose Management Indicator : estimation de l’hémoglobine glyquée (HbA1c) d’après la moyenne du capteur. Peut différer de l’HbA1c du laboratoire.',
@@ -570,7 +618,7 @@ de:{
  scBody:'<ul><li><b>Health-Proben suchen</b>: Blutzucker, Startdatum in den letzten 3 Tagen, älteste zuerst, kein Limit.</li><li><b>Text</b>: <code>#GD</code>, Startdatum (ISO 8601 mit Uhrzeit), <code>#GV</code>, Wert.</li><li><b>URL codieren</b> für den Text, dann ein <b>Text</b> mit der Seitenadresse gefolgt von <code>#d=</code> und dem codierten Text, dann <b>URL öffnen</b>.</li></ul>',
  csvTitle:'So erhalten Sie die CSV aus LibreView',
  csvBody:'<ul><li>Öffnen Sie libreview.com in Safari und melden Sie sich mit demselben Konto wie in der Libre-App an.</li><li>Nutzen Sie „Glukosedaten herunterladen“ und speichern Sie die Datei in Dateien.</li><li>Kehren Sie hierher zurück, tippen Sie auf „Dateien laden“ und wählen Sie die Datei. Exporte in mg/dL oder mmol/L, mit Tag-Monat- oder Monat-Tag-Datum, funktionieren.</li></ul>',
- ver:'<b>Version: 4. Dezember 2026 (i)</b>: Eintrag von Mahlzeiten und Dosen in der Seite, Kohlenhydrate aus dem Kurzbefehl „Pasto“, Abschnittsmenü, Dosis im Nachhinein, Vorhersage mit aktuellem Trend, Fehler an Ihren Daten geprüft, vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
+ ver:'<b>Version: 4. Dezember 2026 (j)</b>: drei Teile (Analyse, Modell & Bolus, Quellen) mit eigenen Farben, Hellblau, Eintrag von Mahlzeiten und Dosen in der Seite, Kohlenhydrate aus dem Kurzbefehl „Pasto“, Abschnittsmenü, Dosis im Nachhinein, Vorhersage mit aktuellem Trend, Fehler an Ihren Daten geprüft, vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
  disclaimer:'Werkzeug zur rückblickenden Auswertung, kein Medizinprodukt: Die Dosisschätzungen sind statistische Hinweise, keine Verordnungen. Besprechen Sie die Ergebnisse mit Ihrem Diabetesteam. Schwellen und Ziele: internationaler Konsens zur Zeit im Zielbereich (Battelino et al., Diabetes Care 2019); GRI nach Klonoff et al. 2023; LBGI/HBGI nach Kovatchev.',
  emptyTitle:'Laden Sie Ihre Daten',emptyBody:'Tippen Sie auf <b>Dateien laden</b> und wählen Sie die LibreView-CSV und/oder glicemia.txt. Um zu sehen, wie es ohne Ihre Daten funktioniert, tippen Sie auf <b>Demodaten</b>.',
  U:'E',
@@ -683,6 +731,11 @@ cFromCmd:g=>`Kohlenhydrate aus dem Kurzbefehl „Pasto“: ${g} g.`,
 logH:'Eintragen, was Sie gemacht haben',logNote:'Speichert auf dem Telefon die Mahlzeit und die tatsächlich gespritzte Dosis: Das Modell braucht sie zum Lernen. Bei einer Korrektur ohne Essen 0 g lassen. Tragen Sie hier nicht ein, was Sie schon in der Libre-3-App oder in FLwatch erfassen, sonst zählt es doppelt.',
  logCarb:'Kohlenhydrate (g)',logU:'Gespritztes Humalog (E)',logT:'Uhrzeit',logBtn:'Speichern',logNeed:'Laden Sie zuerst Ihre Daten (CSV oder Kurzbefehl „Glicemia“), dann können Sie hier eintragen.',
  logEmpty:'Geben Sie Gramm oder Einheiten ein.',logSaved:(g,u,h)=>`Gespeichert um ${h}: ${g} g, ${u} E. Das Modell wird aktualisiert.`,logLast:'Letzte Einträge',logDel:'Löschen',logDeleted:'Eintrag gelöscht.',
+parts:['Datenanalyse','Modell & Bolus','Quellen & Hinweise'],
+ subs:[['Übersicht','AGP','Variabilität','Trends','Tagestypen','Woche & Hypos','Mahlzeiten & Nächte'],['Dosisschätzung','Dosis im Nachhinein','Eingetragene Mahlzeiten','Tresiba'],['Methode','Anleitung','Hinweise & Quellen']],
+ tresH:'Tresiba: übliche Uhrzeit und Dosis',helpH:'Anleitung',refsH:'Hinweise und Quellen',refsSub:'Quellen',
+ pastoTitle:'Der Kurzbefehl „Pasto“ (Kohlenhydrate mit Claude)',
+ pastoBody:'<ul><li>Duplizieren Sie den Kurzbefehl „Glicemia“ und nennen Sie ihn „Pasto“.</li><li>Fügen Sie oben <b>Text diktieren</b> (oder <b>Foto aufnehmen</b>) hinzu, dann <b>Claude fragen</b>: „Schätze die Gramm Kohlenhydrate dieser Mahlzeit. Antworte nur mit einer Zahl“, dann <b>Zahlen aus Eingabe abrufen</b> und <b>Nach Eingabe fragen</b> (Zahl) zur Bestätigung.</li><li>In die Adresse am Ende schreiben Sie <code>#c=</code>, die bestätigten Gramm, <code>&amp;d=</code> und den codierten Text.</li><li>Optional: <b>Timer starten</b> für 4 Stunden. Nach der Injektion die Einheiten unter „Dosisschätzung → Eintragen, was Sie gemacht haben“ speichern.</li></ul>',
  gloss:{
   TIR:'Time in Range (Zeit im Zielbereich): Anteil der Zeit mit Zucker zwischen 70 und 180 mg/dL. Ziel: über 70 %.',
   GMI:'Glucose Management Indicator: Schätzung des HbA1c aus dem Sensormittelwert. Kann vom Labor-HbA1c abweichen.',
@@ -1209,17 +1262,24 @@ ${rows.map(r=>`<tr><td>${SL[r.s]}</td><td class="n">${r.n}</td><td class="n">${o
   el.addEventListener('input',()=>{try{localStorage.setItem('isfUser',el.value)}catch(e){}upd()});upd()}
 
 /* ---------- menu delle sezioni: una alla volta, oppure tutte ---------- */
-let SEC=0;try{const v=localStorage.getItem('sec');if(v!==null&&v!=='')SEC=+v}catch(e){}
-function buildNav(){const out=$('#out'),secs=[...out.children].filter(e=>e.tagName==='SECTION'),lab=tx('nav');if(secs.length!==lab.length-1)return;
-  const nav=document.createElement('nav');nav.className='secnav';nav.setAttribute('aria-label',tx('navAria'));
-  lab.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.i=i===lab.length-1?-1:i;nav.appendChild(b)});
-  out.prepend(nav);
-  const show=(i,scroll)=>{SEC=i;try{localStorage.setItem('sec',i)}catch(e){}secs.forEach((s,j)=>{s.hidden=!(i<0||i===j)});
-    let cur=null;nav.querySelectorAll('button').forEach(b=>{const on=+b.dataset.i===i;b.setAttribute('aria-pressed',String(on));if(on)cur=b});
-    if(cur)nav.scrollLeft=Math.max(0,cur.offsetLeft-nav.clientWidth/2+cur.offsetWidth/2);
-    if(scroll&&out.getBoundingClientRect().top<0)window.scrollTo(0,out.offsetTop)};
-  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i,true)});
-  if(!(SEC<secs.length&&SEC>=-1))SEC=0;show(SEC,false)}
+let PART=0,SUBI=0;try{const v=JSON.parse(localStorage.getItem('nav2')||'null');if(Array.isArray(v)){PART=+v[0];SUBI=+v[1]}}catch(e){}
+const OUTK=['sum','agp','var','trend','types','week','meals','stima','post','mresp','method'];
+const PARTK=[['sum','agp','var','trend','types','week','meals'],['stima','post','mresp','tres'],['method','help','refs']];
+const STATICS=()=>['#sec-tres','#sec-help','#sec-refs'].map(q=>$(q));
+function buildNav(){const out=[...$('#out').children].filter(e=>e.tagName==='SECTION'),nav=$('#nav');if(out.length!==OUTK.length){nav.hidden=true;return}
+  const M={};out.forEach((x,i)=>{M[OUTK[i]]=x});[M.tres,M.help,M.refs]=STATICS();
+  PARTK.forEach((ks,p)=>ks.forEach(k=>M[k].classList.add('pt','pt'+p)));
+  nav.hidden=false;nav.setAttribute('aria-label',tx('navAria'));nav.innerHTML='<div class="wrap"><div class="parts"></div><div class="subs"></div></div>';
+  const pr=nav.querySelector('.parts'),sr=nav.querySelector('.subs');
+  tx('parts').forEach((l,p)=>{const b=document.createElement('button');b.type='button';b.className='pt'+p;b.textContent=l;b.addEventListener('click',()=>show(p,0,true));pr.appendChild(b)});
+  const show=(p,i,scroll)=>{PART=p;SUBI=i;try{localStorage.setItem('nav2',JSON.stringify([p,i]))}catch(e){}
+    Object.values(M).forEach(x=>{x.hidden=true});PARTK[p].forEach((k,j)=>{M[k].hidden=!(i<0||i===j)});
+    pr.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===p)));
+    const L=tx('subs')[p];sr.className='subs pt'+p;sr.innerHTML='';
+    [...L,tx('nav')[tx('nav').length-1]].forEach((l,j)=>{const jj=j===L.length?-1:j,b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(jj===i));b.addEventListener('click',()=>show(p,jj,true));sr.appendChild(b)});
+    const cur=sr.querySelector('[aria-pressed=true]');if(cur)sr.scrollLeft=Math.max(0,cur.offsetLeft-sr.clientWidth/2+cur.offsetWidth/2);
+    if(scroll&&nav.getBoundingClientRect().top<=0)window.scrollTo(0,$('#out').offsetTop-nav.offsetHeight)};
+  if(!(PART>=0&&PART<3))PART=0;if(!(SUBI>=-1&&SUBI<PARTK[PART].length))SUBI=0;show(PART,SUBI,false)}
 
 /* ---------- report ---------- */
 function render(A,demo){
@@ -1324,9 +1384,9 @@ ${(()=>{const L=A.nights,dl=L.map(x=>x.delta),up=L.filter(x=>x.delta>30).length,
 <p class="note">${tx('regs',A.P.nIns,A.P.nLng,A.P.meals.length)}${A.P.cols?tx('regCols',coln(A.P.cols.rapida),coln(A.P.cols.lenta),coln(A.P.cols.carbo)):''}${tx('regsNote')}</p>
 </div></section>
 
-${postHTML()}
-
 ${learnHTML(A,demo)}
+
+${postHTML()}
 
 <section class="band"><div class="wrap">
 <h2>${tx('mrH')}</h2>
@@ -1388,7 +1448,7 @@ const savedInfo=()=>{const el=$('#saved');if(!el)return;if(!SAVED||!SAVED.pts.le
 let STAT=null,CUR=null;
 const setStatus=(err,fn)=>{STAT={err,fn};const st=$('#status');st.className=err?'err':'';st.textContent=fn?fn():''};
 const nmT=n=>Array.isArray(n)?tx(...n):n;
-const showEmpty=()=>{CUR=null;$('#out').innerHTML=`<section class="band"><div class="wrap"><h2>${tx('emptyTitle')}</h2><p>${tx('emptyBody')}</p></div></section>`};
+const showEmpty=()=>{CUR=null;$('#nav').hidden=true;STATICS().forEach(x=>{x.hidden=false});$('#out').innerHTML=`<section class="band"><div class="wrap"><h2>${tx('emptyTitle')}</h2><p>${tx('emptyBody')}</p></div></section>`};
 function run(texts,demo,name,readMs){if(!Array.isArray(texts))texts=[texts];const t0=performance.now();
   const id=++RUNID;try{const parts=texts.map(parseAny);if(SAVED&&!demo)parts.unshift(SAVED);const M=mergeP(parts);if(!demo){SAVED=M;DB.set('dati',packP(M)).catch(()=>{});savedInfo()}const A=analyze(M);A.L=null;A.pending=true;render(A,demo);
     setTimeout(()=>{if(id!==RUNID)return;try{A.L=learn(A)}catch(e){A.L=null}A.pending=false;const y=window.scrollY;render(A,demo);window.scrollTo(0,y)},60);
@@ -1412,13 +1472,13 @@ function applyStatic(){document.documentElement.lang=LANG;document.title=tx('tit
   document.querySelectorAll('[data-i18n-html]').forEach(e=>{e.innerHTML=tx(e.dataset.i18nHtml)});
   document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=tx(e.dataset.i18nPh)});
   const ls=$('#lang');ls.value=LANG;ls.setAttribute('aria-label',tx('lang'));
-  glossarize(document.querySelector('header'));glossarize(document.querySelector('footer'))}
+  document.querySelectorAll('header,#sec-tres,#sec-help,#sec-refs').forEach(glossarize)}
 applyStatic();
 $('#lang').addEventListener('change',e=>{LANG=e.target.value;try{localStorage.setItem('lang',LANG)}catch(err){}hideTip();applyStatic();savedInfo();if(STAT)setStatus(STAT.err,STAT.fn);
   if(CUR){const y=window.scrollY;render(CUR.A,CUR.demo);window.scrollTo(0,y)}else showEmpty()});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 /* dati passati dal Comando nell'indirizzo (#d=…): la parte dopo # non arriva mai al server */
-let HASH=null,PENDC=null;const takeHash=()=>{try{const h=location.hash;if(!/^#(d|c)=/.test(h))return;for(const kv of h.slice(1).split('&')){const j=kv.indexOf('='),k=kv.slice(0,j),v=kv.slice(j+1);if(k==='d')HASH=decodeURIComponent(v.replace(/\+/g,'%20'));if(k==='c'){const c=parseFloat(decodeURIComponent(v).replace(',','.'));if(c>=0&&c<1000){PENDC=Math.round(c);SEC=8}}}history.replaceState(null,'',location.pathname+location.search)}catch(e){HASH=null}};takeHash();
+let HASH=null,PENDC=null;const takeHash=()=>{try{const h=location.hash;if(!/^#(d|c)=/.test(h))return;for(const kv of h.slice(1).split('&')){const j=kv.indexOf('='),k=kv.slice(0,j),v=kv.slice(j+1);if(k==='d')HASH=decodeURIComponent(v.replace(/\+/g,'%20'));if(k==='c'){const c=parseFloat(decodeURIComponent(v).replace(',','.'));if(c>=0&&c<1000){PENDC=Math.round(c);PART=1;SUBI=0}}}history.replaceState(null,'',location.pathname+location.search)}catch(e){HASH=null}};takeHash();
 window.addEventListener('hashchange',()=>{takeHash();if(HASH)startSaved();else if(PENDC!=null){if(CUR){const y=0;render(CUR.A,CUR.demo);window.scrollTo(0,y)}else startSaved()}});
 const startSaved=()=>{if(HASH){const h=HASH;HASH=null;setStatus(false,()=>tx('stFromCmd'));setTimeout(()=>run([h],false,['nmCmd']),30)}else if(SAVED){setStatus(false,()=>tx('stSavedAna'));setTimeout(()=>run([],false,['nmSaved']),30)}};
 DB.get('dati').then(o=>{if(o&&o.pts&&o.pts.length){SAVED=unpackP(o);savedInfo()}startSaved()}).catch(()=>startSaved());
