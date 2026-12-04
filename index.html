@@ -31,6 +31,9 @@ h3{font-size:16px;margin:18px 0 6px;font-weight:600}
 .btn{min-height:44px;padding:0 18px;border-radius:10px;font:500 16px/1 "IBM Plex Sans",sans-serif;display:inline-flex;align-items:center;cursor:pointer;border:1.5px solid #fff;background:#fff;color:#0f5e3c}
 .btn.ghost{background:transparent;color:#fff}
 .btn:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.secnav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px);scrollbar-width:none;-webkit-overflow-scrolling:touch}.secnav::-webkit-scrollbar{display:none}
+.secnav button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.secnav button[aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}.secnav button:focus-visible{outline:3px solid var(--tgt);outline-offset:1px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 .langbar{display:flex;justify-content:flex-end;margin:-10px 0 10px}
 #lang{width:auto;min-height:36px;padding:0 8px;font-size:15px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:8px}
@@ -133,7 +136,7 @@ it:{
  scBody:'<ul><li><b>Trova campioni dati sanitari</b>: Glicemia, data di inizio negli ultimi 3 giorni, meno recenti prima, nessun limite.</li><li><b>Testo</b>: <code>#GD</code>, data di inizio (ISO 8601 con ora), <code>#GV</code>, valore.</li><li><b>Codifica URL</b> del Testo, poi un <b>Testo</b> con l’indirizzo della pagina seguito da <code>#d=</code> e dal testo codificato, poi <b>Apri URL</b>.</li></ul>',
  csvTitle:'Come ottenere il CSV da LibreView',
  csvBody:'<ul><li>Apri libreview.com in Safari e accedi con lo stesso account dell’app Libre.</li><li>Usa “Scarica dati glucosio” e salva il file in File.</li><li>Torna qui, tocca “Carica i tuoi file” e scegli il file. Funzionano export in mg/dL o mmol/L, con date giorno-mese o mese-giorno.</li></ul>',
- ver:'<b>Versione: 4 dicembre 2026 (f)</b>: previsione con l’andamento attuale e verifica dell’errore sui tuoi dati, quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
+ ver:'<b>Versione: 4 dicembre 2026 (g)</b>: menu delle sezioni, dose a posteriori per pasto, previsione con l’andamento attuale e verifica dell’errore sui tuoi dati, quattro lingue, intestazioni in ipoglicemie e notti, tipi di giornata spiegati, sigle toccabili.',
  disclaimer:'Strumento di analisi retrospettiva, non è un dispositivo medico: le stime delle dosi sono indicazioni statistiche, non prescrizioni. Porta i risultati al tuo diabetologo. Soglie e obiettivi: consenso internazionale sul tempo nel range (Battelino et al., Diabetes Care 2019); GRI da Klonoff et al. 2023; LBGI/HBGI da Kovatchev.',
  emptyTitle:'Carica i tuoi dati',emptyBody:'Tocca <b>Carica i tuoi file</b> e scegli il CSV di LibreView e/o glicemia.txt. Per vedere come funziona senza i tuoi dati, tocca <b>Dati demo</b>.',
  U:'U',
@@ -246,6 +249,15 @@ fTrend:'Andamento ora (freccia del sensore)',trOpts:['non considerarlo','↑ sal
  prefill:h=>`Glicemia e andamento presi dalla lettura delle ${h}.`,prefillDose:(u,m)=>` Ultima rapida registrata: ${u} U, ${m} minuti fa.`,cMom:(v,u)=>`Andamento: ${v} mg/dL attesi in più = ${u} U`,
  btH:'Quanto sbaglia la previsione sui tuoi dati',thHor:'Tra',thNaive:'Glicemia ferma',thModel:'Modello',thMom:'Modello + andamento',thWin:'Tratti',
  btNote:p=>`Errore medio, in mg/dL, tra la variazione della glicemia prevista e quella vera, rifatto su tutti i tratti dei tuoi dati. “Glicemia ferma” = nessuna previsione, per confronto. Con l’andamento, la variazione degli ultimi 15 minuti si prolunga e si smorza: ogni quarto d’ora ne resta il ${p}. Calcolato sugli stessi dati da cui il modello ha imparato e senza i tratti con carboidrati non registrati, quindi un po’ ottimista.`,
+pmH:'Dose a posteriori per pasto',
+ pmNote:'Senza grammi: per ogni pasto con una dose di rapida registrata, guarda dove era la glicemia 4 ore dopo e calcola quanta insulina l’avrebbe riportata a 110: dose fatta + (glicemia dopo 4 h − 110) ÷ fattore di correzione. Se nelle 4 ore sei sceso sotto 70, conta il minimo. Contano le dosi fatte nelle fasce dei pasti; escluse le pure correzioni (glicemia alta senza segni di pasto), i pasti con un’altra rapida nelle 3 ore prima e quelli con un secondo pasto nelle 4 ore dopo.',
+ pmIsf:'Fattore di correzione (mg/dL per U)',pmAskIsf:'Scrivi il fattore di correzione che usi (di quanto scende la glicemia con 1 U) per vedere il calcolo.',
+ pmFew:(n,d)=>`Pasti valutabili: ${n}, su ${d} dosi di rapida registrate. Ne servono almeno 3 per pasto: registra le dosi nell’app Libre 3 e ricarica il CSV tra qualche settimana.`,
+ thPmN:'Valutati',thPmDose:'Dose fatta',thPmNeed:'Dose servita (80%)',thPmUnder:'Troppo poca',thPmOver:'Troppa',
+ pmSay:(s,more,d)=>`A ${s.toLowerCase()} ${more?'sarebbero servite':'sarebbero bastate'} in media ${d} U ${more?'in più':'in meno'} di quelle che fai.`,
+ pmOk:s=>`A ${s.toLowerCase()} la dose che fai è in media quella giusta (entro 1 U).`,
+ pmFoot:'Valori mediani. “Troppo poca” e “Troppa” = pasti in cui la differenza supera 1 U. Il calcolo attribuisce al pasto anche errori della lenta, attività fisica o spuntini non visti: guardalo come tendenza, non come la dose esatta del prossimo pasto. Vale per i tuoi pasti abituali, non per uno molto più grande o più piccolo.',
+nav:['Sintesi','AGP','Variabilità','Tendenze','Tipi di giornata','Settimana e ipo','Pasti e notti','Dose a posteriori','Stima dosi','Pasti registrati','Metodo','Tutto'],navAria:'Sezioni',
  gloss:{
   TIR:'Time in Range: percentuale di tempo con la glicemia tra 70 e 180 mg/dL. Obiettivo: più del 70%.',
   GMI:'Glucose Management Indicator: stima dell’emoglobina glicata (HbA1c) calcolata dalla media del sensore. Può differire dall’HbA1c del laboratorio.',
@@ -273,7 +285,7 @@ en:{
  scBody:'<ul><li><b>Find Health Samples</b>: Blood Glucose, start date in the last 3 days, oldest first, no limit.</li><li><b>Text</b>: <code>#GD</code>, start date (ISO 8601 with time), <code>#GV</code>, value.</li><li><b>URL Encode</b> the Text, then a <b>Text</b> with the page address followed by <code>#d=</code> and the encoded text, then <b>Open URL</b>.</li></ul>',
  csvTitle:'How to get the CSV from LibreView',
  csvBody:'<ul><li>Open libreview.com in Safari and sign in with the same account as the Libre app.</li><li>Use “Download glucose data” and save the file in Files.</li><li>Come back here, tap “Load your files” and pick the file. Exports in mg/dL or mmol/L, with day-month or month-day dates, all work.</li></ul>',
- ver:'<b>Version: 4 December 2026 (f)</b>: prediction uses the current trend, error checked on your data, four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
+ ver:'<b>Version: 4 December 2026 (g)</b>: section menu, dose in hindsight by meal, prediction uses the current trend, error checked on your data, four languages, headings in hypoglycaemia and nights, day types explained, tappable acronyms.',
  disclaimer:'Retrospective analysis tool, not a medical device: dose estimates are statistical indications, not prescriptions. Take the results to your diabetes team. Thresholds and targets: international consensus on time in range (Battelino et al., Diabetes Care 2019); GRI from Klonoff et al. 2023; LBGI/HBGI from Kovatchev.',
  emptyTitle:'Load your data',emptyBody:'Tap <b>Load your files</b> and choose the LibreView CSV and/or glicemia.txt. To see how it works without your data, tap <b>Demo data</b>.',
  U:'U',
@@ -373,6 +385,15 @@ fTrend:'Trend now (sensor arrow)',trOpts:['ignore','↑ rising fast (+35 in 15 m
  prefill:h=>`Glucose and trend taken from the ${h} reading.`,prefillDose:(u,m)=>` Last logged rapid: ${u} U, ${m} minutes ago.`,cMom:(v,u)=>`Trend: ${v} mg/dL expected on top = ${u} U`,
  btH:'How far off the prediction is on your data',thHor:'Ahead',thNaive:'Glucose unchanged',thModel:'Model',thMom:'Model + trend',thWin:'Stretches',
  btNote:p=>`Mean error, in mg/dL, between predicted and actual glucose change, replayed over all stretches of your data. “Glucose unchanged” = no prediction, for comparison. With the trend, the change of the last 15 minutes is carried forward and fades: each quarter hour ${p} of it remains. Computed on the same data the model learned from, and without stretches with unlogged carbs, so somewhat optimistic.`,
+pmH:'Dose in hindsight, by meal',
+ pmNote:'No grams needed: for each meal with a logged rapid dose, it looks at glucose 4 hours later and works out how much insulin would have brought it back to 110: dose taken + (glucose after 4 h − 110) ÷ correction factor. If you went below 70 within the 4 hours, the low counts. Doses taken at mealtimes count; pure corrections (high glucose with no sign of a meal), meals with another rapid dose in the 3 hours before and meals followed by a second meal within 4 hours are excluded.',
+ pmIsf:'Correction factor (mg/dL per U)',pmAskIsf:'Enter the correction factor you use (how much 1 U lowers glucose) to see the calculation.',
+ pmFew:(n,d)=>`Meals that can be assessed: ${n}, out of ${d} logged rapid doses. At least 3 per meal are needed: log your doses in the Libre 3 app and reload the CSV in a few weeks.`,
+ thPmN:'Assessed',thPmDose:'Dose taken',thPmNeed:'Dose needed (80%)',thPmUnder:'Too little',thPmOver:'Too much',
+ pmSay:(s,more,d)=>`At ${s.toLowerCase()}, on average ${d} U ${more?'more':'fewer'} would have been right than you take.`,
+ pmOk:s=>`At ${s.toLowerCase()}, your dose is about right on average (within 1 U).`,
+ pmFoot:'Median values. “Too little” and “Too much” = meals where the difference exceeds 1 U. The calculation also blames the meal for basal errors, exercise or unseen snacks: read it as a tendency, not as the exact dose for your next meal. It applies to your usual meals, not to a much bigger or smaller one.',
+nav:['Summary','AGP','Variability','Trends','Day types','Week & hypos','Meals & nights','Dose in hindsight','Dose estimate','Logged meals','Method','All'],navAria:'Sections',
  gloss:{
   TIR:'Time in Range: percentage of time with glucose between 70 and 180 mg/dL. Target: more than 70%.',
   GMI:'Glucose Management Indicator: estimate of glycated haemoglobin (HbA1c) from the sensor mean. It can differ from the lab HbA1c.',
@@ -400,7 +421,7 @@ fr:{
  scBody:'<ul><li><b>Rechercher des échantillons de santé</b> : Glycémie, date de début dans les 3 derniers jours, les plus anciens d’abord, sans limite.</li><li><b>Texte</b> : <code>#GD</code>, date de début (ISO 8601 avec l’heure), <code>#GV</code>, valeur.</li><li><b>Encoder l’URL</b> du Texte, puis un <b>Texte</b> avec l’adresse de la page suivie de <code>#d=</code> et du texte encodé, puis <b>Ouvrir l’URL</b>.</li></ul>',
  csvTitle:'Comment obtenir le CSV de LibreView',
  csvBody:'<ul><li>Ouvrez libreview.com dans Safari et connectez-vous avec le même compte que l’app Libre.</li><li>Utilisez « Télécharger les données de glucose » et enregistrez le fichier dans Fichiers.</li><li>Revenez ici, touchez « Charger vos fichiers » et choisissez le fichier. Les exports en mg/dL ou mmol/L, avec des dates jour-mois ou mois-jour, fonctionnent.</li></ul>',
- ver:'<b>Version : 4 décembre 2026 (f)</b> : prévision avec la tendance actuelle et erreur vérifiée sur vos données, quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
+ ver:'<b>Version : 4 décembre 2026 (g)</b> : menu des sections, dose a posteriori par repas, prévision avec la tendance actuelle et erreur vérifiée sur vos données, quatre langues, en-têtes dans hypoglycémies et nuits, types de journée expliqués, sigles cliquables.',
  disclaimer:'Outil d’analyse rétrospective, pas un dispositif médical : les estimations de dose sont des indications statistiques, pas des prescriptions. Apportez les résultats à votre diabétologue. Seuils et objectifs : consensus international sur le temps dans la cible (Battelino et al., Diabetes Care 2019) ; GRI d’après Klonoff et al. 2023 ; LBGI/HBGI d’après Kovatchev.',
  emptyTitle:'Chargez vos données',emptyBody:'Touchez <b>Charger vos fichiers</b> et choisissez le CSV de LibreView et/ou glicemia.txt. Pour voir le fonctionnement sans vos données, touchez <b>Données démo</b>.',
  U:'U',
@@ -500,6 +521,15 @@ fTrend:'Tendance actuelle (flèche du capteur)',trOpts:['ne pas en tenir compte'
  prefill:h=>`Glycémie et tendance tirées de la mesure de ${h}.`,prefillDose:(u,m)=>` Dernière rapide saisie : ${u} U, il y a ${m} minutes.`,cMom:(v,u)=>`Tendance : ${v} mg/dL attendus en plus = ${u} U`,
  btH:'De combien la prévision se trompe sur vos données',thHor:'Dans',thNaive:'Glycémie inchangée',thModel:'Modèle',thMom:'Modèle + tendance',thWin:'Périodes',
  btNote:p=>`Erreur moyenne, en mg/dL, entre la variation de glycémie prévue et la variation réelle, rejouée sur toutes les périodes de vos données. « Glycémie inchangée » = aucune prévision, pour comparaison. Avec la tendance, la variation des 15 dernières minutes est prolongée puis s’atténue : à chaque quart d’heure il en reste ${p}. Calculé sur les mêmes données que l’apprentissage, et sans les périodes avec des glucides non saisis : donc un peu optimiste.`,
+pmH:'Dose a posteriori par repas',
+ pmNote:'Sans grammes : pour chaque repas avec une dose de rapide saisie, on regarde la glycémie 4 heures après et on calcule combien d’insuline l’aurait ramenée à 110 : dose faite + (glycémie après 4 h − 110) ÷ facteur de correction. Si vous êtes descendu sous 70 pendant ces 4 heures, c’est le minimum qui compte. Comptent les doses faites aux heures des repas ; sont exclues les simples corrections (glycémie haute sans signe de repas), les repas avec une autre rapide dans les 3 heures avant et ceux suivis d’un second repas dans les 4 heures.',
+ pmIsf:'Facteur de correction (mg/dL par U)',pmAskIsf:'Indiquez le facteur de correction que vous utilisez (de combien 1 U fait baisser la glycémie) pour voir le calcul.',
+ pmFew:(n,d)=>`Repas évaluables : ${n}, sur ${d} doses de rapide saisies. Il en faut au moins 3 par repas : saisissez vos doses dans l’app Libre 3 et rechargez le CSV dans quelques semaines.`,
+ thPmN:'Évalués',thPmDose:'Dose faite',thPmNeed:'Dose nécessaire (80 %)',thPmUnder:'Trop peu',thPmOver:'Trop',
+ pmSay:(s,more,d)=>`Au ${s.toLowerCase()}, il aurait fallu en moyenne ${d} U ${more?'de plus':'de moins'} que ce que vous faites.`,
+ pmOk:s=>`Au ${s.toLowerCase()}, votre dose est en moyenne la bonne (à 1 U près).`,
+ pmFoot:'Valeurs médianes. « Trop peu » et « Trop » = repas où l’écart dépasse 1 U. Le calcul attribue aussi au repas les erreurs de la lente, l’activité physique ou des collations non vues : lisez-le comme une tendance, pas comme la dose exacte du prochain repas. Il vaut pour vos repas habituels, pas pour un repas beaucoup plus grand ou plus petit.',
+nav:['Synthèse','AGP','Variabilité','Tendances','Types de journée','Semaine et hypos','Repas et nuits','Dose a posteriori','Estimation des doses','Repas saisis','Méthode','Tout'],navAria:'Sections',
  gloss:{
   TIR:'Time in Range (temps dans la cible) : pourcentage du temps avec une glycémie entre 70 et 180 mg/dL. Objectif : plus de 70 %.',
   GMI:'Glucose Management Indicator : estimation de l’hémoglobine glyquée (HbA1c) d’après la moyenne du capteur. Peut différer de l’HbA1c du laboratoire.',
@@ -527,7 +557,7 @@ de:{
  scBody:'<ul><li><b>Health-Proben suchen</b>: Blutzucker, Startdatum in den letzten 3 Tagen, älteste zuerst, kein Limit.</li><li><b>Text</b>: <code>#GD</code>, Startdatum (ISO 8601 mit Uhrzeit), <code>#GV</code>, Wert.</li><li><b>URL codieren</b> für den Text, dann ein <b>Text</b> mit der Seitenadresse gefolgt von <code>#d=</code> und dem codierten Text, dann <b>URL öffnen</b>.</li></ul>',
  csvTitle:'So erhalten Sie die CSV aus LibreView',
  csvBody:'<ul><li>Öffnen Sie libreview.com in Safari und melden Sie sich mit demselben Konto wie in der Libre-App an.</li><li>Nutzen Sie „Glukosedaten herunterladen“ und speichern Sie die Datei in Dateien.</li><li>Kehren Sie hierher zurück, tippen Sie auf „Dateien laden“ und wählen Sie die Datei. Exporte in mg/dL oder mmol/L, mit Tag-Monat- oder Monat-Tag-Datum, funktionieren.</li></ul>',
- ver:'<b>Version: 4. Dezember 2026 (f)</b>: Vorhersage mit aktuellem Trend, Fehler an Ihren Daten geprüft, vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
+ ver:'<b>Version: 4. Dezember 2026 (g)</b>: Abschnittsmenü, Dosis im Nachhinein, Vorhersage mit aktuellem Trend, Fehler an Ihren Daten geprüft, vier Sprachen, Überschriften bei Hypoglykämien und Nächten, Tagestypen erklärt, antippbare Abkürzungen.',
  disclaimer:'Werkzeug zur rückblickenden Auswertung, kein Medizinprodukt: Die Dosisschätzungen sind statistische Hinweise, keine Verordnungen. Besprechen Sie die Ergebnisse mit Ihrem Diabetesteam. Schwellen und Ziele: internationaler Konsens zur Zeit im Zielbereich (Battelino et al., Diabetes Care 2019); GRI nach Klonoff et al. 2023; LBGI/HBGI nach Kovatchev.',
  emptyTitle:'Laden Sie Ihre Daten',emptyBody:'Tippen Sie auf <b>Dateien laden</b> und wählen Sie die LibreView-CSV und/oder glicemia.txt. Um zu sehen, wie es ohne Ihre Daten funktioniert, tippen Sie auf <b>Demodaten</b>.',
  U:'E',
@@ -627,6 +657,15 @@ fTrend:'Trend jetzt (Sensorpfeil)',trOpts:['nicht berücksichtigen','↑ steigt 
  prefill:h=>`Zucker und Trend aus dem Messwert von ${h} Uhr.`,prefillDose:(u,m)=>` Letzter eingetragener Bolus: ${u} E, vor ${m} Minuten.`,cMom:(v,u)=>`Trend: ${v} mg/dL zusätzlich erwartet = ${u} E`,
  btH:'Wie stark die Vorhersage bei Ihren Daten abweicht',thHor:'In',thNaive:'Zucker unverändert',thModel:'Modell',thMom:'Modell + Trend',thWin:'Abschnitte',
  btNote:p=>`Mittlerer Fehler, in mg/dL, zwischen vorhergesagter und tatsächlicher Zuckeränderung, nachgerechnet über alle Abschnitte Ihrer Daten. „Zucker unverändert“ = keine Vorhersage, zum Vergleich. Mit Trend wird die Änderung der letzten 15 Minuten fortgeschrieben und klingt ab: pro Viertelstunde bleiben ${p} davon. Berechnet auf denselben Daten, aus denen das Modell gelernt hat, und ohne Abschnitte mit nicht eingetragenen Kohlenhydraten, daher etwas optimistisch.`,
+pmH:'Dosis im Nachhinein, nach Mahlzeit',
+ pmNote:'Ohne Gramm: Für jede Mahlzeit mit eingetragenem Bolus wird der Zucker 4 Stunden später betrachtet und berechnet, wie viel Insulin ihn auf 110 gebracht hätte: gespritzte Dosis + (Zucker nach 4 h − 110) ÷ Korrekturfaktor. Wenn Sie in den 4 Stunden unter 70 gefallen sind, zählt der Tiefstwert. Es zählen Dosen zu Essenszeiten; ausgeschlossen sind reine Korrekturen (hoher Zucker ohne Anzeichen einer Mahlzeit), Mahlzeiten mit einem weiteren Bolus in den 3 Stunden davor und solche mit einer zweiten Mahlzeit in den 4 Stunden danach.',
+ pmIsf:'Korrekturfaktor (mg/dL pro E)',pmAskIsf:'Geben Sie Ihren Korrekturfaktor ein (wie stark 1 E den Zucker senkt), um die Berechnung zu sehen.',
+ pmFew:(n,d)=>`Auswertbare Mahlzeiten: ${n}, bei ${d} eingetragenen Bolusdosen. Nötig sind mindestens 3 pro Mahlzeit: Tragen Sie die Dosen in der Libre-3-App ein und laden Sie die CSV in einigen Wochen neu.`,
+ thPmN:'Ausgewertet',thPmDose:'Gespritzt',thPmNeed:'Nötig (80 %)',thPmUnder:'Zu wenig',thPmOver:'Zu viel',
+ pmSay:(s,more,d)=>`Beim ${s} wären im Mittel ${d} E ${more?'mehr':'weniger'} richtig gewesen, als Sie spritzen.`,
+ pmOk:s=>`Beim ${s} ist Ihre Dosis im Mittel richtig (auf 1 E genau).`,
+ pmFoot:'Medianwerte. „Zu wenig“ und „Zu viel“ = Mahlzeiten mit mehr als 1 E Unterschied. Die Berechnung rechnet der Mahlzeit auch Fehler des Basalinsulins, Bewegung oder nicht erkannte Snacks zu: Lesen Sie es als Tendenz, nicht als genaue Dosis für die nächste Mahlzeit. Es gilt für Ihre üblichen Mahlzeiten, nicht für eine viel größere oder kleinere.',
+nav:['Übersicht','AGP','Variabilität','Trends','Tagestypen','Woche & Hypos','Mahlzeiten & Nächte','Dosis im Nachhinein','Dosisschätzung','Eingetragene Mahlzeiten','Methode','Alle'],navAria:'Abschnitte',
  gloss:{
   TIR:'Time in Range (Zeit im Zielbereich): Anteil der Zeit mit Zucker zwischen 70 und 180 mg/dL. Ziel: über 70 %.',
   GMI:'Glucose Management Indicator: Schätzung des HbA1c aus dem Sensormittelwert. Kann vom Labor-HbA1c abweichen.',
@@ -1096,6 +1135,51 @@ function dayInsights(C){const G=C.groups,L='ABCD',out=[],h2=h=>String(h).padStar
   if(out.length===1)out.push(tx('insNone'));
   return out}
 
+/* ---------- dose a posteriori: per ogni pasto con rapida registrata, dose che avrebbe riportato a 110 dopo 4 ore ---------- */
+function postMeals(A,isf,tgt){const sm=A.step*6e4,S=m=>Math.round(m/A.step),ix=t=>Math.round((t-A.day0)/sm),D=A.P.doses,out=[];
+  for(let k=0;k<D.length;k++){const [t]=D[k],i=ix(t);if(i<0||i+S(250)>=A.N)continue;
+    if(D.some(([t2])=>t2<t&&t2>=t-180*6e4))continue;
+    const te=e=>A.day0+e.i*sm,hh=((t-A.day0)%DAY)/36e5;if(!((hh>=5&&hh<11)||(hh>=11&&hh<16)||(hh>=17&&hh<23)))continue;
+    /* pasto se: carboidrati registrati vicino, oppure salita riconosciuta, oppure glicemia non alta (quindi non una pura correzione) */
+    const bg0=A.sg[i];if(!(A.P.meals.some(([tm])=>Math.abs(tm-t)<=45*6e4)||A.det.some(e=>te(e)>=t-30*6e4&&te(e)<=t+120*6e4)||(bg0>0&&bg0<180)))continue;
+    if(A.det.some(e=>te(e)>t+60*6e4&&te(e)<=t+240*6e4&&e.base>=80))continue;
+    const tot=D.filter(([t2])=>t2>=t&&t2<=t+180*6e4).reduce((a,d)=>a+d[1],0);
+    const v4=[];for(let o=-S(10);o<=S(10);o++){const v=A.g[i+S(240)+o];if(v>0)v4.push(v)}if(!v4.length)continue;
+    let nad=Infinity,cnt=0;for(let o=0;o<=S(240);o++){const v=A.g[i+o];if(v>0){cnt++;if(v<nad)nad=v}}if(cnt<.7*S(240))continue;
+    const g4=mean(v4);let need=tot+(g4-tgt)/isf;if(nad<70)need=Math.min(need,tot+(nad-tgt)/isf);
+    out.push({s:slotOf(((t-A.day0)%DAY)/36e5),dose:tot,need:Math.max(0,need)})}
+  return out}
+function postHTML(){return`<section class="band" id="post"><div class="wrap"><h2>${tx('pmH')}</h2>
+<p class="note">${tx('pmNote')}</p>
+<div class="form" style="max-width:340px"><label>${tx('pmIsf')}<input id="pmisf" type="number" inputmode="decimal" min="5" step="1"></label></div>
+<div id="pmtab" aria-live="polite"></div>
+<p class="note">${tx('pmFoot')}</p></div></section>`}
+function wirePost(A){const el=$('#pmisf');if(!el)return;let v='';try{v=localStorage.getItem('isfUser')||''}catch(e){}
+  if(!v&&A.L&&A.L.beta&&A.L.isf[0]>0)v=String(Math.round(A.L.isf[0]));el.value=v;
+  const upd=()=>{const isf=+el.value,box=$('#pmtab');if(!(isf>=5)){box.innerHTML=`<p>${tx('pmAskIsf')}</p>`;return}
+    const M=postMeals(A,isf,110),SL=tx('slot'),U=tx('U');
+    const rows=[0,1,2].map(s=>{const x=M.filter(m=>m.s===s),nd=sorted(x.map(m=>m.need)),df=x.map(m=>m.need-m.dose);
+      return{s,n:x.length,dose:median(x.map(m=>m.dose)),need:q(nd,.5),lo:q(nd,.1),hi:q(nd,.9),under:x.length?100*df.filter(d=>d>1).length/x.length:NaN,over:x.length?100*df.filter(d=>d<-1).length/x.length:NaN,dd:median(df)}});
+    if(rows.every(r=>r.n<3)){box.innerHTML=`<p>${tx('pmFew',M.length,A.P.doses.length)}</p>`;return}
+    const f1=x=>fmt(x,1),ok=r=>r.n>=3;
+    box.innerHTML=`<div class="scroll"><table><thead><tr><th>${tx('thMeal')}</th><th class="n">${tx('thPmN')}</th><th class="n">${tx('thPmDose')}</th><th class="n">${tx('thPmNeed')}</th><th class="n">${tx('thPmUnder')}</th><th class="n">${tx('thPmOver')}</th></tr></thead><tbody>
+${rows.map(r=>`<tr><td>${SL[r.s]}</td><td class="n">${r.n}</td><td class="n">${ok(r)?f1(r.dose)+' '+U:'–'}</td><td class="n">${ok(r)?`<b>${f1(r.need)} ${U}</b><br><small class="note">${f1(r.lo)} … ${f1(r.hi)}</small>`:'–'}</td><td class="n">${ok(r)?pc(r.under):'–'}</td><td class="n">${ok(r)?pc(r.over):'–'}</td></tr>`).join('')}</tbody></table></div>
+<ul>${rows.filter(r=>r.n>=5).map(r=>`<li>${Math.abs(r.dd)>=1?tx('pmSay',SL[r.s],r.dd>0,f1(Math.abs(r.dd))):tx('pmOk',SL[r.s])}</li>`).join('')}</ul>`};
+  el.addEventListener('input',()=>{try{localStorage.setItem('isfUser',el.value)}catch(e){}upd()});upd()}
+
+/* ---------- menu delle sezioni: una alla volta, oppure tutte ---------- */
+let SEC=0;try{const v=localStorage.getItem('sec');if(v!==null&&v!=='')SEC=+v}catch(e){}
+function buildNav(){const out=$('#out'),secs=[...out.children].filter(e=>e.tagName==='SECTION'),lab=tx('nav');if(secs.length!==lab.length-1)return;
+  const nav=document.createElement('nav');nav.className='secnav';nav.setAttribute('aria-label',tx('navAria'));
+  lab.forEach((l,i)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.i=i===lab.length-1?-1:i;nav.appendChild(b)});
+  out.prepend(nav);
+  const show=(i,scroll)=>{SEC=i;try{localStorage.setItem('sec',i)}catch(e){}secs.forEach((s,j)=>{s.hidden=!(i<0||i===j)});
+    let cur=null;nav.querySelectorAll('button').forEach(b=>{const on=+b.dataset.i===i;b.setAttribute('aria-pressed',String(on));if(on)cur=b});
+    if(cur)nav.scrollLeft=Math.max(0,cur.offsetLeft-nav.clientWidth/2+cur.offsetWidth/2);
+    if(scroll&&out.getBoundingClientRect().top<0)window.scrollTo(0,out.offsetTop)};
+  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i,true)});
+  if(!(SEC<secs.length&&SEC>=-1))SEC=0;show(SEC,false)}
+
 /* ---------- report ---------- */
 function render(A,demo){
   CUR={A,demo};ro.disconnect();charts.clear();
@@ -1199,6 +1283,8 @@ ${(()=>{const L=A.nights,dl=L.map(x=>x.delta),up=L.filter(x=>x.delta>30).length,
 <p class="note">${tx('regs',A.P.nIns,A.P.nLng,A.P.meals.length)}${A.P.cols?tx('regCols',coln(A.P.cols.rapida),coln(A.P.cols.lenta),coln(A.P.cols.carbo)):''}${tx('regsNote')}</p>
 </div></section>
 
+${postHTML()}
+
 ${learnHTML(A,demo)}
 
 <section class="band"><div class="wrap">
@@ -1213,7 +1299,7 @@ ${A.nMeals?`<p class="note">${tx('mrNote',A.nMeals,A.nRaw)}</p>
 <h2>${tx('meH')}</h2>
 <ul>${tx('meList',esc(ord))}</ul>
 </div></section>`;
-  chart('#agp',agpSVG(A));wireCalc(A);wireBasal(A,()=>{const y=window.scrollY;A.L=learn(A);render(A,demo);window.scrollTo(0,y)});if(T)chart('#trend',trendSVG(A));if(C)chart('#clus',clusSVG(A));glossarize($('#out'));
+  buildNav();chart('#agp',agpSVG(A));wirePost(A);wireCalc(A);wireBasal(A,()=>{const y=window.scrollY;A.L=learn(A);render(A,demo);window.scrollTo(0,y)});if(T)chart('#trend',trendSVG(A));if(C)chart('#clus',clusSVG(A));glossarize($('#out'));
 }
 
 /* ---------- dati demo (paziente virtuale, formato CSV LibreView) ---------- */
